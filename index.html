@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1b1e">
+<title>Certo · Caja</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,600..800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Certo v1 · pantalla de caja conectada a Supabase.
+   Pantalla de mostrador oscura, legible a distancia; menta = pago confirmado, rojo = falla, ámbar = verificando. */
+:root{--ink:#0d1b1e;--card:#12201f;--line:#1f3236;--mut:#9bb0ae;--txt:#e8f1ef;--mint:#12b886;--mintd:#0a7a59;--red:#e5383b;--amb:#f59f00;--ease-out:cubic-bezier(.23,1,.32,1)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--ink);color:var(--txt);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid #2c4246;background:#17282b;padding:0 14px;transition:transform 160ms var(--ease-out)}
+button:active{transform:scale(.97)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+.num{font-family:Archivo,Inter,sans-serif;font-variation-settings:"wdth" 112;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,3vw)}
+[hidden]{display:none!important}
+.pill{display:inline-flex;align-items:center;border-radius:999px;padding:3px 12px;font-size:14px;font-weight:600;white-space:nowrap}
+.p-y{background:#e9fbf4;color:#0a5e45}.p-p{background:#e7f1ff;color:#123f7a}
+.late{background:#fff1cc;color:#6b4a00}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.center{min-height:100%;display:grid;place-items:center;padding:24px 16px}
+.box{width:100%;max-width:420px;background:var(--card);border:1px solid #1d4a3f;border-radius:20px;padding:28px}
+.box h1{margin:0 0 4px;font:800 32px/1.05 Archivo,sans-serif;letter-spacing:-.02em}
+.box p{color:#b9d6cf;margin:0 0 18px}
+.box label{display:block;font-size:14px;color:var(--mut);margin:12px 0 6px}
+.box input{width:100%;min-height:48px;border-radius:10px;border:1px solid #2c4246;background:#0b1416;padding:0 12px;font-size:16px}
+.go{background:var(--mint);color:#06281f;border:0;font-weight:700;font-size:18px;width:100%;min-height:54px;margin-top:18px}
+.alt{background:transparent;border:1px solid #2c5a50;width:100%;margin-top:10px;min-height:50px}
+.err{color:#ff9a9b;font-size:14px;min-height:1.5em;margin-top:10px}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.steps span{border-radius:999px;padding:4px 12px;font-size:14px;background:#1d3135;color:var(--mut);white-space:nowrap}
+.steps span.now{background:var(--txt);color:var(--ink);font-weight:600}
+.steps span.done{background:var(--mint);color:#06281f;font-weight:600}
+.box ol{padding-left:22px;margin:0 0 6px;line-height:1.6}
+.demoAmt{font-size:clamp(56px,14vw,96px);line-height:1;color:#fff;margin:4px 0 6px}
+.demoAmt span{font-size:.42em;color:#7fe3c0;margin-right:.12em}
+.chk{list-style:none;padding:0;margin:0 0 8px}
+.chk li{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #1d3135}
+.chk b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:14px;flex:none;background:var(--mint);color:#06281f}
+.chk b.x{background:var(--amb)}
+</style>
+
+<section id="vLogin" class="center" hidden>
+<form class="box" id="fLogin" novalidate>
+<h1>Certo</h1>
+<p>Caja segura para tus pagos con Yape. Ingresa con la cuenta de tu negocio.</p>
+<label for="email">Correo del negocio</label>
+<input id="email" type="email" autocomplete="username" inputmode="email" required>
+<label for="pass">Contraseña</label>
+<input id="pass" type="password" autocomplete="current-password" required>
+<button class="go" type="submit" id="bLogin">Ingresar</button>
+<div class="err" id="loginErr" role="alert"></div>
+</form>
+</section>
+
+<section id="vGate" class="center" hidden>
+<div class="box" role="dialog" aria-modal="true" aria-labelledby="gT">
+<div class="steps" aria-hidden="true"><span id="s1">1 Sonido</span><span id="s2">2 Pantalla</span><span id="s3">3 Conexión</span></div>
+<h1 id="gT" style="font-size:28px">Revisión antes de abrir</h1>
+<div id="gBody"></div>
+</div>
+</section>
+
+<style>
+.top{border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding-block:12px}
+.brand{font:800 20px Archivo,sans-serif;letter-spacing:-.02em;margin-right:auto}
+.brand small{font:500 14px Inter,sans-serif;color:var(--mut);margin-left:8px;letter-spacing:0}
+.st{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:#cfe0dd;white-space:nowrap}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 4px #12b88633}
+.st.amb .dot{background:var(--amb);box-shadow:0 0 0 4px #f59f0044}
+.st.bad .dot{background:var(--red);box-shadow:0 0 0 4px #e5383b44}
+.menu{min-height:40px;padding:0 12px;font-size:14px}
+.alert{display:flex;background:var(--red);color:#fff;padding:16px max(16px,3vw);font-weight:600;font-size:clamp(18px,2.4vw,24px);line-height:1.25;align-items:center;gap:14px}
+.alert .ico{flex:none;width:38px;height:38px;border-radius:50%;background:#fff;color:var(--red);display:grid;place-items:center;font:800 24px Archivo,sans-serif}
+.alert small{display:block;font:500 15px Inter,sans-serif;opacity:.92;margin-top:2px}
+.ambar{background:#3a2c05;color:#ffd77a;padding:10px max(16px,3vw);font-weight:500;border-bottom:1px solid #5b4508}
+.okb{background:var(--mintd);color:#fff;padding:12px max(16px,3vw);font-weight:600}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;padding-block:18px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.last{background:#0f2a24;border:1px solid #1d4a3f;border-radius:20px;padding:clamp(20px,3vw,36px);display:flex;flex-direction:column;justify-content:center;gap:10px;min-height:320px}
+.last.flash{animation:fl 1.4s var(--ease-out)}
+@keyframes fl{0%{background:#1a7a5c}100%{background:#0f2a24}}
+.lbl{display:flex;align-items:center;gap:10px;color:#7fe3c0;font-weight:600;font-size:18px;flex-wrap:wrap}
+.ck{width:34px;height:34px;border-radius:50%;background:var(--mint);color:#06281f;display:grid;place-items:center;font-weight:800}
+.amt{font-size:clamp(64px,11vw,150px);line-height:.95;color:#fff;white-space:nowrap}
+.amt span{font-size:.42em;color:#7fe3c0;margin-right:.12em}
+.who{font-size:clamp(26px,3.4vw,40px);font-weight:600;color:#fff;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.meta{display:flex;flex-wrap:wrap;gap:10px 22px;color:#b9d6cf;font-size:18px}
+.meta b{color:#fff;font-family:Archivo,sans-serif;font-size:22px;letter-spacing:.04em}
+.eye{min-height:40px;min-width:44px;padding:0 10px;border:1px solid #2c5a50;background:transparent;color:#cfe0dd;font-size:14px}
+.empty{color:var(--mut);font-size:20px}
+.lst{background:#101e21;border:1px solid var(--line);border-radius:20px;display:flex;flex-direction:column;overflow:hidden}
+.lh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.lh h2{margin:0;font-size:18px;font-weight:600}
+.cnt{color:#ffd77a;font-size:14px;white-space:nowrap}
+.newb{margin:10px 18px 0;background:var(--mint);color:#06281f;border:0;font-weight:700}
+.row{display:grid;grid-template-columns:auto 3.2em minmax(0,1fr) 4.8em 5.8em;gap:10px;align-items:center;padding:10px 18px;border-bottom:1px solid #1a2b2e;font-size:16px}
+.row.hd{font-size:13px;color:var(--mut);padding-block:8px;border-bottom:1px solid #26373a}
+.row .c{font-family:Archivo,sans-serif;letter-spacing:.04em;color:#cfe0dd}
+.row .h{color:var(--mut);font-size:14px;white-space:nowrap}
+.row .m{text-align:right;font-family:Archivo,sans-serif;font-weight:700;white-space:nowrap}
+.row .n{display:flex;align-items:center;gap:6px;overflow:hidden}
+.row .n span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row.in{animation:rin .8s var(--ease-out)}
+@keyframes rin{from{background:#174a3d}to{background:transparent}}
+#list{overflow-y:auto;max-height:min(62vh,560px);overscroll-behavior:contain}
+@media(max-width:520px){.row{grid-template-columns:auto 2.8em minmax(0,1fr) 5.4em;font-size:15px;padding-inline:12px}.row .h{display:none}}
+.test{border-top:1px dashed #2c4246;margin-top:8px}
+.test summary{cursor:pointer;padding:14px 0;color:var(--mut);font-size:14px;min-height:44px}
+.test .btns{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:22px}
+.test p{margin:0 0 10px;color:var(--mut);font-size:14px}
+</style>
+
+<main id="vCaja" hidden>
+<header class="top"><div class="wrap">
+<div class="brand">Certo <small id="negName"></small></div>
+<span class="st" id="st" role="status"><span class="dot"></span><span id="stTxt">Conectando…</span></span>
+<button class="menu" id="bOut" type="button">Salir</button>
+</div></header>
+<div class="alert" id="alert" role="alert" hidden><span class="ico">!</span><div><span id="alTxt">Sin conexión. Revisa los pagos en Yape.</span><small id="alSub">Los pagos no se muestran aquí hasta que vuelva la conexión.</small></div></div>
+<div class="ambar" id="ambar" role="status" hidden>Verificando conexión…</div>
+<div class="okb" id="okb" role="status" hidden>Conexión recuperada</div>
+<div class="ambar" id="sndOff" hidden>Sonido desactivado: mira la pantalla en cada pago.</div>
+<div class="wrap grid">
+<section class="last" id="last" aria-live="polite" aria-label="Último pago recibido">
+<div class="lbl"><span class="ck">✓</span><span>Pago recibido</span><span id="lProc"></span><span id="lLate"></span></div>
+<div class="amt num" id="lAmt"><span>S/</span>0.00</div>
+<div class="who"><span id="lWho">Esperando el primer pago de hoy</span><span id="lEye"></span></div>
+<div class="meta"><span>Código <b id="lCod">—</b></span><span>Hora <b id="lHora">—</b></span></div>
+</section>
+<section class="lst" aria-label="Pagos anteriores">
+<div class="lh"><h2>Pagos anteriores</h2><span class="cnt" id="back" aria-live="polite"></span></div>
+<button class="newb" id="newb" type="button" hidden>Hay pagos nuevos · volver arriba</button>
+<div class="row hd" aria-hidden="true"><span>Origen</span><span>Cód.</span><span>Nombre</span><span class="h">Hora</span><span class="m">Monto</span></div>
+<div id="list" tabindex="0" aria-label="Lista de pagos de hoy, se puede deslizar"></div>
+</section>
+</div>
+<div class="wrap">
+<details class="test"><summary>Herramientas de prueba</summary>
+<p>Guardan un pago de prueba real en la base de datos, como si lo hubiera leído el celular con Yape.</p>
+<div class="btns"><button type="button" id="tY">Simular pago por Yape</button><button type="button" id="tP">Simular pago desde Plin</button><button type="button" id="tG">Repetir revisión de inicio</button></div>
+</details>
+</div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+{
+const SUPABASE_URL='https://tufpvltkahelkuqeavor.supabase.co';
+const SUPABASE_KEY='sb_publishable_y9kmFjVGa6UG6anVB0RaIA_UHjAxtHp';
+const $=id=>document.getElementById(id);
+const show=(id,on)=>{$(id).hidden=!on};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>Number(n).toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
+const hhmm=d=>new Date(d).toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'});
+const cap=w=>w.charAt(0).toUpperCase()+w.slice(1).toLowerCase();
+const shortName=full=>{full=String(full||'').trim();if(!full)return'—';if(full.includes('*'))return full;const w=full.split(/\s+/);return w.length>1?cap(w[0])+' '+w[1].charAt(0).toUpperCase()+'.':cap(w[0])};
+const procOf=p=>p.formato==='A'?'Yape':'Plin';
+const pill=p=>p.formato==='A'?'<span class="pill p-y">Yape</span>':'<span class="pill p-p">Plin</span>';
+
+let sb=null;
+try{sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true}})}catch(e){}
+let neg=null,pagos=[],ids=new Set(),chan=null,sound=false,soundOff=false;
+
+/* ---------- sonido y voz ---------- */
+let AC=null;
+function tone(seq){if(!sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();let t=AC.currentTime;for(const [f,d,type] of seq){const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02);t+=d*.9}}catch(e){}}
+function say(txt){if(!sound||!('speechSynthesis' in window))return;try{const u=new SpeechSynthesisUtterance(txt);u.lang='es-PE';const v=speechSynthesis.getVoices().find(v=>/^es/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+const sayAmt=n=>{n=Number(n);const e=Math.floor(n),c=Math.round((n-e)*100);return e+(e===1?' sol':' soles')+(c?' con '+c:'')};
+async function wake(){try{if('wakeLock' in navigator)await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){wake();if(neg)catchUp()}});
+
+/* ---------- pantalla de caja ---------- */
+const shown={};
+const nameOf=p=>shown[p.id]?p.nombre:shortName(p.nombre);
+const eyeBtn=p=>(p.formato==='B'&&p.nombre&&!p.nombre.includes('*'))?'<button class="eye" type="button" data-eye="'+esc(p.id)+'" aria-label="Ver nombre completo por 10 segundos">Ver</button>':'';
+function renderLast(flash){const p=pagos[0];if(!p){$('lAmt').innerHTML='<span>S/</span>0.00';$('lWho').textContent='Esperando el primer pago de hoy';$('lEye').innerHTML='';$('lProc').innerHTML='';$('lLate').innerHTML='';$('lCod').textContent='—';$('lHora').textContent='—';return}
+ $('lAmt').innerHTML='<span>S/</span>'+money(p.monto);$('lWho').textContent=nameOf(p);$('lEye').innerHTML=eyeBtn(p);$('lProc').innerHTML=pill(p);$('lLate').innerHTML=p._late?'<span class="pill late">llegó con retraso</span>':'';$('lCod').textContent=p.codigo||'—';$('lHora').textContent=hhmm(p.recibido_en);
+ if(flash){const l=$('last');l.classList.remove('flash');void l.offsetWidth;l.classList.add('flash')}}
+const rowHTML=(p,isNew)=>'<div class="row'+(isNew?' in':'')+'" data-id="'+esc(p.id)+'"><span>'+pill(p)+'</span><span class="c">'+esc(p.codigo||'—')+'</span><span class="n"><span>'+esc(nameOf(p))+'</span>'+eyeBtn(p)+(p._late?'<span class="pill late">retraso</span>':'')+'</span><span class="h">'+hhmm(p.recibido_en)+'</span><span class="m">S/ '+money(p.monto)+'</span></div>';
+function renderList(newId){$('list').innerHTML=pagos.slice(1).map(p=>rowHTML(p,p.id===newId)).join('')||'<p class="empty" style="padding:18px">Aún no hay pagos anteriores hoy.</p>'}
+let browsing=false,idleT=null,cdT=null;
+function backToTop(){browsing=false;clearTimeout(idleT);clearInterval(cdT);$('back').textContent='';show('newb',false);renderList();$('list').scrollTo({top:0,behavior:'smooth'})}
+function onBrowse(){if($('list').scrollTop<4&&!browsing)return;browsing=true;clearTimeout(idleT);clearInterval(cdT);let cd=30;$('back').textContent='Vuelve al inicio en 30 s';cdT=setInterval(()=>{cd--;$('back').textContent=cd>0?'Vuelve al inicio en '+cd+' s':''},1000);idleT=setTimeout(backToTop,30000)}
+$('list').addEventListener('scroll',onBrowse,{passive:true});
+$('list').addEventListener('touchstart',onBrowse,{passive:true});
+$('newb').onclick=backToTop;
+function refreshRow(id){const p=pagos.find(x=>x.id===id);const r=document.querySelector('.row[data-id="'+CSS.escape(id)+'"]');if(p&&r)r.outerHTML=rowHTML(p,false)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-eye]');if(!b)return;const id=b.dataset.eye;shown[id]=true;renderLast(false);refreshRow(id);setTimeout(()=>{delete shown[id];renderLast(false);refreshRow(id)},10000)});
+
+function add(p,{announce,late}){if(!p||ids.has(p.id))return;ids.add(p.id);p._late=!!late;pagos.push(p);pagos.sort((a,b)=>new Date(b.recibido_en)-new Date(a.recibido_en));
+ const isTop=pagos[0].id===p.id;renderLast(isTop&&announce);if(browsing)show('newb',true);else renderList(p.id);
+ if(announce){tone([[880,.12],[1320,.22]]);say('Recibiste '+sayAmt(p.monto)+' de '+shortName(p.nombre).replace('*',''))}}
+
+/* ---------- datos ---------- */
+const todayStart=()=>{const d=new Date();d.setHours(0,0,0,0);return d.toISOString()};
+async function loadToday(){const {data,error}=await sb.from('pagos').select('*').eq('negocio_id',neg.id).gte('recibido_en',todayStart()).order('recibido_en',{ascending:false}).limit(300);if(error)throw error;pagos=[];ids=new Set();(data||[]).forEach(p=>{ids.add(p.id);p._late=false;pagos.push(p)});renderLast(false);renderList()}
+async function catchUp(){try{const since=pagos[0]?pagos[0].recibido_en:todayStart();const {data,error}=await sb.from('pagos').select('*').eq('negocio_id',neg.id).gte('recibido_en',since).order('recibido_en',{ascending:true}).limit(300);if(error)throw error;const nuevos=(data||[]).filter(p=>!ids.has(p.id));nuevos.forEach(p=>add(p,{announce:false,late:true}));if(nuevos.length){renderLast(true);tone([[880,.12],[1320,.22]]);say(nuevos.length===1?'Llegó un pago con retraso.':'Llegaron '+nuevos.length+' pagos con retraso.')}return true}catch(e){return false}}
+function subscribe(){if(chan)sb.removeChannel(chan);chan=sb.channel('pagos-'+neg.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'pagos',filter:'negocio_id=eq.'+neg.id},payload=>{add(payload.new,{announce:true,late:false})}).subscribe(status=>{if(status==='SUBSCRIBED')conn.ok('rt');else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED')conn.fail('rt')})}
+
+/* ---------- conexión: ámbar al primer fallo, rojo con voz si sigue ~10 s ---------- */
+const conn={state:'ok',bad:new Set(),redT:null,stableT:null,
+ fail(src){this.bad.add(src);clearTimeout(this.stableT);if(this.state==='ok'){this.state='amb';paint();this.redT=setTimeout(()=>{if(this.bad.size){this.state='red';paint();tone([[440,.25,'square'],[330,.35,'square']]);say('Atención. Sin conexión. Revisa los pagos en Yape.');alarm()}},10000)}},
+ ok(src){this.bad.delete(src);if(this.bad.size||this.state==='ok')return;clearTimeout(this.stableT);this.stableT=setTimeout(async()=>{if(this.bad.size)return;const was=this.state;clearTimeout(this.redT);clearInterval(alarmT);this.state='ok';paint();await catchUp();if(was==='red'){show('okb',true);setTimeout(()=>show('okb',false),4000);tone([[660,.12],[990,.2]]);say('Conexión recuperada.')}},this.state==='red'?10000:2000)}};
+let alarmT=null;
+function alarm(){clearInterval(alarmT);alarmT=setInterval(()=>{if(conn.state==='red')tone([[440,.25,'square'],[330,.35,'square']])},15000)}
+function paint(){const s=conn.state;const st=$('st');st.classList.toggle('amb',s==='amb');st.classList.toggle('bad',s==='red');$('stTxt').textContent=s==='ok'?'En línea':s==='amb'?'Verificando conexión…':'Sin conexión';show('ambar',s==='amb');show('alert',s==='red')}
+window.addEventListener('offline',()=>conn.fail('net'));
+window.addEventListener('online',()=>{conn.ok('net');subscribe()});
+async function ping(){if(!neg)return;try{const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),6000);const {error}=await sb.from('negocios').select('id').eq('id',neg.id).abortSignal(ctl.signal);clearTimeout(t);if(error)throw error;conn.ok('ping')}catch(e){conn.fail('ping')}}
+setInterval(ping,5000);
+
+/* ---------- pagos de prueba ---------- */
+const nombresA=['Maria Lop*','Juan Men*','Rosa Qui*','Carlos Dia*','Lucia Tor*'],nombresB=['EMELIN ABARCA','OMAR RAMOS MONTOYA','ANA ROJAS VARGAS','LUIS CHAVEZ SALAS'],montos=[1.5,3.5,5,10,12.5,20,25,35,45.8];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+async function simular(formato){const m=pick(montos),cod=formato==='A'?String(100+Math.floor(Math.random()*900)):null,nom=formato==='A'?pick(nombresA):pick(nombresB);const mt=Number.isInteger(m)?String(m):String(m);
+ const texto=formato==='A'?nom+' te envió un pago por S/ '+mt+'. El cód. de seguridad es: '+cod:'Yape! '+nom+' te envió un pago por S/ '+mt;
+ const huella='prueba-'+(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random());
+ const {error}=await sb.from('pagos').insert({negocio_id:neg.id,monto:m,nombre:nom,codigo:cod,formato,recibido_en:new Date().toISOString(),huella,texto_original:texto});
+ if(error)alertMsg('No se pudo guardar el pago de prueba: '+error.message)}
+function alertMsg(t){const a=$('ambar');a.textContent=t;a.hidden=false;setTimeout(()=>{a.hidden=conn.state!=='amb';a.textContent='Verificando conexión…'},5000)}
+$('tY').onclick=()=>simular('A');$('tP').onclick=()=>simular('B');$('tG').onclick=()=>openGate();
+
+/* ---------- revisión de inicio ---------- */
+const G=$('gBody');
+function step(n){[1,2,3].forEach(i=>{$('s'+i).className=i<n?'done':i===n?'now':''})}
+function gSound(){step(1);$('gT').textContent='Prueba de sonido';G.innerHTML='<p>Sube el volumen y quita el modo silencio del aparato. Luego toca el botón y escucha.</p><button class="go" id="gPlay" type="button">Probar sonido</button>';
+ $('gPlay').onclick=()=>{sound=true;tone([[660,.12],[990,.2]]);say('Caja lista. Esta es una prueba de sonido.');wake();
+  G.innerHTML='<p>¿Escuchaste la campana y la voz que dijo “Caja lista”?</p><button class="go" id="gYes" type="button">Sí, se escuchó</button><button class="alt" id="gNo" type="button">No se escuchó</button>';
+  $('gYes').onclick=()=>{soundOff=false;gScreen()};
+  $('gNo').onclick=()=>{G.innerHTML='<p>Revisa esto en el aparato de la caja:</p><ol><li>Quita el modo silencio. En iPhone es el interruptor del costado.</li><li>Sube el volumen al máximo.</li><li>Desactiva “No molestar”.</li></ol><button class="go" id="gAgain" type="button">Probar otra vez</button><button class="alt" id="gSkip" type="button">Seguir sin sonido</button>';
+   $('gAgain').onclick=gSound;$('gSkip').onclick=()=>{sound=false;soundOff=true;gScreen()}}}}
+function gScreen(){step(2);$('gT').textContent='Prueba de pantalla';G.innerHTML='<p>Así se verá cada pago. Ponte en el lugar desde donde sueles mirar la pantalla mientras atiendes.</p><div class="demoAmt num"><span>S/</span>45.00</div><p style="color:#fff;font-size:22px;font-weight:600">María L.</p><p>¿Se lee bien desde ahí?</p><button class="go" id="gOk" type="button">Sí, se lee bien</button>';$('gOk').onclick=gNet}
+async function gNet(){step(3);$('gT').textContent='Revisando conexión';G.innerHTML='<p>Un momento…</p>';
+ let ok=false;try{const {error}=await sb.from('negocios').select('id').eq('id',neg.id);ok=!error}catch(e){}
+ const li=(g,t)=>'<li><b class="'+(g?'':'x')+'">'+(g?'✓':'!')+'</b>'+t+'</li>';
+ G.innerHTML='<ul class="chk">'+li(ok,ok?'Conectado a Certo':'Sin conexión con Certo')+li(true,'Negocio: '+esc(neg.nombre))+li(!soundOff,soundOff?'Sonido desactivado':'Sonido activado')+'</ul><button class="go" id="gOpen" type="button">Abrir caja</button>';
+ $('gOpen').onclick=()=>{$('s3').className='done';show('vGate',false);show('vCaja',true);show('sndOff',soundOff);if(sound)say('Caja abierta.')}}
+function openGate(){show('vCaja',false);show('vGate',true);gSound()}
+
+/* ---------- inicio de sesión ---------- */
+async function start(){const {data:{session}}=await sb.auth.getSession();if(!session){show('vLogin',true);return}
+ const {data,error}=await sb.from('negocios').select('id,nombre').limit(1).maybeSingle();
+ if(error||!data){show('vLogin',true);$('loginErr').textContent=error?'No se pudo leer el negocio: '+error.message:'Esta cuenta no tiene un negocio asignado.';return}
+ neg=data;$('negName').textContent=neg.nombre;show('vLogin',false);
+ try{await loadToday()}catch(e){conn.fail('ping')}
+ subscribe();openGate()}
+$('fLogin').addEventListener('submit',async e=>{e.preventDefault();const err=$('loginErr');err.textContent='';const em=$('email').value.trim(),pw=$('pass').value;
+ if(!em||!pw){err.textContent='Escribe el correo y la contraseña.';return}
+ $('bLogin').disabled=true;$('bLogin').textContent='Ingresando…';
+ const {error}=await sb.auth.signInWithPassword({email:em,password:pw});
+ $('bLogin').disabled=false;$('bLogin').textContent='Ingresar';
+ if(error){err.textContent=/invalid/i.test(error.message)?'Correo o contraseña incorrectos.':'No se pudo ingresar: '+error.message;return}
+ $('pass').value='';start()});
+['email','pass'].forEach(id=>$(id).addEventListener('input',()=>{$('loginErr').textContent=''}));
+$('bOut').onclick=async()=>{if(chan)sb.removeChannel(chan);await sb.auth.signOut();location.reload()};
+
+if(!sb){document.body.innerHTML='<p style="padding:24px">No se pudo cargar Certo. Revisa tu conexión y recarga la página.</p>'}else{start()}
+}
+</script>
+</body>
+</html>
