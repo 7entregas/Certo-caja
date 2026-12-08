@@ -433,7 +433,7 @@ async function wake(){try{if('wakeLock'in navigator)await navigator.wakeLock.req
 
 /* reloj y señal de vida */
 let lastDay=todayStart();
-function tick(){const d=new Date();if(neg&&todayStart()!==lastDay){lastDay=todayStart();applyNeg({...neg});loadCierreSoon()}$('clock').textContent=hm(d);
+function tick(){if(neg)revisarLector();const d=new Date();if(neg&&todayStart()!==lastDay){lastDay=todayStart();applyNeg({...neg});loadCierreSoon()}$('clock').textContent=hm(d);
  $('date').textContent=d.toLocaleDateString('es-PE',{weekday:'long',day:'numeric',month:'long'});
  $('h1').textContent=conn==='ok'?'revisado hace '+Math.max(1,Math.round((Date.now()-lastCheck)/1000))+' s':'sin respuesta desde las '+hm(downSince);
  $('aT').textContent=hm(d);
@@ -441,10 +441,17 @@ function tick(){const d=new Date();if(neg&&todayStart()!==lastDay){lastDay=today
 setInterval(tick,1000);
 setInterval(()=>{if(B.dataset.view==='rest')$('rest').style.transform='translate('+(Math.round(Math.random()*8)-4)+'px,'+(Math.round(Math.random()*8)-4)+'px)'},60000);
 
-function paint(){B.dataset.conn=conn;flag('alert',conn==='red');
+let lectorEst='none';
+const lectorAhora=()=>{if(!neg||!neg.lector_visto)return 'none';return Date.now()-ts(neg.lector_visto)<90000?'ok':'bad'};
+const lectorTxt=()=>lectorEst==='none'?'Aún no está instalado. Instala Certo Lector en el Android que recibe los Yapes.':lectorEst==='ok'?'Activo, última señal hace '+Math.max(1,Math.round((Date.now()-ts(neg.lector_visto))/1000))+' s':'Sin señal desde las '+hm(neg.lector_visto)+'. Revisa que el teléfono esté prendido, con internet y con Certo Lector activo.';
+function revisarLector(){const n=lectorAhora();if(n===lectorEst)return;const antes=lectorEst;lectorEst=n;paint();
+ if(n==='bad')enterAlert('Atención. El lector de pagos no responde. Revisa los pagos en Yape.');
+ else if(antes==='bad'&&n==='ok'){clearInterval(alarmT);toast('El lector de pagos volvió');tone([[660,.18],[990,.3]]);say('El lector de pagos volvió.');loadCierreSoon()}}
+function paint(){B.dataset.conn=conn;flag('alert',conn==='red'||lectorEst==='bad');
  $('d1').className='dot '+(conn==='ok'?'':conn==='amb'?'amb':'bad');$('s1').textContent=conn==='ok'?'En línea':conn==='amb'?'Verificando':'Sin conexión';
- $('d2').className='dot off';$('s2').textContent='Lector';
- $('aH').textContent='Sin conexión';$('aS').textContent='Los pagos no se muestran aquí hasta que vuelva la conexión. Te avisaremos cuando vuelva.';
+ $('d2').className='dot '+(lectorEst==='none'?'off':lectorEst==='ok'?'':'bad');$('s2').textContent=lectorEst==='bad'?'Lector sin señal':'Lector';
+ if(conn==='red'){$('aH').textContent='Sin conexión';$('aS').textContent='Los pagos no se muestran aquí hasta que vuelva la conexión. Te avisaremos cuando vuelva.'}
+ else{$('aH').textContent='El lector de pagos no responde';$('aS').textContent='Revisa que el teléfono lector esté prendido, con batería e internet, y que Certo Lector siga activo. Te avisaremos cuando vuelva.'}
  tick()}
 function enterAlert(msg){const a=$('pAlert');a.classList.remove('in');void a.offsetWidth;a.classList.add('in');tone([[440,.3,'triangle',.22],[330,.45,'triangle',.22]]);say(msg);clearInterval(alarmT);alarmT=setInterval(()=>{if(B.dataset.alert!==undefined)tone([[440,.3,'triangle',.18],[330,.45,'triangle',.18]])},15000)}
 
@@ -738,7 +745,7 @@ function openDetail(id){const p=findP(id);if(p)openLayer('sheet',detailHTML(p))}
 $('sBody').addEventListener('click',e=>{const f=e.target.closest('[data-full]');if(f){e.stopPropagation();const id=f.dataset.full;shown[id]=true;$('sBody').innerHTML=detailHTML(findP(id));setTimeout(()=>{delete shown[id];if(layer==='sheet'&&$('sBody').querySelector('h2')?.textContent==='Detalle del pago'&&!$('sBody').querySelector('[data-full]'))$('sBody').innerHTML=detailHTML(findP(id))},10000)}});
 
 /* estado */
-$('bStat').onclick=()=>openLayer('sheet','<h2>Estado de Certo</h2><p class="sub">Así sabes que todo está vivo.</p><dl class="dl"><dt>Esta pantalla</dt><dd>'+(conn==='ok'?'En línea, revisada cada 5 segundos':conn==='amb'?'Verificando la conexión':'Sin conexión desde las '+hm(downSince))+'</dd><dt>Teléfono lector de pagos</dt><dd>Aún no está instalado. Por ahora los pagos llegan con los pagos de prueba del menú.</dd></dl>'+
+$('bStat').onclick=()=>openLayer('sheet','<h2>Estado de Certo</h2><p class="sub">Así sabes que todo está vivo.</p><dl class="dl"><dt>Esta pantalla</dt><dd>'+(conn==='ok'?'En línea, revisada cada 5 segundos':conn==='amb'?'Verificando la conexión':'Sin conexión desde las '+hm(downSince))+'</dd><dt>Teléfono lector de pagos</dt><dd>'+lectorTxt()+'</dd></dl>'+
  '<dl class="dl"><dt><span class="dot" style="display:inline-block"></span></dt><dd>Todo funciona.</dd><dt><span class="dot amb" style="display:inline-block"></span></dt><dd>Se detectó una falla. Si sigue 10 segundos, pasa a rojo.</dd><dt><span class="dot bad" style="display:inline-block"></span></dt><dd>Sin conexión. Revisa los pagos en Yape.</dd></dl><button class="close" type="button" data-close>Entendido</button>');
 
 /* pagos de prueba */
@@ -775,7 +782,7 @@ const temaN=()=>temas.find(t=>t[0]===tema)[1];
 const initials=n=>String(n||'C').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('');
 function mainHTML(){return '<div class="idn"><div class="av">'+esc(initials(neg&&neg.nombre))+'</div><div><b>'+esc(neg?neg.nombre:'Certo')+'</b><span>Pantalla de caja</span></div></div>'+
  '<div class="grp"><h3>Pantalla</h3><div class="list">'+row('apar','pal','Apariencia',temaN())+row('sonido','snd','Sonido y voz',sound?'Activado':'Apagado')+'</div></div>'+
- '<div class="grp"><h3>Funcionamiento</h3><div class="list">'+row('lector','phone','Lector de pagos','Sin instalar')+row('estado','wifi','Conexión',conn==='ok'?'En línea':conn==='amb'?'Verificando':'Sin conexión')+row('revision','chk','Revisión de inicio','')+row('cierrecfg','doc','Quién atiende la caja',modoNombre(modo)+(modoTemp?', hoy':''))+row('descargar','doc','Descargar pagos','Excel o CSV')+row('pruebas','test','Pagos de prueba','')+'</div></div>'+
+ '<div class="grp"><h3>Funcionamiento</h3><div class="list">'+row('lector','phone','Lector de pagos',lectorEst==='none'?'Sin instalar':lectorEst==='ok'?'Activo':'Sin señal')+row('estado','wifi','Conexión',conn==='ok'?'En línea':conn==='amb'?'Verificando':'Sin conexión')+row('revision','chk','Revisión de inicio','')+row('cierrecfg','doc','Quién atiende la caja',modoNombre(modo)+(modoTemp?', hoy':''))+row('descargar','doc','Descargar pagos','Excel o CSV')+row('pruebas','test','Pagos de prueba','')+'</div></div>'+
  '<div class="grp"><h3>Soporte</h3><div class="list">'+row('ayuda','help','Ayuda','')+row('legal','doc','Privacidad y términos','')+'</div></div>'+
  '<div class="grp"><div class="list">'+row('salir','out','Salir de la caja','','out')+'</div></div><p class="foot">Certo 1.0</p>'}
 const backB='<button class="back" type="button" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Ajustes</button>';
@@ -785,7 +792,7 @@ const subs={
   temas.map(([k,n,bg,fg,ok])=>'<button class="tc" type="button" role="radio" data-tm="'+k+'" aria-checked="'+(tema===k)+'" style="background:'+bg+';color:'+fg+'"><span><span class="c num">12:41</span><span class="k">'+n+'</span><span class="st"><span class="dot" style="background:'+ok+';width:9px;height:9px"></span>En línea</span></span><span class="rd"></span></button>').join('')+'</div>'+
   '<p class="lab">Tamaño del texto</p><p class="labp">Grande, para leer desde más lejos.</p><div class="opts"><button type="button" data-big="0" aria-pressed="'+!big+'">Normal</button><button type="button" data-big="1" aria-pressed="'+big+'">Grande</button></div>',
  sonido:()=>'<h2>Sonido y voz</h2><p class="lead">Cada pago suena con dos notas suaves y se anuncia en voz alta.</p><div class="opts"><button type="button" data-snd="1" aria-pressed="'+sound+'">Activado</button><button type="button" data-snd="0" aria-pressed="'+!sound+'">Apagado</button></div><button class="pbtn" type="button" data-test>Probar sonido</button><p class="note">Las alertas de conexión también usan este sonido. Revisa que el aparato no esté en silencio.</p>',
- lector:()=>'<h2>Lector de pagos</h2><p class="lead">Es el teléfono Android con Yape que lee cada notificación y la envía a esta pantalla.</p><div class="kvs"><div><span>Estado</span><span>Aún no instalado</span></div></div><p class="note">Mientras tanto, usa los pagos de prueba para ver cómo funciona la caja.</p>',
+ lector:()=>'<h2>Lector de pagos</h2><p class="lead">Es el teléfono Android con Yape que lee cada notificación y la envía a esta pantalla.</p><div class="kvs"><div><span>Estado</span><span>'+(lectorEst==='none'?'Aún no instalado':lectorEst==='ok'?'Activo':'Sin señal')+'</span></div></div><p class="note">'+lectorTxt()+'</p><p class="note">Descarga la app desde github.com/7entregas/Certo-caja/releases e ingresa con esta misma cuenta.</p>',
  estado:()=>'<h2>Conexión</h2><p class="lead">Así sabes que todo está vivo.</p><div class="kvs"><div><span>Esta pantalla</span><span>'+(conn==='ok'?'En línea':conn==='amb'?'Verificando':'Sin conexión')+'</span></div><div><span>Revisión</span><span>cada 5 segundos</span></div></div><p class="note">Verde: todo funciona. Ámbar: se detectó una falla; si sigue 10 segundos pasa a rojo. Rojo: revisa los pagos directamente en Yape.</p>',
  pruebas:()=>'<h2>Pagos de prueba</h2><p class="lead">Guardan un pago real en tu base de datos, como si lo hubiera leído el teléfono lector. Todas las pantallas del negocio lo reciben.</p><button class="pbtn" type="button" data-sim="A">Simular pago por Yape</button><button class="close" type="button" data-sim="B">Simular pago desde Plin</button><p class="lab" style="margin-top:26px">Eventos para el cierre</p><p class="labp">Crean un evento de prueba en la pestaña Cierre.</p><button class="close" type="button" data-simev="lector">Simular lector sin señal</button><button class="close" type="button" data-simev="retraso">Simular pago con retraso</button>',
  ayuda:()=>'<h2>Ayuda</h2><p class="lead">Te respondemos por WhatsApp de lunes a sábado.</p><div class="kvs"><div><span>WhatsApp</span><span>Número por definir</span></div><div><span>Horario</span><span>8:00 a 20:00</span></div></div>',
@@ -827,7 +834,7 @@ async function gNet(){step(3);$('gT').textContent='Revisando conexión';G.innerH
  let ok=false;try{const {error}=await sb.from('negocios').select('id').eq('id',neg.id);ok=!error}catch(e){}
  try{await loadCierre()}catch(e){}
  const li=(c,t)=>'<li><span class="dot '+c+'"></span>'+t+'</li>';
- const lista='<ul class="chk">'+li(ok?'':'bad',ok?'Conectado a Certo':'Sin conexión con Certo')+li('','Negocio: '+esc(neg.nombre))+li(sound?'':'amb',sound?'Sonido activado':'Sonido desactivado')+li('off','Lector de pagos: aún no instalado')+'</ul>';
+ const lista='<ul class="chk">'+li(ok?'':'bad',ok?'Conectado a Certo':'Sin conexión con Certo')+li('','Negocio: '+esc(neg.nombre))+li(sound?'':'amb',sound?'Sonido activado':'Sonido desactivado')+li(lectorEst==='none'?'off':lectorEst==='ok'?'':'bad',lectorEst==='none'?'Lector de pagos: aún no instalado':lectorEst==='ok'?'Lector de pagos activo':'Lector de pagos sin señal')+'</ul>';
  const entrar=()=>{$('vGate').hidden=true;$('screen').hidden=false;go('caja');if(sound)say('Caja abierta.')};
  const estado=li(turno?'':'amb',turno?(turno.cajero?'Turno de '+esc(turno.cajero)+' abierto desde las ':'Caja abierta desde las ')+hm(turno.abierto_en):(modo==='turnos'?'No hay un turno abierto. Ábrelo en la pestaña Turno.':'La caja está cerrada. Ábrela en la pestaña Caja del día.'));
  const fin=()=>{entrar();toast(turno?'Caja lista':(modo==='turnos'?'Recuerda abrir el turno':'Recuerda abrir la caja'))};
@@ -862,7 +869,8 @@ async function guardarModo(scope,onb){const m=scope.querySelector('[data-mo][ari
 
 /* sesión */
 async function start(){const {data:{session}}=await sb.auth.getSession();if(!session){$('vLogin').hidden=false;return}
- let {data,error}=await sb.from('negocios').select('id,nombre,tema,modo_cierre,cajeros,configurado,modo_hoy,modo_hoy_fecha').limit(1).maybeSingle();
+ let {data,error}=await sb.from('negocios').select('id,nombre,tema,modo_cierre,cajeros,configurado,modo_hoy,modo_hoy_fecha,lector_visto').limit(1).maybeSingle();
+ if(error){({data,error}=await sb.from('negocios').select('id,nombre,tema,modo_cierre,cajeros,configurado,modo_hoy,modo_hoy_fecha').limit(1).maybeSingle())}
  if(error){({data,error}=await sb.from('negocios').select('id,nombre,tema,modo_cierre,cajeros').limit(1).maybeSingle());if(data)data.configurado=true}
  if(error||!data){$('vLogin').hidden=false;$('loginErr').textContent=error?'No se pudo leer el negocio: '+error.message:'Esta cuenta no tiene un negocio asignado.';return}
  neg=data;applyNeg(data);$('bizName').textContent=neg.nombre;$('vLogin').hidden=true;
