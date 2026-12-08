@@ -661,6 +661,13 @@ async function simular(formato,btn){if(btn)btn.disabled=true;const m=pick(montos
  const {error}=await sb.from('pagos').insert({negocio_id:neg.id,monto:m,nombre:nom,codigo:cod,formato,recibido_en:new Date().toISOString(),huella,texto_original:texto,turno_id:turno?turno.id:null});
  if(btn)btn.disabled=false;if(error)toast('No se pudo guardar el pago de prueba');else{closeLayer();toast('Pago de prueba guardado')}}
 
+async function simEvento(tipo,btn){btn.disabled=true;let error=null;
+ if(tipo==='lector'){({error}=await sb.from('eventos').insert({negocio_id:neg.id,tipo:'lector',desde:iso(Date.now()-15*6e4),hasta:iso(Date.now()-3*6e4)}))}
+ else{const m=pick(montos),cod=String(100+Math.floor(Math.random()*900)),nom=pick(nombresA),at=Date.now()-4*6e4;
+  const r=await sb.from('pagos').insert({negocio_id:neg.id,monto:m,nombre:nom,codigo:cod,formato:'A',recibido_en:iso(at),huella:'prueba-'+(crypto.randomUUID?crypto.randomUUID():Date.now()),texto_original:nom+' te envió un pago por S/ '+m+'. El cód. de seguridad es: '+cod,turno_id:turno?turno.id:null}).select().single();
+  error=r.error;if(!error){const p=pagos.find(x=>x.id===r.data.id)||mapP(r.data);p.late=true;if(!ids.has(p.id))add(p,{late:true});renderHist();({error}=await sb.from('eventos').insert({negocio_id:neg.id,tipo:'retraso',desde:iso(at),pago_id:r.data.id}))}}
+ btn.disabled=false;if(error){toast('No se pudo crear el evento de prueba');return}closeLayer();loadCierreSoon();toast('Evento de prueba creado. Míralo en Cierre')}
+
 /* menú */
 const temas=[['azul','Azul noche','#13233A','#EEF2F8','#5CCB8A'],['verde','Verde bosque','#14302A','#F1F6EF','#7EE0A6'],['fucsia','Fucsia','#4A1335','#FCEFF6','#6EE0A0'],['claro','Claro día','#EDF1F5','#13233A','#1E8A4C']];
 const I={pal:'<path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.9 1.4-2l-.3-.9c-.4-1.1.4-2.1 1.5-2.1H17a4 4 0 0 0 4-4c0-5-4-9-9-9z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>',
@@ -691,7 +698,7 @@ const subs={
  sonido:()=>'<h2>Sonido y voz</h2><p class="lead">Cada pago suena con dos notas suaves y se anuncia en voz alta.</p><div class="opts"><button type="button" data-snd="1" aria-pressed="'+sound+'">Activado</button><button type="button" data-snd="0" aria-pressed="'+!sound+'">Apagado</button></div><button class="pbtn" type="button" data-test>Probar sonido</button><p class="note">Las alertas de conexión también usan este sonido. Revisa que el aparato no esté en silencio.</p>',
  lector:()=>'<h2>Lector de pagos</h2><p class="lead">Es el teléfono Android con Yape que lee cada notificación y la envía a esta pantalla.</p><div class="kvs"><div><span>Estado</span><span>Aún no instalado</span></div></div><p class="note">Mientras tanto, usa los pagos de prueba para ver cómo funciona la caja.</p>',
  estado:()=>'<h2>Conexión</h2><p class="lead">Así sabes que todo está vivo.</p><div class="kvs"><div><span>Esta pantalla</span><span>'+(conn==='ok'?'En línea':conn==='amb'?'Verificando':'Sin conexión')+'</span></div><div><span>Revisión</span><span>cada 5 segundos</span></div></div><p class="note">Verde: todo funciona. Ámbar: se detectó una falla; si sigue 10 segundos pasa a rojo. Rojo: revisa los pagos directamente en Yape.</p>',
- pruebas:()=>'<h2>Pagos de prueba</h2><p class="lead">Guardan un pago real en tu base de datos, como si lo hubiera leído el teléfono lector. Todas las pantallas del negocio lo reciben.</p><button class="pbtn" type="button" data-sim="A">Simular pago por Yape</button><button class="close" type="button" data-sim="B">Simular pago desde Plin</button>',
+ pruebas:()=>'<h2>Pagos de prueba</h2><p class="lead">Guardan un pago real en tu base de datos, como si lo hubiera leído el teléfono lector. Todas las pantallas del negocio lo reciben.</p><button class="pbtn" type="button" data-sim="A">Simular pago por Yape</button><button class="close" type="button" data-sim="B">Simular pago desde Plin</button><p class="lab" style="margin-top:26px">Eventos para el cierre</p><p class="labp">Crean un evento de prueba en la pestaña Cierre.</p><button class="close" type="button" data-simev="lector">Simular lector sin señal</button><button class="close" type="button" data-simev="retraso">Simular pago con retraso</button>',
  ayuda:()=>'<h2>Ayuda</h2><p class="lead">Te respondemos por WhatsApp de lunes a sábado.</p><div class="kvs"><div><span>WhatsApp</span><span>Número por definir</span></div><div><span>Horario</span><span>8:00 a 20:00</span></div></div>',
  legal:()=>'<h2>Privacidad y términos</h2><p class="lead">Certo guarda el monto, el nombre y la hora de cada pago para mostrarlos en tu caja.</p><div class="kvs"><div><span>Datos guardados</span><span>2 meses</span></div><div><span>Quién los ve</span><span>Solo tu negocio</span></div></div><p class="note">Tratamos los datos según la Ley 29733 de protección de datos personales. El texto completo estará aquí antes del lanzamiento.</p>'};
 function openMenu(){openLayer('drawer','<div class="dv" id="dMain">'+mainHTML()+'</div><div class="dv" id="dSub"></div>');$('drawer').classList.remove('deep')}
@@ -708,6 +715,7 @@ $('dBody').addEventListener('click',e=>{
  const s=e.target.closest('[data-snd]');if(s){sound=s.dataset.snd==='1';store.set('sound',sound?'1':'0');refreshSub('sonido');if(sound)chime();return}
  if(e.target.closest('[data-test]')){const was=sound;sound=true;chime();setTimeout(()=>{say('Recibiste 45 soles de María');sound=was},500);return}
  const sm=e.target.closest('[data-sim]');if(sm){simular(sm.dataset.sim,sm);return}
+ const se=e.target.closest('[data-simev]');if(se){simEvento(se.dataset.simev,se);return}
  const m=e.target.closest('[data-go]');if(!m)return;const k=m.dataset.go;
  if(k==='salir'){closeLayer();setTimeout(()=>ask('¿Salir de la caja?','La pantalla dejará de mostrar y anunciar los pagos hasta que vuelvas a ingresar con la cuenta del negocio.','Salir',async()=>{if(chan)sb.removeChannel(chan);await sb.auth.signOut();location.reload()}),200)}
  else if(k==='revision'){closeLayer();setTimeout(openGate,250)}
