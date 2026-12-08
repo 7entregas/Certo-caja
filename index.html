@@ -523,13 +523,13 @@ $('bClr').onclick=()=>{$('qN').value='';$('qM').value='';setRango('7');$('qN').f
 let modo='dia',cajeros=[],turno=null,eventos=[],cierres=[],lastClose=null,cf=null,lcT=null;
 const iso=t=>new Date(t).toISOString();
 const ts=v=>new Date(v).getTime();
-const periodStart=()=>{if(modo==='turnos')return turno?ts(turno.abierto_en):null;const t0=todayStart();const hoy=cierres.filter(c=>ts(c.hasta)>=t0);return hoy.length?Math.max(t0,ts(hoy[0].hasta)):t0};
+const periodStart=()=>turno?ts(turno.abierto_en):null;
 const turnoPagos=()=>{const s=periodStart();return s==null?[]:pagos.filter(p=>p.at>=s)};
 const pendEv=()=>{const s=periodStart();return eventos.filter(e=>!e.revisado&&(e.tipo!=='retraso'?(s==null||ts(e.hasta||e.desde)>=s-36e5):pagos.some(p=>p.id===e.pago_id&&(s==null||p.at>=s))))};
-const quien=()=>modo==='turnos'&&turno?turno.cajero:'el cajero';
+const quien=()=>turno&&turno.cajero?turno.cajero:'el cajero';
 function loadCierreSoon(){clearTimeout(lcT);lcT=setTimeout(()=>loadCierre().catch(()=>{}),300)}
 async function loadCierre(){if(!neg)return;
- if(modo==='turnos'){const {data:t}=await sb.from('turnos').select('*').eq('negocio_id',neg.id).is('cerrado_en',null).order('abierto_en',{ascending:false}).limit(1).maybeSingle();turno=t||null;if(turno&&ts(turno.abierto_en)<todayStart()){await autoClose(turno);turno=null}}else turno=null;
+ {const {data:t}=await sb.from('turnos').select('*').eq('negocio_id',neg.id).is('cerrado_en',null).order('abierto_en',{ascending:false}).limit(1).maybeSingle();turno=t||null;if(turno&&ts(turno.abierto_en)<todayStart()){await autoClose(turno);turno=null}}
  const {data:cs}=await sb.from('cierres').select('*').eq('negocio_id',neg.id).eq('deshecho',false).order('hasta',{ascending:false}).limit(40);cierres=cs||[];
  const lc=cierres[0];lastClose=lc&&!lc.notas?.auto&&Date.now()-ts(lc.creado_en)<10*6e4?lc:null;
  const {data:ev}=await sb.from('eventos').select('*').eq('negocio_id',neg.id).eq('revisado',false).gte('desde',iso(todayStart()-864e5)).order('desde',{ascending:true});eventos=ev||[];
@@ -556,35 +556,34 @@ function boletaHTML(c){const L=(a,b,cls)=>'<div class="bl'+(cls?' '+cls:'')+'"><
  ((no.revisados||no.manual)?'<p class="bnote">'+(no.revisados?no.revisados+(no.revisados===1?' evento revisado.':' eventos revisados.'):'')+(no.manual?' '+no.manual+(no.manual===1?' pago agregado a mano.':' pagos agregados a mano.'):'')+(no.pendientes?' '+no.pendientes+' sin revisar al cerrar.':'')+'</p>':(no.pendientes?'<p class="bnote">'+no.pendientes+' eventos sin revisar al cerrar.</p>':''))+
  (c.efectivo_contado!=null?'<p class="bnote">El efectivo lo anotó '+(c.cajero?esc(c.cajero):'el cajero')+'; Certo no lo verifica.</p>':'')+(no.auto?'<p class="bnote">Cerrado automáticamente a medianoche.</p>':'')+'</div>'}
 function renderCierre(){const ps=turnoPagos();
- $('cDate').textContent=modo==='dia'?new Date().toLocaleDateString('es-PE',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase()):turno?'Turno de '+turno.cajero+', desde las '+hm(turno.abierto_en):'No hay un turno abierto';
+ $('cDate').textContent=!turno?(modo==='turnos'?'No hay un turno abierto':'La caja está cerrada'):(turno.cajero?'Turno de '+turno.cajero+', desde las ':'Caja abierta desde las ')+hm(turno.abierto_en);
  let h='';
- if(lastClose&&(modo==='dia'||!turno)){const m=Math.max(1,Math.ceil((ts(lastClose.creado_en)+10*6e4-Date.now())/6e4));h+='<div class="donec"><b>'+(lastClose.cajero?'Turno de '+esc(lastClose.cajero)+' cerrado':'Caja cerrada')+' a las '+hm(lastClose.hasta)+'.</b><div class="acts2"><button class="sbtn" type="button" data-boleta="'+lastClose.id+'">Ver boleta</button><button class="sbtn" type="button" data-cf="undo">Deshacer cierre ('+m+' min)</button></div></div>'}
- if(modo==='turnos'&&!turno){h+='<p class="empty" style="padding-top:8px">Abre un turno para que los pagos se cuenten a nombre de quien atiende.</p><button class="btn" type="button" data-cf="abrir" style="margin-top:6px">Abrir turno</button>'}
+ if(lastClose&&!turno){const m=Math.max(1,Math.ceil((ts(lastClose.creado_en)+10*6e4-Date.now())/6e4));h+='<div class="donec"><b>'+(lastClose.cajero?'Turno de '+esc(lastClose.cajero)+' cerrado':'Caja cerrada')+' a las '+hm(lastClose.hasta)+'.</b><div class="acts2"><button class="sbtn" type="button" data-boleta="'+lastClose.id+'">Ver boleta</button><button class="sbtn" type="button" data-cf="undo">Deshacer cierre ('+m+' min)</button></div></div>'}
+ if(!turno){h+='<p class="empty" style="padding-top:8px">'+(modo==='turnos'?'Abre un turno para que los pagos se cuenten a nombre de quien atiende.':'Abre la caja para empezar a contar los pagos y anotar con cuánto sencillo empiezas.')+'</p><button class="btn" type="button" data-cf="abrir" style="margin-top:6px">'+(modo==='turnos'?'Abrir turno':'Abrir caja')+'</button>'}
  else{h+=reviewHTML();
   const tot=ps.reduce((a,p)=>a+p.monto,0),ya=ps.filter(p=>p.f==='A'),pl=ps.filter(p=>p.f==='B'),s=a=>a.reduce((x,p)=>x+p.monto,0);
-  h+='<div style="color:var(--soft);margin-top:6px">Pagos digitales '+(modo==='turnos'?'del turno':(periodStart()>todayStart()?'desde el último cierre':'de hoy'))+'</div><div class="tot num"><small>S/</small>'+money(tot)+'</div>'+
-  '<div class="kv"><div>Pagos</div><div class="num">'+ps.length+'</div><div>Por Yape</div><div class="num">'+ya.length+', S/ '+money(s(ya))+'</div><div>Desde Plin</div><div class="num">'+pl.length+', S/ '+money(s(pl))+'</div>'+(modo==='turnos'?'<div>Caja inicial</div><div class="num">S/ '+money(turno.caja_inicial)+'</div>':'')+'<div>Último pago</div><div class="num">'+(ps[0]?hm(ps[0].at):'Aún no hay')+'</div></div>';
+  h+='<div style="color:var(--soft);margin-top:6px">Pagos digitales '+(turno.cajero?'del turno':'desde que abriste la caja')+'</div><div class="tot num"><small>S/</small>'+money(tot)+'</div>'+
+  '<div class="kv"><div>Pagos</div><div class="num">'+ps.length+'</div><div>Por Yape</div><div class="num">'+ya.length+', S/ '+money(s(ya))+'</div><div>Desde Plin</div><div class="num">'+pl.length+', S/ '+money(s(pl))+'</div>'+'<div>Caja inicial</div><div class="num">S/ '+money(turno.caja_inicial)+'</div>'+'<div>Último pago</div><div class="num">'+(ps[0]?hm(ps[0].at):'Aún no hay')+'</div></div>';
   if(ps.length){const hrs=new Map();for(const p of ps){const k=new Date(p.at).getHours();hrs.set(k,(hrs.get(k)||0)+p.monto)}const hmax=Math.max(...hrs.values());
    h+='<div class="hrs"><h2>Ventas por hora</h2>'+[...hrs].sort((a,b)=>a[0]-b[0]).map(([k,v])=>'<div class="hr"><span class="num">'+String(k).padStart(2,'0')+':00</span><span><span class="b" style="display:block;width:'+Math.round(v/hmax*100)+'%"></span></span><span class="num">S/ '+money(v)+'</span></div>').join('')+'</div>'}
-  h+='<button class="btn" type="button" data-cf="start">'+(modo==='turnos'?'Cerrar turno':'Cerrar caja')+'</button><p class="note" style="text-align:center">Toma menos de un minuto.</p>'}
+  h+='<button class="btn" type="button" data-cf="start">'+(turno&&turno.cajero?'Cerrar turno':'Cerrar caja')+'</button><p class="note" style="text-align:center">Toma menos de un minuto.</p>'}
  h+='<h2 class="prevh">Cierres anteriores</h2>'+(cierres.length?cierres.map(c=>'<button class="pc" type="button" data-boleta="'+c.id+'"><span><b>'+new Date(c.desde).toLocaleDateString('es-PE',{weekday:'short',day:'numeric',month:'short'})+'</b><i>'+(c.cajero?esc(c.cajero)+', ':'')+hm(c.desde)+' a '+hm(c.hasta)+'</i></span><span class="num">S/ '+money(c.total)+'</span></button>').join(''):'<p class="empty">Aún no hay cierres.</p>');
- $('cBody').innerHTML=h;flag('aviso',pendEv().length>0)}
+ $('cBody').innerHTML=h;flag('aviso',!!turno&&pendEv().length>0)}
 function cfSteps(){if(cf&&cf.steps)return cf.steps;return (pendEv().length?['avisos']:[]).concat(['efectivo','resumen'])}
 const num=v=>{const x=parseFloat(String(v||'').replace(',','.'));return isNaN(x)?null:Math.round(x*100)/100};
 function cfSave(){const e=$('cfE'),i=$('cfI');if(e)cf.contado=num(e.value);if(i)cf.inicial=num(i.value)}
-function cfBuild(){const ps=turnoPagos(),dig=ps.reduce((a,p)=>a+p.monto,0),ini=modo==='turnos'?Number(turno.caja_inicial):(cf.inicial||0),sal=cf.salidas.reduce((a,s)=>a+s.monto,0);
+function cfBuild(){const ps=turnoPagos(),dig=ps.reduce((a,p)=>a+p.monto,0),ini=Number(turno.caja_inicial),sal=cf.salidas.reduce((a,s)=>a+s.monto,0);
  const cont=cf.skip?null:cf.contado;const ef=cont==null?null:Math.max(0,Math.round((cont-ini+sal)*100)/100);
  const revis=eventos.filter(e=>e.revisado).length+(cf.revisados||0);
- return{negocio_id:neg.id,turno_id:modo==='turnos'?turno.id:null,cajero:modo==='turnos'?turno.cajero:null,desde:iso(periodStart()),hasta:iso(Date.now()),digital:dig,pagos:ps.length,caja_inicial:ini,efectivo_contado:cont,salidas:cf.salidas.slice(),efectivo_vendido:ef,total:dig+(ef||0),notas:{revisados:cf.revisados||0,manual:ps.filter(p=>p.manual).length,pendientes:pendEv().length}}}
+ return{negocio_id:neg.id,turno_id:turno.id,cajero:turno.cajero||null,desde:iso(periodStart()),hasta:iso(Date.now()),digital:dig,pagos:ps.length,caja_inicial:ini,efectivo_contado:cont,salidas:cf.salidas.slice(),efectivo_vendido:ef,total:dig+(ef||0),notas:{revisados:cf.revisados||0,manual:ps.filter(p=>p.manual).length,pendientes:pendEv().length}}}
 function cfRender(){const st=cfSteps(),i=st.indexOf(cf.step),n=st.length;const top='<p class="stepn">Paso '+(i+1)+' de '+n+'</p>';let h='';
  if(cf.step==='avisos')h=top+'<h2>Antes de cerrar</h2>'+(pendEv().length?'<p class="sub">Puedes revisarlo ahora o cerrar igual; quedará anotado.</p>'+reviewHTML():'<div class="donec"><b>Listo, ya no queda nada por revisar.</b></div>')+'<button class="pbtn" type="button" data-cf="next">Continuar</button>';
- else if(cf.step==='efectivo')h=top+'<h2>¿Cuánto efectivo hay en la caja?</h2><p class="sub">'+(modo==='turnos'?'Empezaste con S/ '+money(turno.caja_inicial)+' de sencillo.':'Escribe también con cuánto sencillo empezaste.')+'</p>'+
-  (modo==='dia'?'<label class="bigf"><span>Caja inicial</span><b>S/</b><input id="cfI" inputmode="decimal" value="'+(cf.inicial??'')+'" placeholder="0.00"></label>':'')+
+ else if(cf.step==='efectivo')h=top+'<h2>¿Cuánto efectivo hay en la caja?</h2><p class="sub">Empezaste con S/ '+money(turno.caja_inicial)+' de sencillo.</p>'+
   '<label class="bigf"><span>Efectivo contado</span><b>S/</b><input id="cfE" inputmode="decimal" value="'+(cf.contado??'')+'" placeholder="0.00"></label>'+
   (cf.salidas.length?'<div class="sal">'+cf.salidas.map((s,k)=>'<div><span>'+esc(s.motivo||'Salida')+'</span><span class="num">S/ '+money(s.monto)+'</span><button type="button" class="link" data-cf="delsal" data-k="'+k+'">Quitar</button></div>').join('')+'</div>':'')+
   (cf.addSal?'<div class="salf"><input id="sM" placeholder="Motivo, por ejemplo proveedor"><input id="sV" inputmode="decimal" placeholder="Monto"><button class="sbtn" type="button" data-cf="savesal">Agregar</button></div>':'<button class="link" type="button" data-cf="addsal">Agregar una salida de efectivo</button>')+
   '<button class="pbtn" type="button" data-cf="next">Continuar</button><button class="close" type="button" data-cf="skipcash">Cerrar sin contar efectivo</button>';
- else if(cf.step==='resumen'){const c=cfBuild();h=top+'<h2>Revisa y cierra</h2><p class="sub">Así quedará guardado.</p>'+boletaHTML(c)+'<p class="err2" id="cfErr"></p><button class="pbtn" type="button" data-cf="confirm">'+(modo==='turnos'?'Cerrar turno':'Cerrar caja')+'</button>'}
+ else if(cf.step==='resumen'){const c=cfBuild();h=top+'<h2>Revisa y cierra</h2><p class="sub">Así quedará guardado.</p>'+boletaHTML(c)+'<p class="err2" id="cfErr"></p><button class="pbtn" type="button" data-cf="confirm">'+(turno&&turno.cajero?'Cerrar turno':'Cerrar caja')+'</button>'}
  else if(cf.step==='hecho'){const c=lastClose;const txt='Cierre de caja, '+neg.nombre+'\n'+(c.cajero?'Turno de '+c.cajero+', ':'')+hm(c.desde)+' a '+hm(c.hasta)+'\nPagos digitales: S/ '+money(c.digital)+' ('+c.pagos+' pagos)\n'+(c.efectivo_contado!=null?'Efectivo vendido: S/ '+money(c.efectivo_vendido)+'\n':'Efectivo: no se contó\n')+'Total vendido: S/ '+money(c.total)+'\nEnviado desde Certo';
   h='<div class="done"><div class="ok2">'+ico('chk')+'</div><h2>'+(c.cajero?'Turno cerrado. Buen trabajo, '+esc(c.cajero)+'.':'Caja cerrada.')+'</h2><p class="sub">El resumen quedó guardado en Cierres anteriores.</p></div>'+boletaHTML(c)+'<a class="pbtn wa" href="https://wa.me/?text='+encodeURIComponent(txt)+'" target="_blank" rel="noopener">Enviar al dueño por WhatsApp</a><button class="close" type="button" data-close>Listo</button>'}
  if(i>0&&cf.step!=='hecho')h='<button class="back" type="button" data-cf="prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Atrás</button>'+h;
@@ -593,17 +592,23 @@ function startClose(){cf=null;const st=cfSteps();cf={steps:st,step:st[0],contado
 function manualForm(evId){const e=eventos.find(x=>x.id===evId);const t=new Date(e?ts(e.desde)+3e5:Date.now());const hh=String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');
  openLayer('sheet','<h2>Agregar pago verificado</h2><p class="sub">Copia los datos tal como aparecen en la app de Yape. Quedará marcado como agregado a mano.</p><label class="bigf"><span>Monto</span><b>S/</b><input id="mA" inputmode="decimal" placeholder="0.00"></label><label class="fld2"><span>Nombre</span><input id="mN" placeholder="Como aparece en Yape"></label><div class="two"><label class="fld2"><span>Hora</span><input id="mH" type="time" value="'+hh+'"></label><label class="fld2"><span>Código (si tiene)</span><input id="mC" inputmode="numeric" maxlength="3"></label></div><p class="err2" id="mErr"></p><button class="pbtn" type="button" data-cf="savemanual">Guardar pago</button><button class="close" type="button" data-close>Cancelar</button>');
  setTimeout(()=>$('mA')&&$('mA').focus(),300)}
-function openTurno(){if(!cajeros.length){openLayer('sheet','<h2>Abrir turno</h2><p class="sub">Primero agrega a tus cajeros en el menú, en Funcionamiento, Cierre de caja.</p><button class="close" type="button" data-close>Entendido</button>');return}
- openLayer('sheet','<h2>Abrir turno</h2><p class="sub">Los pagos se contarán a nombre de quien atiende.</p><p class="lab">¿Quién atiende?</p><div class="chips" style="flex-wrap:wrap">'+cajeros.map((c,k)=>'<button class="chip" type="button" data-cf="cj" data-k="'+k+'" aria-pressed="'+(k===0)+'">'+esc(c)+'</button>').join('')+'</div><label class="bigf" style="margin-top:14px"><span>Caja inicial (sencillo)</span><b>S/</b><input id="oI" inputmode="decimal" placeholder="0.00"></label><p class="err2" id="oErr"></p><button class="pbtn" type="button" data-cf="doabrir">Abrir turno</button>')}
+function abrirHTML(){return (modo==='turnos'?'<p class="lab">¿Quién atiende?</p>'+(cajeros.length?'<div class="chips" style="flex-wrap:wrap">'+cajeros.map((c,k)=>'<button class="chip" type="button" data-cf="cj" data-k="'+k+'" aria-pressed="'+(k===0)+'">'+esc(c)+'</button>').join('')+'</div>':'<label class="fld2"><span>Nombre de quien atiende</span><input id="oC" placeholder="Por ejemplo, Manuel"></label>'):'')+
+ '<label class="bigf" style="margin-top:14px"><span>¿Con cuánto sencillo empiezas?</span><b>S/</b><input id="oI" inputmode="decimal" placeholder="0.00"></label><p class="err2" id="oErr"></p>'}
+async function abrirCaja(scope){let cajero='';if(modo==='turnos'){const sel=scope.querySelector('[data-cf=cj][aria-pressed=true]');const nc=scope.querySelector('#oC');cajero=sel?cajeros[+sel.dataset.k]:(nc?nc.value.trim():'');
+  if(!cajero){scope.querySelector('#oErr').textContent='Escribe el nombre de quien atiende.';return false}
+  if(!cajeros.includes(cajero)){cajeros=cajeros.concat(cajero);sb.from('negocios').update({cajeros}).eq('id',neg.id).then(()=>{})}}
+ const {data,error}=await sb.from('turnos').insert({negocio_id:neg.id,cajero,caja_inicial:num(scope.querySelector('#oI').value)||0}).select().single();
+ if(error){scope.querySelector('#oErr').textContent='No se pudo abrir la caja. Revisa la conexión e intenta otra vez.';return false}
+ turno=data;lastClose=null;renderCierre();return true}
+function openTurno(){openLayer('sheet','<h2>'+(modo==='turnos'?'Abrir turno':'Abrir caja')+'</h2><p class="sub">'+(modo==='turnos'?'Los pagos se contarán a nombre de quien atiende.':'Anota con cuánto sencillo empiezas. Se usará al cerrar.')+'</p>'+abrirHTML()+'<button class="pbtn" type="button" data-cf="doabrir">'+(modo==='turnos'?'Abrir turno':'Abrir caja')+'</button>')}
 $('cBody').addEventListener('click',e=>{const b=e.target.closest('[data-boleta]');if(b){const c=cierres.find(x=>x.id===b.dataset.boleta)||lastClose;if(c)openLayer('sheet','<h2>Boleta de cierre</h2><p class="sub">'+(c.cajero?'Turno de '+esc(c.cajero):'Cierre del día')+'</p>'+boletaHTML(c)+'<button class="close" type="button" data-close>Cerrar</button>');return}
  const a=e.target.closest('[data-cf]');if(a)cfAct(a.dataset.cf,a)});
 $('sBody').addEventListener('click',e=>{const a=e.target.closest('[data-cf]');if(a)cfAct(a.dataset.cf,a)});
 async function cfAct(k,el){
  if(k==='start')return startClose();
  if(k==='abrir')return openTurno();
- if(k==='cj'){$('sBody').querySelectorAll('[data-cf=cj]').forEach(x=>x.setAttribute('aria-pressed',x===el));return}
- if(k==='doabrir'){const sel=$('sBody').querySelector('[data-cf=cj][aria-pressed=true]');el.disabled=true;const {data,error}=await sb.from('turnos').insert({negocio_id:neg.id,cajero:cajeros[+sel.dataset.k],caja_inicial:num($('oI').value)||0}).select().single();el.disabled=false;
-  if(error){$('oErr').textContent='No se pudo abrir el turno. Revisa la conexión e intenta otra vez.';return}turno=data;lastClose=null;closeLayer();renderCierre();toast('Turno de '+turno.cajero+' abierto');return}
+ if(k==='cj'){el.parentNode.querySelectorAll('[data-cf=cj]').forEach(x=>x.setAttribute('aria-pressed',x===el));return}
+ if(k==='doabrir'){el.disabled=true;const ok=await abrirCaja($('sBody'));el.disabled=false;if(ok){closeLayer();toast(turno.cajero?'Turno de '+turno.cajero+' abierto':'Caja abierta')}return}
  if(k==='revisado'){const id=el.dataset.ev;el.disabled=true;const {error}=await sb.from('eventos').update({revisado:true,revisado_por:quien()}).eq('id',id);if(error){el.disabled=false;toast('No se pudo guardar. Intenta otra vez');return}
   const ev=eventos.find(x=>x.id===id);if(ev)ev.revisado=true;if(cf)cf.revisados=(cf.revisados||0)+1;toast('Evento marcado como revisado');renderCierre();if(cf&&layer==='sheet'&&cf.step==='avisos')cfRender();return}
  if(k==='manual')return manualForm(el.dataset.ev);
@@ -619,8 +624,8 @@ async function cfAct(k,el){
  if(k==='delsal'){cfSave();cf.salidas.splice(+el.dataset.k,1);cfRender();return}
  if(k==='confirm'){el.disabled=true;const row=cfBuild();const {data,error}=await sb.from('cierres').insert(row).select().single();
   if(error){el.disabled=false;$('cfErr').textContent='No se pudo guardar el cierre. Revisa la conexión e intenta otra vez.';return}
-  if(modo==='turnos')await sb.from('turnos').update({cerrado_en:data.hasta}).eq('id',turno.id);
-  lastClose=data;cierres.unshift(data);if(modo==='turnos')turno=null;cf.step='hecho';cfRender();renderCierre();$('cBody').scrollTop=0;chime();return}
+  await sb.from('turnos').update({cerrado_en:data.hasta}).eq('id',turno.id);
+  lastClose=data;cierres.unshift(data);turno=null;cf.step='hecho';cfRender();renderCierre();$('cBody').scrollTop=0;chime();return}
  if(k==='undo'){if(!lastClose)return;el.disabled=true;const c=lastClose;await sb.from('cierres').update({deshecho:true}).eq('id',c.id);if(c.turno_id)await sb.from('turnos').update({cerrado_en:null}).eq('id',c.turno_id);lastClose=null;await loadCierre();toast('Cierre deshecho');return}}
 setInterval(()=>{if(B.dataset.tab==='cierre'&&lastClose)renderCierre()},30000);
 
@@ -741,9 +746,15 @@ function gScreen(){step(2);$('gT').textContent='Prueba de pantalla';G.innerHTML=
  $('gOk').onclick=gNet;$('gBig').onclick=()=>{big=!big;flag('big',big);store.set('big',big?'1':'0');gScreen()}}
 async function gNet(){step(3);$('gT').textContent='Revisando conexión';G.innerHTML='<div class="sk"></div><div class="sk"></div><div class="sk"></div>';
  let ok=false;try{const {error}=await sb.from('negocios').select('id').eq('id',neg.id);ok=!error}catch(e){}
+ try{await loadCierre()}catch(e){}
  const li=(c,t)=>'<li><span class="dot '+c+'"></span>'+t+'</li>';
- G.innerHTML='<ul class="chk">'+li(ok?'':'bad',ok?'Conectado a Certo':'Sin conexión con Certo')+li('','Negocio: '+esc(neg.nombre))+li(sound?'':'amb',sound?'Sonido activado':'Sonido desactivado')+li('off','Lector de pagos: aún no instalado')+'</ul><button class="cta" id="gOpen" type="button">Abrir caja</button>';
- $('gOpen').onclick=()=>{$('vGate').hidden=true;$('screen').hidden=false;go('caja');if(sound)say('Caja abierta.');toast('Caja abierta')}}
+ const lista='<ul class="chk">'+li(ok?'':'bad',ok?'Conectado a Certo':'Sin conexión con Certo')+li('','Negocio: '+esc(neg.nombre))+li(sound?'':'amb',sound?'Sonido activado':'Sonido desactivado')+li('off','Lector de pagos: aún no instalado')+'</ul>';
+ const entrar=()=>{$('vGate').hidden=true;$('screen').hidden=false;go('caja');if(sound)say('Caja abierta.')};
+ if(turno){G.innerHTML=lista+'<p class="lead" style="margin:16px 0 0">'+(turno.cajero?'El turno de '+esc(turno.cajero)+' está abierto desde las ':'La caja está abierta desde las ')+hm(turno.abierto_en)+'.</p><button class="cta" id="gOpen" type="button">Continuar</button>';$('gOpen').onclick=()=>{entrar();toast('Caja abierta')};return}
+ G.innerHTML=lista+'<h2 style="font-size:24px;margin:22px 0 4px">'+(modo==='turnos'?'Abrir turno':'Abrir caja')+'</h2>'+abrirHTML()+'<button class="cta" id="gOpen" type="button">'+(modo==='turnos'?'Abrir turno':'Abrir caja')+'</button><button class="alt" id="gLater" type="button">Abrir después</button>';
+ G.onclick=e=>{const c=e.target.closest('[data-cf=cj]');if(c)c.parentNode.querySelectorAll('[data-cf=cj]').forEach(x=>x.setAttribute('aria-pressed',x===c))};
+ $('gOpen').onclick=async()=>{$('gOpen').disabled=true;const okk=await abrirCaja(G);$('gOpen').disabled=false;if(okk){entrar();toast(turno.cajero?'Turno de '+turno.cajero+' abierto':'Caja abierta')}};
+ $('gLater').onclick=()=>{entrar();toast('Puedes abrir la caja desde la pestaña Cierre')}}
 function openGate(){$('screen').hidden=true;$('vGate').hidden=false;gSound()}
 
 /* ajustes del negocio, compartidos por todas sus pantallas */
