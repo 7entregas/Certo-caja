@@ -440,8 +440,8 @@ function enterAlert(msg){const a=$('pAlert');a.classList.remove('in');void a.off
 
 /* conexión: ámbar al primer fallo, rojo con voz si sigue ~10 s */
 const C={bad:new Set(),redT:null,stableT:null,
- fail(src){this.bad.add(src);clearTimeout(this.stableT);if(conn==='ok'){conn='amb';downSince=Date.now();paint();this.redT=setTimeout(()=>{if(this.bad.size){conn='red';paint();enterAlert('Atención. Sin conexión. Revisa los pagos en Yape.')}},10000)}},
- ok(src){this.bad.delete(src);if(this.bad.size||conn==='ok')return;clearTimeout(this.stableT);const wait=conn==='red'?10000:2000;this.stableT=setTimeout(async()=>{if(this.bad.size)return;const was=conn;clearTimeout(this.redT);clearInterval(alarmT);conn='ok';lastCheck=Date.now();paint();await catchUp();if(was==='red'){toast('Conexión recuperada');tone([[660,.18],[990,.3]]);say('Conexión recuperada.')}},wait)}};
+ fail(src){this.bad.add(src);clearTimeout(this.stableT);this.stableT=null;if(conn==='ok'){conn='amb';downSince=Date.now();paint();this.redT=setTimeout(()=>{if(this.bad.size){conn='red';paint();store.set('caida',String(downSince));enterAlert('Atención. Sin conexión. Revisa los pagos en Yape.')}},10000)}},
+ ok(src){this.bad.delete(src);if(this.bad.size||conn==='ok'||this.stableT)return;const wait=conn==='red'?10000:2000;this.stableT=setTimeout(async()=>{this.stableT=null;if(this.bad.size)return;const was=conn;clearTimeout(this.redT);clearInterval(alarmT);conn='ok';lastCheck=Date.now();paint();await catchUp();if(was==='red'){registrarCaida();toast('Conexión recuperada');tone([[660,.18],[990,.3]]);say('Conexión recuperada.')}},wait)}};
 window.addEventListener('offline',()=>C.fail('net'));
 window.addEventListener('online',()=>{C.ok('net');if(neg)subscribe()});
 async function ping(){if(!neg)return;try{const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),6000);const {error}=await sb.from('negocios').select('id').eq('id',neg.id).abortSignal(ctl.signal);clearTimeout(t);if(error)throw error;lastCheck=Date.now();C.ok('ping')}catch(e){C.fail('ping')}}
@@ -525,7 +525,7 @@ const iso=t=>new Date(t).toISOString();
 const ts=v=>new Date(v).getTime();
 const periodStart=()=>{if(modo==='turnos')return turno?ts(turno.abierto_en):null;const t0=todayStart();const hoy=cierres.filter(c=>ts(c.hasta)>=t0);return hoy.length?Math.max(t0,ts(hoy[0].hasta)):t0};
 const turnoPagos=()=>{const s=periodStart();return s==null?[]:pagos.filter(p=>p.at>=s)};
-const pendEv=()=>{const s=periodStart();return eventos.filter(e=>!e.revisado&&(e.tipo==='lector'?(s==null||ts(e.hasta||e.desde)>=s-36e5):pagos.some(p=>p.id===e.pago_id&&(s==null||p.at>=s))))};
+const pendEv=()=>{const s=periodStart();return eventos.filter(e=>!e.revisado&&(e.tipo!=='retraso'?(s==null||ts(e.hasta||e.desde)>=s-36e5):pagos.some(p=>p.id===e.pago_id&&(s==null||p.at>=s))))};
 const quien=()=>modo==='turnos'&&turno?turno.cajero:'el cajero';
 function loadCierreSoon(){clearTimeout(lcT);lcT=setTimeout(()=>loadCierre().catch(()=>{}),300)}
 async function loadCierre(){if(!neg)return;
@@ -538,10 +538,15 @@ async function autoClose(t){const fin=new Date(t.abierto_en);fin.setHours(23,59,
  const {data:ps}=await sb.from('pagos').select('monto').eq('negocio_id',neg.id).gte('recibido_en',t.abierto_en).lte('recibido_en',iso(fin));const dig=(ps||[]).reduce((a,p)=>a+Number(p.monto),0);
  await sb.from('cierres').insert({negocio_id:neg.id,turno_id:t.id,cajero:t.cajero,desde:t.abierto_en,hasta:iso(fin),digital:dig,pagos:(ps||[]).length,caja_inicial:t.caja_inicial,total:dig,notas:{auto:true}});
  await sb.from('turnos').update({cerrado_en:iso(fin),auto:true}).eq('id',t.id)}
+async function registrarCaida(){const d=Number(store.get('caida',''));if(!d||!neg)return;const hasta=Date.now();
+ const {error}=await sb.from('eventos').insert({negocio_id:neg.id,tipo:'pantalla',desde:iso(d),hasta:iso(hasta)});if(error)return;
+ try{localStorage.removeItem('certo.caida')}catch(e){}
+ const {data}=await sb.from('pagos').select('*').eq('negocio_id',neg.id).gte('recibido_en',iso(d)).lte('recibido_en',iso(hasta));
+ const lst=(data||[]).map(r=>{let p=pagos.find(x=>x.id===r.id);if(!p){p=mapP(r,true);add(p,{late:true})}p.late=true;return p});renderHist();if(lst.length)marcarRetrasos(lst);else loadCierreSoon()}
 async function marcarRetrasos(list){for(const p of list){const {data}=await sb.from('eventos').select('id').eq('pago_id',p.id).limit(1);if(!data||!data.length)await sb.from('eventos').insert({negocio_id:neg.id,tipo:'retraso',desde:iso(p.at),pago_id:p.id})}loadCierreSoon()}
-function reviewHTML(){const ev=pendEv(),n=ev.length;if(!n)return '';const mins=e=>Math.max(1,Math.round(((e.hasta?ts(e.hasta):Date.now())-ts(e.desde))/6e4));
+function reviewHTML(){const ev=pendEv().sort((a,b)=>(a.tipo==='retraso')-(b.tipo==='retraso')||ts(a.desde)-ts(b.desde)),n=ev.length;if(!n)return '';const mins=e=>Math.max(1,Math.round(((e.hasta?ts(e.hasta):Date.now())-ts(e.desde))/6e4));
  return '<div class="rev"><div class="revtop"><div class="revh"><b>Revisa estos eventos antes del cierre</b></div><p class="revp"><strong class="num">'+n+(n===1?' evento por revisar.':' eventos por revisar.')+'</strong> Compáralos con los movimientos de la app de Yape.</p></div>'+
- ev.map(e=>{if(e.tipo==='lector')return '<div class="rl"><div class="rt"><b>Lector sin señal</b><span class="num">'+hm(e.desde)+' a '+(e.hasta?hm(e.hasta):'ahora')+', '+mins(e)+' min</span></div><p>Puede faltar algún pago de ese rato.</p><div class="acts2"><button class="sbtn" type="button" data-cf="manual" data-ev="'+e.id+'">Agregar pago</button><button class="sbtn" type="button" data-cf="revisado" data-ev="'+e.id+'">Revisado</button></div></div>';
+ ev.map(e=>{if(e.tipo==='pantalla')return '<div class="rl"><div class="rt"><b>Pantalla sin conexión</b><span class="num">'+hm(e.desde)+' a '+(e.hasta?hm(e.hasta):'ahora')+', '+mins(e)+' min</span></div><p>En ese rato los pagos no se mostraron ni se anunciaron aquí. Si alguno entró, aparece abajo como pago con retraso.</p><div class="acts2"><button class="sbtn" type="button" data-cf="revisado" data-ev="'+e.id+'">Revisado</button></div></div>';if(e.tipo==='lector')return '<div class="rl"><div class="rt"><b>Lector sin señal</b><span class="num">'+hm(e.desde)+' a '+(e.hasta?hm(e.hasta):'ahora')+', '+mins(e)+' min</span></div><p>Puede faltar algún pago de ese rato.</p><div class="acts2"><button class="sbtn" type="button" data-cf="manual" data-ev="'+e.id+'">Agregar pago</button><button class="sbtn" type="button" data-cf="revisado" data-ev="'+e.id+'">Revisado</button></div></div>';
   const p=pagos.find(x=>x.id===e.pago_id);if(!p)return '';return '<div class="rl"><div class="rt"><b>Pago con retraso</b><span class="num">'+hm(p.at)+'</span></div><p class="num">S/ '+money(p.monto)+', '+esc(p.corto)+(p.codigo?', código '+esc(p.codigo):'')+'. Confírmalo en Yape.</p><div class="acts2"><button class="sbtn" type="button" data-row="'+esc(p.id)+'">Ver detalle</button><button class="sbtn" type="button" data-cf="revisado" data-ev="'+e.id+'">Revisado</button></div></div>'}).join('')+'</div>'}
 function boletaHTML(c){const L=(a,b,cls)=>'<div class="bl'+(cls?' '+cls:'')+'"><span>'+a+'</span><span class="num">'+b+'</span></div>';const no=c.notas||{},sal=c.salidas||[],n=c.pagos||0;
  return '<div class="boleta"><div class="bh"><b>'+esc(neg.nombre)+'</b><span>'+(c.cajero?'Turno de '+esc(c.cajero):'Cierre del día')+'</span><span class="num">'+new Date(c.desde).toLocaleDateString('es-PE',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,x=>x.toUpperCase())+', '+hm(c.desde)+' a '+hm(c.hasta)+'</span></div><hr>'+
@@ -749,7 +754,7 @@ async function start(){const {data:{session}}=await sb.auth.getSession();if(!ses
  const {data,error}=await sb.from('negocios').select('id,nombre,tema,modo_cierre,cajeros').limit(1).maybeSingle();
  if(error||!data){$('vLogin').hidden=false;$('loginErr').textContent=error?'No se pudo leer el negocio: '+error.message:'Esta cuenta no tiene un negocio asignado.';return}
  neg=data;applyNeg(data);$('bizName').textContent=neg.nombre;$('vLogin').hidden=true;
- loadToday().then(loadCierre).catch(()=>C.fail('ping'));subscribe();openGate()}
+ loadToday().then(loadCierre).then(()=>registrarCaida()).catch(()=>C.fail('ping'));subscribe();openGate()}
 $('fLogin').addEventListener('submit',async e=>{e.preventDefault();const err=$('loginErr');err.textContent='';const em=$('email').value.trim(),pw=$('pass').value;
  if(!em||!pw){err.textContent='Escribe el correo y la contraseña.';return}
  $('bLogin').disabled=true;$('bLogin').textContent='Ingresando…';
