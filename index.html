@@ -40,6 +40,8 @@ button:focus-visible{outline:3px solid var(--ok);outline-offset:3px;border-radiu
 .box .fld2 input{background:var(--sheet)}
 .cta{width:100%;background:var(--ink);color:var(--bg);font-weight:500;border-radius:14px;min-height:56px;padding:0 24px;font-size:18px;margin-top:16px}
 .alt{width:100%;min-height:52px;border-radius:14px;background:var(--sheet);font-weight:500;margin-top:10px}
+.swap{color:var(--soft);font-size:15px;margin:14px 0 0;text-align:center}.swap .link{color:var(--ok);font-weight:500;min-height:40px;padding:0 4px}
+.ok3{color:var(--ok);font-size:15px;margin-top:12px}
 .err{color:var(--bad);font-size:15px;min-height:1.4em;margin-top:12px}
 .steps{display:flex;gap:6px;margin-bottom:22px}
 .steps i{flex:1;height:4px;border-radius:2px;background:var(--line);font-style:normal;transition:background-color 300ms ease}
@@ -60,6 +62,20 @@ button:focus-visible{outline:3px solid var(--ok);outline-offset:3px;border-radiu
 <label class="fld2"><span>Contraseña</span><input id="pass" type="password" autocomplete="current-password" required></label>
 <button class="cta" type="submit" id="bLogin">Ingresar</button>
 <div class="err" id="loginErr" role="alert"></div>
+<p class="swap"><button class="link" type="button" id="bOlvide">¿Olvidaste tu contraseña?</button></p>
+<p class="swap">¿Tu negocio aún no tiene cuenta? <button class="link" type="button" id="bToSign">Crear cuenta</button></p>
+</form>
+<form class="box" id="fSign" novalidate hidden>
+<h1>Crear cuenta</h1>
+<p class="lead">Para tu negocio. Necesitas el código de invitación que te dio Certo.</p>
+<label class="fld2"><span>Código de invitación</span><input id="sCod" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Por ejemplo, CERTO-7K2M"></label>
+<label class="fld2"><span>Nombre del negocio</span><input id="sNeg" autocomplete="organization" placeholder="Por ejemplo, Bodega Doña Juana"></label>
+<label class="fld2"><span>Correo del negocio</span><input id="sEmail" type="email" autocomplete="username" inputmode="email" autocapitalize="none"></label>
+<label class="fld2"><span>Contraseña (mínimo 8 caracteres)</span><input id="sPass" type="password" autocomplete="new-password"></label>
+<label class="fld2"><span>Repite la contraseña</span><input id="sPass2" type="password" autocomplete="new-password"></label>
+<button class="cta" type="submit" id="bSign">Crear cuenta</button>
+<div class="err" id="signErr" role="alert"></div>
+<p class="swap">¿Ya tienes cuenta? <button class="link" type="button" id="bToLogin">Ingresar</button></p>
 </form>
 </section>
 <section class="center" id="vGate" hidden>
@@ -883,6 +899,23 @@ $('fLogin').addEventListener('submit',async e=>{e.preventDefault();const err=$('
  if(error){err.textContent=/invalid/i.test(error.message)?'Correo o contraseña incorrectos.':'No se pudo ingresar: '+error.message;return}
  $('pass').value='';start()});
 ['email','pass'].forEach(id=>$(id).addEventListener('input',()=>{$('loginErr').textContent=''}));
+['sCod','sNeg','sEmail','sPass','sPass2'].forEach(id=>$(id).addEventListener('input',()=>{$('signErr').textContent=''}));
+$('bToSign').onclick=()=>{$('fLogin').hidden=true;$('fSign').hidden=false;$('sCod').focus()};
+$('bToLogin').onclick=()=>{$('fSign').hidden=true;$('fLogin').hidden=false;$('email').focus()};
+$('bOlvide').onclick=()=>{$('loginErr').innerHTML='<span style="color:var(--soft)">Escríbenos por WhatsApp al soporte de Certo y te ayudamos a crear una contraseña nueva.</span>'};
+$('fSign').addEventListener('submit',async e=>{e.preventDefault();const err=$('signErr');err.textContent='';
+ const cod=$('sCod').value.trim().toUpperCase(),negN=$('sNeg').value.trim(),em=$('sEmail').value.trim(),pw=$('sPass').value,pw2=$('sPass2').value;
+ if(!cod){err.textContent='Escribe el código de invitación.';return}
+ if(!negN){err.textContent='Escribe el nombre de tu negocio.';return}
+ if(!/^\S+@\S+\.\S+$/.test(em)){err.textContent='Escribe un correo válido.';return}
+ if(pw.length<8){err.textContent='La contraseña debe tener al menos 8 caracteres.';return}
+ if(pw!==pw2){err.textContent='Las contraseñas no coinciden.';return}
+ $('bSign').disabled=true;$('bSign').textContent='Creando la cuenta…';
+ const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:{codigo:cod,negocio:negN}}});
+ $('bSign').disabled=false;$('bSign').textContent='Crear cuenta';
+ if(error){const m=error.message||'';err.textContent=/registered|already/i.test(m)?'Ese correo ya tiene una cuenta. Vuelve e ingresa con él.':/database|c[oó]digo|saving/i.test(m)?'El código de invitación no es válido o ya se usó. Revísalo o pide uno nuevo.':/password/i.test(m)?'La contraseña es muy débil. Usa al menos 8 caracteres, con letras y números.':'No se pudo crear la cuenta: '+m;return}
+ if(data&&data.session){$('sPass').value='';$('sPass2').value='';$('fSign').hidden=true;$('fLogin').hidden=false;start();return}
+ err.innerHTML='<span class="ok3">Cuenta creada. Revisa tu correo para confirmarla y luego ingresa.</span>'});
 
 paint();renderHist();
 if(!sb){document.body.innerHTML='<p style="padding:24px">No se pudo cargar Certo. Revisa tu conexión y recarga la página.</p>'}else start();
