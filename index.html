@@ -372,8 +372,8 @@ body[data-newpay] .tabbar button[data-tab=caja]::after{transform:none;opacity:1}
 .kvs div:first-child{border-top:0}.kvs span:first-child{color:var(--soft)}.kvs span:last-child{font-weight:500;text-align:right}
 .note{color:var(--soft);font-size:14px;margin:14px 2px 0}
 .modal{position:fixed;z-index:51;inset:0;display:grid;place-items:center;padding:20px;pointer-events:none}
-.modal .card{pointer-events:auto;width:100%;max-width:400px;background:var(--sheet);border-radius:22px;padding:24px;opacity:0;transform:scale(.96);transition:opacity 200ms var(--ease-out),transform 200ms var(--ease-out)}
-.modal.open .card{opacity:1;transform:none}
+.modal .card{pointer-events:none;visibility:hidden;width:100%;max-width:400px;background:var(--sheet);border-radius:22px;padding:24px;opacity:0;transform:scale(.96);transition:opacity 200ms var(--ease-out),transform 200ms var(--ease-out)}
+.modal.open .card{opacity:1;transform:none;pointer-events:auto;visibility:visible}
 .modal h2{margin:0 0 6px;font-size:23px;font-weight:500}.modal p{margin:0 0 20px;color:var(--soft)}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .acts button{min-height:52px;border-radius:14px;font-weight:500;background:var(--sheet2)}
@@ -404,7 +404,7 @@ const flag=(k,on)=>{if(on)B.dataset[k]='';else delete B.dataset[k]};
 const cap=w=>w?w.charAt(0).toUpperCase()+w.slice(1).toLowerCase():'';
 const shortName=n=>{const w=String(n||'').replace(/\*/g,'').trim().split(/\s+/).filter(Boolean);if(!w.length)return'Sin nombre';return w.length>1?cap(w[0])+' '+w[1].charAt(0).toUpperCase()+'.':cap(w[0])};
 const norm=x=>String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\*/g,'').toLowerCase();
-const mapP=(r,late)=>({id:r.id,monto:Number(r.monto),nombre:r.nombre||'',corto:shortName(r.nombre),codigo:r.codigo,f:r.formato,at:new Date(r.recibido_en).getTime(),late:!!late,raw:r.texto_original||''});
+const mapP=(r,late)=>({id:r.id,monto:Number(r.monto),nombre:r.nombre||'',corto:shortName(r.nombre),codigo:r.codigo,f:r.formato,at:new Date(r.recibido_en).getTime(),late:!!late,raw:r.texto_original||'',manual:!!r.manual});
 const todayStart=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
 
 let sb=null;try{sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true}})}catch(e){}
@@ -479,9 +479,9 @@ async function loadToday(){$('hl').innerHTML='<p class="empty">Cargando los pago
  if(error)throw error;pagos=[];ids=new Set();(data||[]).forEach(r=>{ids.add(r.id);pagos.push(mapP(r))});renderHist();tick()}
 async function catchUp(){if(!neg)return;try{const since=pagos[0]?new Date(pagos[0].at).toISOString():new Date(todayStart()).toISOString();
  const {data,error}=await sb.from('pagos').select('*').eq('negocio_id',neg.id).gte('recibido_en',since).order('recibido_en',{ascending:true}).limit(300);if(error)throw error;
- const nuevos=(data||[]).filter(r=>!ids.has(r.id)).map(r=>mapP(r,true));nuevos.forEach(p=>add(p,{late:true}));
+ const nuevos=(data||[]).filter(r=>!ids.has(r.id)).map(r=>mapP(r,true));nuevos.forEach(p=>add(p,{late:true}));if(nuevos.length)marcarRetrasos(nuevos);
  if(nuevos.length&&B.dataset.alert===undefined){showPay(nuevos[nuevos.length-1]);chime();const m=nuevos.length===1?'Llegó un pago con retraso':'Llegaron '+nuevos.length+' pagos con retraso';say(m+'.');toast(m)}}catch(e){}}
-function subscribe(){if(chan)sb.removeChannel(chan);chan=sb.channel('pagos-'+neg.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'pagos',filter:'negocio_id=eq.'+neg.id},payload=>{add(mapP(payload.new),{announce:true})}).subscribe(st=>{if(st==='SUBSCRIBED')C.ok('rt');else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED')C.fail('rt')})}
+function subscribe(){if(chan)sb.removeChannel(chan);chan=sb.channel('pagos-'+neg.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'pagos',filter:'negocio_id=eq.'+neg.id},payload=>{add(mapP(payload.new),{announce:!payload.new.manual})}).on('postgres_changes',{event:'*',schema:'public',table:'turnos',filter:'negocio_id=eq.'+neg.id},loadCierreSoon).on('postgres_changes',{event:'*',schema:'public',table:'cierres',filter:'negocio_id=eq.'+neg.id},loadCierreSoon).on('postgres_changes',{event:'*',schema:'public',table:'eventos',filter:'negocio_id=eq.'+neg.id},loadCierreSoon).on('postgres_changes',{event:'UPDATE',schema:'public',table:'negocios',filter:'id=eq.'+neg.id},pl=>applyNeg(pl.new)).subscribe(st=>{if(st==='SUBSCRIBED')C.ok('rt');else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED')C.fail('rt')})}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&neg){wake();catchUp()}});
 
 /* historial: últimos 2 meses, se busca por nombre o inicial y por monto */
@@ -493,7 +493,7 @@ async function loadHist(){if(hist!==null){renderAll();return}hist='loading';$('h
 function enRango(at){const t0=todayStart();if(rango==='hoy')return at>=t0;if(rango==='ayer')return at>=t0-864e5&&at<t0;
  if(rango==='fecha'){const f=new Date(fecha+'T00:00:00').getTime();return at>=f&&at<f+864e5}return at>=t0-(Number(rango)-1)*864e5}
 function nameOk(p,q){if(!q)return true;const words=(norm(p.nombre)+' '+norm(p.corto)).split(/[\s.]+/).filter(Boolean);return norm(q).split(/\s+/).filter(Boolean).every(t=>words.some(w=>w.startsWith(t)))}
-const hRow=(p,wd)=>'<button class="hr2" type="button" data-row="'+esc(p.id)+'"><span class="h num">'+hm(p.at)+'</span><span class="n"><b>'+esc(p.corto)+'</b><i>'+(p.f==='A'?'Yape':'Plin')+(wd===true?', '+new Date(p.at).toLocaleDateString('es-PE',{weekday:'short',day:'numeric',month:'short'}):'')+(p.late?' <em>con retraso</em>':'')+'</i></span><span class="c num'+(p.codigo?'':' no')+'">'+esc(p.codigo||'sin código')+'</span><span class="m num">S/ '+money(p.monto)+'</span></button>';
+const hRow=(p,wd)=>'<button class="hr2" type="button" data-row="'+esc(p.id)+'"><span class="h num">'+hm(p.at)+'</span><span class="n"><b>'+esc(p.corto)+'</b><i>'+(p.f==='A'?'Yape':'Plin')+(wd===true?', '+new Date(p.at).toLocaleDateString('es-PE',{weekday:'short',day:'numeric',month:'short'}):'')+(p.late?' <em>con retraso</em>':'')+(p.manual?' <em>agregado a mano</em>':'')+'</i></span><span class="c num'+(p.codigo?'':' no')+'">'+esc(p.codigo||'sin código')+'</span><span class="m num">S/ '+money(p.monto)+'</span></button>';
 const dayName=t=>{const k=new Date(t).toDateString();return k===new Date().toDateString()?'Hoy':k===new Date(Date.now()-864e5).toDateString()?'Ayer':new Date(t).toLocaleDateString('es-PE',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase())};
 const colh='<div class="colh" aria-hidden="true"><span>Hora</span><span>Nombre</span><span>Código</span><span>Monto</span></div>';
 function grouped(list){const g=new Map();for(const p of list.slice(0,limite)){const k=new Date(p.at).toDateString();if(!g.has(k))g.set(k,[]);g.get(k).push(p)}
@@ -519,15 +519,105 @@ let qT=null;['qN','qM'].forEach(id=>$(id).addEventListener('input',()=>{clearTim
 $('qM').addEventListener('input',()=>{const v=$('qM').value.replace(/[^\d.,]/g,'');if(v!==$('qM').value)$('qM').value=v});
 $('bClr').onclick=()=>{$('qN').value='';$('qM').value='';setRango('7');$('qN').focus()};
 
-/* cierre (parte 1: resumen del día en vivo) */
-function renderCierre(){const ps=pagos;$('cDate').textContent=new Date().toLocaleDateString('es-PE',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase());
- const tot=ps.reduce((a,p)=>a+p.monto,0),ya=ps.filter(p=>p.f==='A'),pl=ps.filter(p=>p.f==='B'),s=a=>a.reduce((x,p)=>x+p.monto,0);
- let h='<div style="color:var(--soft);margin-top:6px">Pagos digitales de hoy</div><div class="tot num"><small>S/</small>'+money(tot)+'</div>'+
- '<div class="kv"><div>Pagos</div><div class="num">'+ps.length+'</div><div>Por Yape</div><div class="num">'+ya.length+', S/ '+money(s(ya))+'</div><div>Desde Plin</div><div class="num">'+pl.length+', S/ '+money(s(pl))+'</div><div>Primer pago</div><div class="num">'+(ps.length?hm(ps[ps.length-1].at):'Aún no hay')+'</div><div>Último pago</div><div class="num">'+(ps[0]?hm(ps[0].at):'Aún no hay')+'</div></div>';
- if(ps.length){const hrs=new Map();for(const p of ps){const k=new Date(p.at).getHours();hrs.set(k,(hrs.get(k)||0)+p.monto)}const hmax=Math.max(...hrs.values());
-  h+='<div class="hrs"><h2>Ventas por hora</h2>'+[...hrs].sort((a,b)=>a[0]-b[0]).map(([k,v])=>'<div class="hr"><span class="num">'+String(k).padStart(2,'0')+':00</span><span><span class="b" style="display:block;width:'+Math.round(v/hmax*100)+'%"></span></span><span class="num">S/ '+money(v)+'</span></div>').join('')+'</div>'}
- h+='<div class="donec" style="margin-top:26px"><b>Pronto: cerrar turno, contar efectivo y enviar la boleta por WhatsApp.</b><span style="color:var(--soft);font-size:14px">Se activa en la siguiente parte, cuando creemos las tablas de turnos y cierres.</span></div>';
- $('cBody').innerHTML=h}
+/* cierre de caja: turnos, eventos, efectivo y boleta guardados en Supabase */
+let modo='dia',cajeros=[],turno=null,eventos=[],cierres=[],lastClose=null,cf=null,lcT=null;
+const iso=t=>new Date(t).toISOString();
+const ts=v=>new Date(v).getTime();
+const periodStart=()=>{if(modo==='turnos')return turno?ts(turno.abierto_en):null;const t0=todayStart();const hoy=cierres.filter(c=>ts(c.hasta)>=t0);return hoy.length?Math.max(t0,ts(hoy[0].hasta)):t0};
+const turnoPagos=()=>{const s=periodStart();return s==null?[]:pagos.filter(p=>p.at>=s)};
+const pendEv=()=>{const s=periodStart();return eventos.filter(e=>!e.revisado&&(e.tipo==='lector'?(s==null||ts(e.hasta||e.desde)>=s-36e5):pagos.some(p=>p.id===e.pago_id&&(s==null||p.at>=s))))};
+const quien=()=>modo==='turnos'&&turno?turno.cajero:'el cajero';
+function loadCierreSoon(){clearTimeout(lcT);lcT=setTimeout(()=>loadCierre().catch(()=>{}),300)}
+async function loadCierre(){if(!neg)return;
+ if(modo==='turnos'){const {data:t}=await sb.from('turnos').select('*').eq('negocio_id',neg.id).is('cerrado_en',null).order('abierto_en',{ascending:false}).limit(1).maybeSingle();turno=t||null;if(turno&&ts(turno.abierto_en)<todayStart()){await autoClose(turno);turno=null}}else turno=null;
+ const {data:cs}=await sb.from('cierres').select('*').eq('negocio_id',neg.id).eq('deshecho',false).order('hasta',{ascending:false}).limit(40);cierres=cs||[];
+ const lc=cierres[0];lastClose=lc&&!lc.notas?.auto&&Date.now()-ts(lc.creado_en)<10*6e4?lc:null;
+ const {data:ev}=await sb.from('eventos').select('*').eq('negocio_id',neg.id).eq('revisado',false).gte('desde',iso(todayStart()-864e5)).order('desde',{ascending:true});eventos=ev||[];
+ renderCierre()}
+async function autoClose(t){const fin=new Date(t.abierto_en);fin.setHours(23,59,59,0);
+ const {data:ps}=await sb.from('pagos').select('monto').eq('negocio_id',neg.id).gte('recibido_en',t.abierto_en).lte('recibido_en',iso(fin));const dig=(ps||[]).reduce((a,p)=>a+Number(p.monto),0);
+ await sb.from('cierres').insert({negocio_id:neg.id,turno_id:t.id,cajero:t.cajero,desde:t.abierto_en,hasta:iso(fin),digital:dig,pagos:(ps||[]).length,caja_inicial:t.caja_inicial,total:dig,notas:{auto:true}});
+ await sb.from('turnos').update({cerrado_en:iso(fin),auto:true}).eq('id',t.id)}
+async function marcarRetrasos(list){for(const p of list){const {data}=await sb.from('eventos').select('id').eq('pago_id',p.id).limit(1);if(!data||!data.length)await sb.from('eventos').insert({negocio_id:neg.id,tipo:'retraso',desde:iso(p.at),pago_id:p.id})}loadCierreSoon()}
+function reviewHTML(){const ev=pendEv(),n=ev.length;if(!n)return '';const mins=e=>Math.max(1,Math.round(((e.hasta?ts(e.hasta):Date.now())-ts(e.desde))/6e4));
+ return '<div class="rev"><div class="revtop"><div class="revh"><b>Revisa estos eventos antes del cierre</b></div><p class="revp"><strong class="num">'+n+(n===1?' evento por revisar.':' eventos por revisar.')+'</strong> Compáralos con los movimientos de la app de Yape.</p></div>'+
+ ev.map(e=>{if(e.tipo==='lector')return '<div class="rl"><div class="rt"><b>Lector sin señal</b><span class="num">'+hm(e.desde)+' a '+(e.hasta?hm(e.hasta):'ahora')+', '+mins(e)+' min</span></div><p>Puede faltar algún pago de ese rato.</p><div class="acts2"><button class="sbtn" type="button" data-cf="manual" data-ev="'+e.id+'">Agregar pago</button><button class="sbtn" type="button" data-cf="revisado" data-ev="'+e.id+'">Revisado</button></div></div>';
+  const p=pagos.find(x=>x.id===e.pago_id);if(!p)return '';return '<div class="rl"><div class="rt"><b>Pago con retraso</b><span class="num">'+hm(p.at)+'</span></div><p class="num">S/ '+money(p.monto)+', '+esc(p.corto)+(p.codigo?', código '+esc(p.codigo):'')+'. Confírmalo en Yape.</p><div class="acts2"><button class="sbtn" type="button" data-row="'+esc(p.id)+'">Ver detalle</button><button class="sbtn" type="button" data-cf="revisado" data-ev="'+e.id+'">Revisado</button></div></div>'}).join('')+'</div>'}
+function boletaHTML(c){const L=(a,b,cls)=>'<div class="bl'+(cls?' '+cls:'')+'"><span>'+a+'</span><span class="num">'+b+'</span></div>';const no=c.notas||{},sal=c.salidas||[],n=c.pagos||0;
+ return '<div class="boleta"><div class="bh"><b>'+esc(neg.nombre)+'</b><span>'+(c.cajero?'Turno de '+esc(c.cajero):'Cierre del día')+'</span><span class="num">'+new Date(c.desde).toLocaleDateString('es-PE',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,x=>x.toUpperCase())+', '+hm(c.desde)+' a '+hm(c.hasta)+'</span></div><hr>'+
+ L('Pagos digitales ('+n+(n===1?' pago':' pagos')+')','S/ '+money(c.digital))+
+ (c.efectivo_contado!=null?L('Caja inicial','S/ '+money(c.caja_inicial||0))+L('Efectivo contado','S/ '+money(c.efectivo_contado))+sal.map(s=>L('Salida: '+esc(s.motivo||'sin detalle'),'S/ '+money(s.monto))).join('')+L('Efectivo vendido','S/ '+money(c.efectivo_vendido||0)):L('Efectivo','No se contó'))+
+ '<hr>'+L('Total vendido','S/ '+money(c.total),'tt')+
+ ((no.revisados||no.manual)?'<p class="bnote">'+(no.revisados?no.revisados+(no.revisados===1?' evento revisado.':' eventos revisados.'):'')+(no.manual?' '+no.manual+(no.manual===1?' pago agregado a mano.':' pagos agregados a mano.'):'')+(no.pendientes?' '+no.pendientes+' sin revisar al cerrar.':'')+'</p>':(no.pendientes?'<p class="bnote">'+no.pendientes+' eventos sin revisar al cerrar.</p>':''))+
+ (c.efectivo_contado!=null?'<p class="bnote">El efectivo lo anotó '+(c.cajero?esc(c.cajero):'el cajero')+'; Certo no lo verifica.</p>':'')+(no.auto?'<p class="bnote">Cerrado automáticamente a medianoche.</p>':'')+'</div>'}
+function renderCierre(){const ps=turnoPagos();
+ $('cDate').textContent=modo==='dia'?new Date().toLocaleDateString('es-PE',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase()):turno?'Turno de '+turno.cajero+', desde las '+hm(turno.abierto_en):'No hay un turno abierto';
+ let h='';
+ if(lastClose&&(modo==='dia'||!turno)){const m=Math.max(1,Math.ceil((ts(lastClose.creado_en)+10*6e4-Date.now())/6e4));h+='<div class="donec"><b>'+(lastClose.cajero?'Turno de '+esc(lastClose.cajero)+' cerrado':'Caja cerrada')+' a las '+hm(lastClose.hasta)+'.</b><div class="acts2"><button class="sbtn" type="button" data-boleta="'+lastClose.id+'">Ver boleta</button><button class="sbtn" type="button" data-cf="undo">Deshacer cierre ('+m+' min)</button></div></div>'}
+ if(modo==='turnos'&&!turno){h+='<p class="empty" style="padding-top:8px">Abre un turno para que los pagos se cuenten a nombre de quien atiende.</p><button class="btn" type="button" data-cf="abrir" style="margin-top:6px">Abrir turno</button>'}
+ else{h+=reviewHTML();
+  const tot=ps.reduce((a,p)=>a+p.monto,0),ya=ps.filter(p=>p.f==='A'),pl=ps.filter(p=>p.f==='B'),s=a=>a.reduce((x,p)=>x+p.monto,0);
+  h+='<div style="color:var(--soft);margin-top:6px">Pagos digitales '+(modo==='turnos'?'del turno':(periodStart()>todayStart()?'desde el último cierre':'de hoy'))+'</div><div class="tot num"><small>S/</small>'+money(tot)+'</div>'+
+  '<div class="kv"><div>Pagos</div><div class="num">'+ps.length+'</div><div>Por Yape</div><div class="num">'+ya.length+', S/ '+money(s(ya))+'</div><div>Desde Plin</div><div class="num">'+pl.length+', S/ '+money(s(pl))+'</div>'+(modo==='turnos'?'<div>Caja inicial</div><div class="num">S/ '+money(turno.caja_inicial)+'</div>':'')+'<div>Último pago</div><div class="num">'+(ps[0]?hm(ps[0].at):'Aún no hay')+'</div></div>';
+  if(ps.length){const hrs=new Map();for(const p of ps){const k=new Date(p.at).getHours();hrs.set(k,(hrs.get(k)||0)+p.monto)}const hmax=Math.max(...hrs.values());
+   h+='<div class="hrs"><h2>Ventas por hora</h2>'+[...hrs].sort((a,b)=>a[0]-b[0]).map(([k,v])=>'<div class="hr"><span class="num">'+String(k).padStart(2,'0')+':00</span><span><span class="b" style="display:block;width:'+Math.round(v/hmax*100)+'%"></span></span><span class="num">S/ '+money(v)+'</span></div>').join('')+'</div>'}
+  h+='<button class="btn" type="button" data-cf="start">'+(modo==='turnos'?'Cerrar turno':'Cerrar caja')+'</button><p class="note" style="text-align:center">Toma menos de un minuto.</p>'}
+ h+='<h2 class="prevh">Cierres anteriores</h2>'+(cierres.length?cierres.map(c=>'<button class="pc" type="button" data-boleta="'+c.id+'"><span><b>'+new Date(c.desde).toLocaleDateString('es-PE',{weekday:'short',day:'numeric',month:'short'})+'</b><i>'+(c.cajero?esc(c.cajero)+', ':'')+hm(c.desde)+' a '+hm(c.hasta)+'</i></span><span class="num">S/ '+money(c.total)+'</span></button>').join(''):'<p class="empty">Aún no hay cierres.</p>');
+ $('cBody').innerHTML=h;flag('aviso',pendEv().length>0)}
+function cfSteps(){if(cf&&cf.steps)return cf.steps;return (pendEv().length?['avisos']:[]).concat(['efectivo','resumen'])}
+const num=v=>{const x=parseFloat(String(v||'').replace(',','.'));return isNaN(x)?null:Math.round(x*100)/100};
+function cfSave(){const e=$('cfE'),i=$('cfI');if(e)cf.contado=num(e.value);if(i)cf.inicial=num(i.value)}
+function cfBuild(){const ps=turnoPagos(),dig=ps.reduce((a,p)=>a+p.monto,0),ini=modo==='turnos'?Number(turno.caja_inicial):(cf.inicial||0),sal=cf.salidas.reduce((a,s)=>a+s.monto,0);
+ const cont=cf.skip?null:cf.contado;const ef=cont==null?null:Math.max(0,Math.round((cont-ini+sal)*100)/100);
+ const revis=eventos.filter(e=>e.revisado).length+(cf.revisados||0);
+ return{negocio_id:neg.id,turno_id:modo==='turnos'?turno.id:null,cajero:modo==='turnos'?turno.cajero:null,desde:iso(periodStart()),hasta:iso(Date.now()),digital:dig,pagos:ps.length,caja_inicial:ini,efectivo_contado:cont,salidas:cf.salidas.slice(),efectivo_vendido:ef,total:dig+(ef||0),notas:{revisados:cf.revisados||0,manual:ps.filter(p=>p.manual).length,pendientes:pendEv().length}}}
+function cfRender(){const st=cfSteps(),i=st.indexOf(cf.step),n=st.length;const top='<p class="stepn">Paso '+(i+1)+' de '+n+'</p>';let h='';
+ if(cf.step==='avisos')h=top+'<h2>Antes de cerrar</h2>'+(pendEv().length?'<p class="sub">Puedes revisarlo ahora o cerrar igual; quedará anotado.</p>'+reviewHTML():'<div class="donec"><b>Listo, ya no queda nada por revisar.</b></div>')+'<button class="pbtn" type="button" data-cf="next">Continuar</button>';
+ else if(cf.step==='efectivo')h=top+'<h2>¿Cuánto efectivo hay en la caja?</h2><p class="sub">'+(modo==='turnos'?'Empezaste con S/ '+money(turno.caja_inicial)+' de sencillo.':'Escribe también con cuánto sencillo empezaste.')+'</p>'+
+  (modo==='dia'?'<label class="bigf"><span>Caja inicial</span><b>S/</b><input id="cfI" inputmode="decimal" value="'+(cf.inicial??'')+'" placeholder="0.00"></label>':'')+
+  '<label class="bigf"><span>Efectivo contado</span><b>S/</b><input id="cfE" inputmode="decimal" value="'+(cf.contado??'')+'" placeholder="0.00"></label>'+
+  (cf.salidas.length?'<div class="sal">'+cf.salidas.map((s,k)=>'<div><span>'+esc(s.motivo||'Salida')+'</span><span class="num">S/ '+money(s.monto)+'</span><button type="button" class="link" data-cf="delsal" data-k="'+k+'">Quitar</button></div>').join('')+'</div>':'')+
+  (cf.addSal?'<div class="salf"><input id="sM" placeholder="Motivo, por ejemplo proveedor"><input id="sV" inputmode="decimal" placeholder="Monto"><button class="sbtn" type="button" data-cf="savesal">Agregar</button></div>':'<button class="link" type="button" data-cf="addsal">Agregar una salida de efectivo</button>')+
+  '<button class="pbtn" type="button" data-cf="next">Continuar</button><button class="close" type="button" data-cf="skipcash">Cerrar sin contar efectivo</button>';
+ else if(cf.step==='resumen'){const c=cfBuild();h=top+'<h2>Revisa y cierra</h2><p class="sub">Así quedará guardado.</p>'+boletaHTML(c)+'<p class="err2" id="cfErr"></p><button class="pbtn" type="button" data-cf="confirm">'+(modo==='turnos'?'Cerrar turno':'Cerrar caja')+'</button>'}
+ else if(cf.step==='hecho'){const c=lastClose;const txt='Cierre de caja, '+neg.nombre+'\n'+(c.cajero?'Turno de '+c.cajero+', ':'')+hm(c.desde)+' a '+hm(c.hasta)+'\nPagos digitales: S/ '+money(c.digital)+' ('+c.pagos+' pagos)\n'+(c.efectivo_contado!=null?'Efectivo vendido: S/ '+money(c.efectivo_vendido)+'\n':'Efectivo: no se contó\n')+'Total vendido: S/ '+money(c.total)+'\nEnviado desde Certo';
+  h='<div class="done"><div class="ok2">'+ico('chk')+'</div><h2>'+(c.cajero?'Turno cerrado. Buen trabajo, '+esc(c.cajero)+'.':'Caja cerrada.')+'</h2><p class="sub">El resumen quedó guardado en Cierres anteriores.</p></div>'+boletaHTML(c)+'<a class="pbtn wa" href="https://wa.me/?text='+encodeURIComponent(txt)+'" target="_blank" rel="noopener">Enviar al dueño por WhatsApp</a><button class="close" type="button" data-close>Listo</button>'}
+ if(i>0&&cf.step!=='hecho')h='<button class="back" type="button" data-cf="prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Atrás</button>'+h;
+ $('sBody').innerHTML=h;$('sheet').scrollTop=0}
+function startClose(){cf=null;const st=cfSteps();cf={steps:st,step:st[0],contado:null,inicial:null,salidas:[],addSal:false,skip:false,revisados:0};openLayer('sheet','');cfRender()}
+function manualForm(evId){const e=eventos.find(x=>x.id===evId);const t=new Date(e?ts(e.desde)+3e5:Date.now());const hh=String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');
+ openLayer('sheet','<h2>Agregar pago verificado</h2><p class="sub">Copia los datos tal como aparecen en la app de Yape. Quedará marcado como agregado a mano.</p><label class="bigf"><span>Monto</span><b>S/</b><input id="mA" inputmode="decimal" placeholder="0.00"></label><label class="fld2"><span>Nombre</span><input id="mN" placeholder="Como aparece en Yape"></label><div class="two"><label class="fld2"><span>Hora</span><input id="mH" type="time" value="'+hh+'"></label><label class="fld2"><span>Código (si tiene)</span><input id="mC" inputmode="numeric" maxlength="3"></label></div><p class="err2" id="mErr"></p><button class="pbtn" type="button" data-cf="savemanual">Guardar pago</button><button class="close" type="button" data-close>Cancelar</button>');
+ setTimeout(()=>$('mA')&&$('mA').focus(),300)}
+function openTurno(){if(!cajeros.length){openLayer('sheet','<h2>Abrir turno</h2><p class="sub">Primero agrega a tus cajeros en el menú, en Funcionamiento, Cierre de caja.</p><button class="close" type="button" data-close>Entendido</button>');return}
+ openLayer('sheet','<h2>Abrir turno</h2><p class="sub">Los pagos se contarán a nombre de quien atiende.</p><p class="lab">¿Quién atiende?</p><div class="chips" style="flex-wrap:wrap">'+cajeros.map((c,k)=>'<button class="chip" type="button" data-cf="cj" data-k="'+k+'" aria-pressed="'+(k===0)+'">'+esc(c)+'</button>').join('')+'</div><label class="bigf" style="margin-top:14px"><span>Caja inicial (sencillo)</span><b>S/</b><input id="oI" inputmode="decimal" placeholder="0.00"></label><p class="err2" id="oErr"></p><button class="pbtn" type="button" data-cf="doabrir">Abrir turno</button>')}
+$('cBody').addEventListener('click',e=>{const b=e.target.closest('[data-boleta]');if(b){const c=cierres.find(x=>x.id===b.dataset.boleta)||lastClose;if(c)openLayer('sheet','<h2>Boleta de cierre</h2><p class="sub">'+(c.cajero?'Turno de '+esc(c.cajero):'Cierre del día')+'</p>'+boletaHTML(c)+'<button class="close" type="button" data-close>Cerrar</button>');return}
+ const a=e.target.closest('[data-cf]');if(a)cfAct(a.dataset.cf,a)});
+$('sBody').addEventListener('click',e=>{const a=e.target.closest('[data-cf]');if(a)cfAct(a.dataset.cf,a)});
+async function cfAct(k,el){
+ if(k==='start')return startClose();
+ if(k==='abrir')return openTurno();
+ if(k==='cj'){$('sBody').querySelectorAll('[data-cf=cj]').forEach(x=>x.setAttribute('aria-pressed',x===el));return}
+ if(k==='doabrir'){const sel=$('sBody').querySelector('[data-cf=cj][aria-pressed=true]');el.disabled=true;const {data,error}=await sb.from('turnos').insert({negocio_id:neg.id,cajero:cajeros[+sel.dataset.k],caja_inicial:num($('oI').value)||0}).select().single();el.disabled=false;
+  if(error){$('oErr').textContent='No se pudo abrir el turno. Revisa la conexión e intenta otra vez.';return}turno=data;lastClose=null;closeLayer();renderCierre();toast('Turno de '+turno.cajero+' abierto');return}
+ if(k==='revisado'){const id=el.dataset.ev;el.disabled=true;const {error}=await sb.from('eventos').update({revisado:true,revisado_por:quien()}).eq('id',id);if(error){el.disabled=false;toast('No se pudo guardar. Intenta otra vez');return}
+  const ev=eventos.find(x=>x.id===id);if(ev)ev.revisado=true;if(cf)cf.revisados=(cf.revisados||0)+1;toast('Evento marcado como revisado');renderCierre();if(cf&&layer==='sheet'&&cf.step==='avisos')cfRender();return}
+ if(k==='manual')return manualForm(el.dataset.ev);
+ if(k==='savemanual'){const m=num($('mA').value),n=$('mN').value.trim(),hv=$('mH').value;if(!m||m<=0){$('mErr').textContent='Escribe el monto del pago.';return}if(!n){$('mErr').textContent='Escribe el nombre como aparece en Yape.';return}
+  const[H,M]=(hv||'00:00').split(':').map(Number);const t=new Date();t.setHours(H,M,0,0);const cod=$('mC').value.trim(),ok3=/^\d{3}$/.test(cod);el.disabled=true;
+  const {error}=await sb.from('pagos').insert({negocio_id:neg.id,monto:m,nombre:n,codigo:ok3?cod:null,formato:ok3?'A':'B',recibido_en:iso(t),huella:'manual-'+(crypto.randomUUID?crypto.randomUUID():Date.now()),texto_original:null,manual:true,turno_id:turno?turno.id:null});
+  el.disabled=false;if(error){$('mErr').textContent='No se pudo guardar. Revisa la conexión e intenta otra vez.';return}closeLayer();toast('Pago agregado: S/ '+money(m));return}
+ if(k==='next'){cfSave();if(cf.step==='efectivo')cf.skip=cf.contado==null;const st=cfSteps();cf.step=st[Math.min(st.indexOf(cf.step)+1,st.length-1)];cfRender();return}
+ if(k==='prev'){cfSave();const st=cfSteps();cf.step=st[Math.max(0,st.indexOf(cf.step)-1)];cfRender();return}
+ if(k==='skipcash'){cf.skip=true;cf.contado=null;cf.step='resumen';cfRender();return}
+ if(k==='addsal'){cfSave();cf.addSal=true;cfRender();setTimeout(()=>$('sM')&&$('sM').focus(),60);return}
+ if(k==='savesal'){const v=num($('sV').value);cfSave();if(v&&v>0)cf.salidas.push({motivo:$('sM').value.trim(),monto:v});cf.addSal=false;cfRender();return}
+ if(k==='delsal'){cfSave();cf.salidas.splice(+el.dataset.k,1);cfRender();return}
+ if(k==='confirm'){el.disabled=true;const row=cfBuild();const {data,error}=await sb.from('cierres').insert(row).select().single();
+  if(error){el.disabled=false;$('cfErr').textContent='No se pudo guardar el cierre. Revisa la conexión e intenta otra vez.';return}
+  if(modo==='turnos')await sb.from('turnos').update({cerrado_en:data.hasta}).eq('id',turno.id);
+  lastClose=data;cierres.unshift(data);if(modo==='turnos')turno=null;cf.step='hecho';cfRender();renderCierre();$('cBody').scrollTop=0;chime();return}
+ if(k==='undo'){if(!lastClose)return;el.disabled=true;const c=lastClose;await sb.from('cierres').update({deshecho:true}).eq('id',c.id);if(c.turno_id)await sb.from('turnos').update({cerrado_en:null}).eq('id',c.turno_id);lastClose=null;await loadCierre();toast('Cierre deshecho');return}}
+setInterval(()=>{if(B.dataset.tab==='cierre'&&lastClose)renderCierre()},30000);
 
 /* capas */
 let lastFocus=null,layer=null;
@@ -552,7 +642,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('modal')
 /* detalle del pago */
 const findP=id=>pagos.find(x=>x.id==id)||(Array.isArray(hist)?hist.find(x=>x.id==id):null);
 function detailHTML(p){const full=shown[p.id]?p.nombre:p.corto;
- return '<h2>Detalle del pago</h2><p class="sub">'+(p.late?'Llegó con retraso, mientras no había conexión.':'Recibido a las '+hm(p.at)+'.')+'</p><div class="big num"><small>S/</small>'+money(p.monto)+'</div><dl class="dl"><dt>Nombre</dt><dd>'+esc(full)+(p.f==='B'&&!shown[p.id]&&!/\*/.test(p.nombre)?' <button class="link" type="button" data-full="'+esc(p.id)+'">Ver nombre completo</button>':'')+'</dd>'+
+ return '<h2>Detalle del pago</h2><p class="sub">'+(p.manual?'Agregado a mano, verificado en la app de Yape.':p.late?'Llegó con retraso, mientras no había conexión.':'Recibido a las '+hm(p.at)+'.')+'</p><div class="big num"><small>S/</small>'+money(p.monto)+'</div><dl class="dl"><dt>Nombre</dt><dd>'+esc(full)+(p.f==='B'&&!shown[p.id]&&!/\*/.test(p.nombre)?' <button class="link" type="button" data-full="'+esc(p.id)+'">Ver nombre completo</button>':'')+'</dd>'+
  '<dt>Código</dt><dd class="num">'+esc(p.codigo||'Los pagos desde Plin no traen código')+'</dd><dt>Desde</dt><dd>'+(p.f==='A'?'Yape':'Plin u otra billetera')+'</dd><dt>Fecha</dt><dd class="num">'+new Date(p.at).toLocaleDateString('es-PE',{day:'numeric',month:'long'})+', '+hm(p.at)+'</dd></dl>'+
  (p.raw?'<p class="sub" style="margin-bottom:6px">Mensaje original de Yape</p><div class="raw">'+esc(p.raw)+'</div>':'')}
 function openDetail(id){const p=findP(id);if(p)openLayer('sheet',detailHTML(p))}
@@ -568,7 +658,7 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 async function simular(formato,btn){if(btn)btn.disabled=true;const m=pick(montos),cod=formato==='A'?String(100+Math.floor(Math.random()*900)):null,nom=formato==='A'?pick(nombresA):pick(nombresB);
  const texto=formato==='A'?nom+' te envió un pago por S/ '+m+'. El cód. de seguridad es: '+cod:'Yape! '+nom+' te envió un pago por S/ '+m;
  const huella='prueba-'+(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random());
- const {error}=await sb.from('pagos').insert({negocio_id:neg.id,monto:m,nombre:nom,codigo:cod,formato,recibido_en:new Date().toISOString(),huella,texto_original:texto});
+ const {error}=await sb.from('pagos').insert({negocio_id:neg.id,monto:m,nombre:nom,codigo:cod,formato,recibido_en:new Date().toISOString(),huella,texto_original:texto,turno_id:turno?turno.id:null});
  if(btn)btn.disabled=false;if(error)toast('No se pudo guardar el pago de prueba');else{closeLayer();toast('Pago de prueba guardado')}}
 
 /* menú */
@@ -589,11 +679,12 @@ const temaN=()=>temas.find(t=>t[0]===tema)[1];
 const initials=n=>String(n||'C').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('');
 function mainHTML(){return '<div class="idn"><div class="av">'+esc(initials(neg&&neg.nombre))+'</div><div><b>'+esc(neg?neg.nombre:'Certo')+'</b><span>Pantalla de caja</span></div></div>'+
  '<div class="grp"><h3>Pantalla</h3><div class="list">'+row('apar','pal','Apariencia',temaN())+row('sonido','snd','Sonido y voz',sound?'Activado':'Apagado')+'</div></div>'+
- '<div class="grp"><h3>Funcionamiento</h3><div class="list">'+row('lector','phone','Lector de pagos','Sin instalar')+row('estado','wifi','Conexión',conn==='ok'?'En línea':conn==='amb'?'Verificando':'Sin conexión')+row('revision','chk','Revisión de inicio','')+row('pruebas','test','Pagos de prueba','')+'</div></div>'+
+ '<div class="grp"><h3>Funcionamiento</h3><div class="list">'+row('lector','phone','Lector de pagos','Sin instalar')+row('estado','wifi','Conexión',conn==='ok'?'En línea':conn==='amb'?'Verificando':'Sin conexión')+row('revision','chk','Revisión de inicio','')+row('cierrecfg','doc','Cierre de caja',modo==='turnos'?'Por turnos':'Por día')+row('pruebas','test','Pagos de prueba','')+'</div></div>'+
  '<div class="grp"><h3>Soporte</h3><div class="list">'+row('ayuda','help','Ayuda','')+row('legal','doc','Privacidad y términos','')+'</div></div>'+
  '<div class="grp"><div class="list">'+row('salir','out','Salir de la caja','','out')+'</div></div><p class="foot">Certo 1.0</p>'}
 const backB='<button class="back" type="button" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Ajustes</button>';
 const subs={
+ cierrecfg:()=>'<h2>Cierre de caja</h2><p class="lead">Elige cómo se cierra la caja en tu negocio.</p><div class="opts"><button type="button" data-modo="dia" aria-pressed="'+(modo==='dia')+'">Por día</button><button type="button" data-modo="turnos" aria-pressed="'+(modo==='turnos')+'">Por turnos</button></div><p class="note">'+(modo==='turnos'?'Para negocios con varios cajeros o horarios, como mercados y supermercados. Cada turno se cierra a nombre de quien atiende.':'Para negocios con una sola persona o un solo horario.')+'</p>'+(modo==='turnos'?'<p class="lab">Cajeros</p>'+(cajeros.length?'<div class="list">'+cajeros.map((c,k)=>'<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><span class="l">'+esc(c)+'</span><button class="link" type="button" data-delcaj="'+k+'">Quitar</button></div>').join('')+'</div>':'<p class="labp">Aún no hay cajeros.</p>')+'<div class="salf" style="grid-template-columns:minmax(0,1fr) auto"><input id="newCaj" placeholder="Nombre del cajero"><button class="sbtn" type="button" data-addcaj>Agregar</button></div>':'')+'<p class="note">Si un turno queda abierto, Certo lo cierra solo a medianoche.</p>',
  apar:()=>'<h2>Apariencia</h2><p class="lead">Puedes cambiar el color cuando quieras.</p><div class="tlist" role="radiogroup" aria-label="Color de la pantalla">'+
   temas.map(([k,n,bg,fg,ok])=>'<button class="tc" type="button" role="radio" data-tm="'+k+'" aria-checked="'+(tema===k)+'" style="background:'+bg+';color:'+fg+'"><span><span class="c num">12:41</span><span class="k">'+n+'</span><span class="st"><span class="dot" style="background:'+ok+';width:9px;height:9px"></span>En línea</span></span><span class="rd"></span></button>').join('')+'</div>'+
   '<p class="lab">Tamaño del texto</p><p class="labp">Grande, para leer desde más lejos.</p><div class="opts"><button type="button" data-big="0" aria-pressed="'+!big+'">Normal</button><button type="button" data-big="1" aria-pressed="'+big+'">Grande</button></div>',
@@ -609,7 +700,10 @@ function refreshSub(k){const y=$('dSub').scrollTop;$('dSub').innerHTML=backB+sub
 $('bMenu').onclick=openMenu;
 $('dBody').addEventListener('click',e=>{
  if(e.target.closest('[data-back]')){$('drawer').classList.remove('deep');return}
- const t=e.target.closest('[data-tm]');if(t){tema=t.dataset.tm;B.dataset.tema=tema;store.set('tema',tema);refreshSub('apar');return}
+ const t=e.target.closest('[data-tm]');if(t){tema=t.dataset.tm;B.dataset.tema=tema;store.set('tema',tema);refreshSub('apar');if(neg)sb.from('negocios').update({tema}).eq('id',neg.id).then(()=>{});return}
+ const md=e.target.closest('[data-modo]');if(md){modo=md.dataset.modo;refreshSub('cierrecfg');sb.from('negocios').update({modo_cierre:modo}).eq('id',neg.id).then(({error})=>{if(error)toast('No se pudo guardar el cambio');loadCierre()});return}
+ if(e.target.closest('[data-addcaj]')){const v=$('newCaj').value.trim();if(!v)return;cajeros=cajeros.concat(v);refreshSub('cierrecfg');sb.from('negocios').update({cajeros}).eq('id',neg.id).then(({error})=>{if(error)toast('No se pudo guardar el cajero')});return}
+ const dc=e.target.closest('[data-delcaj]');if(dc){cajeros=cajeros.filter((_,k)=>k!==+dc.dataset.delcaj);refreshSub('cierrecfg');sb.from('negocios').update({cajeros}).eq('id',neg.id).then(()=>{});return}
  const g=e.target.closest('[data-big]');if(g){big=g.dataset.big==='1';flag('big',big);store.set('big',big?'1':'0');refreshSub('apar');return}
  const s=e.target.closest('[data-snd]');if(s){sound=s.dataset.snd==='1';store.set('sound',sound?'1':'0');refreshSub('sonido');if(sound)chime();return}
  if(e.target.closest('[data-test]')){const was=sound;sound=true;chime();setTimeout(()=>{say('Recibiste 45 soles de María');sound=was},500);return}
@@ -639,12 +733,15 @@ async function gNet(){step(3);$('gT').textContent='Revisando conexión';G.innerH
  $('gOpen').onclick=()=>{$('vGate').hidden=true;$('screen').hidden=false;go('caja');if(sound)say('Caja abierta.');toast('Caja abierta')}}
 function openGate(){$('screen').hidden=true;$('vGate').hidden=false;gSound()}
 
+/* ajustes del negocio, compartidos por todas sus pantallas */
+function applyNeg(n){if(!n)return;if(n.tema&&n.tema!==tema){tema=n.tema;B.dataset.tema=tema;store.set('tema',tema)}const m=n.modo_cierre||'dia',changed=m!==modo;modo=m;cajeros=n.cajeros||[];if(neg)Object.assign(neg,n);if(changed)loadCierreSoon();if(layer==='drawer'&&$('dMain'))$('dMain').innerHTML=mainHTML()}
+
 /* sesión */
 async function start(){const {data:{session}}=await sb.auth.getSession();if(!session){$('vLogin').hidden=false;return}
- const {data,error}=await sb.from('negocios').select('id,nombre').limit(1).maybeSingle();
+ const {data,error}=await sb.from('negocios').select('id,nombre,tema,modo_cierre,cajeros').limit(1).maybeSingle();
  if(error||!data){$('vLogin').hidden=false;$('loginErr').textContent=error?'No se pudo leer el negocio: '+error.message:'Esta cuenta no tiene un negocio asignado.';return}
- neg=data;$('bizName').textContent=neg.nombre;$('vLogin').hidden=true;
- loadToday().catch(()=>C.fail('ping'));subscribe();openGate()}
+ neg=data;applyNeg(data);$('bizName').textContent=neg.nombre;$('vLogin').hidden=true;
+ loadToday().then(loadCierre).catch(()=>C.fail('ping'));subscribe();openGate()}
 $('fLogin').addEventListener('submit',async e=>{e.preventDefault();const err=$('loginErr');err.textContent='';const em=$('email').value.trim(),pw=$('pass').value;
  if(!em||!pw){err.textContent='Escribe el correo y la contraseña.';return}
  $('bLogin').disabled=true;$('bLogin').textContent='Ingresando…';
