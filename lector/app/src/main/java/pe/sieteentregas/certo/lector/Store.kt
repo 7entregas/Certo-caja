@@ -1,0 +1,50 @@
+package pe.sieteentregas.certo.lector
+
+import android.content.Context
+import org.json.JSONArray
+import org.json.JSONObject
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
+
+/** Datos guardados en el teléfono: sesión, negocio, cola de pagos por subir y estado. */
+object Store {
+    private fun p(c: Context) = c.getSharedPreferences("certo", Context.MODE_PRIVATE)
+
+    fun str(c: Context, k: String): String? = p(c).getString(k, null)
+    fun setStr(c: Context, k: String, v: String?) = p(c).edit().putString(k, v).apply()
+    fun long(c: Context, k: String): Long = p(c).getLong(k, 0L)
+    fun setLong(c: Context, k: String, v: Long) = p(c).edit().putLong(k, v).apply()
+
+    fun loggedIn(c: Context) = str(c, "refresh") != null && str(c, "negId") != null
+
+    fun logout(c: Context) = p(c).edit().clear().apply()
+
+    @Synchronized
+    fun queue(c: Context): JSONArray = JSONArray(str(c, "queue") ?: "[]")
+
+    @Synchronized
+    fun enqueue(c: Context, o: JSONObject) {
+        val q = queue(c)
+        for (i in 0 until q.length()) if (q.getJSONObject(i).optString("huella") == o.optString("huella")) return
+        q.put(o)
+        setStr(c, "queue", q.toString())
+    }
+
+    @Synchronized
+    fun dequeue(c: Context, huella: String) {
+        val q = queue(c)
+        val n = JSONArray()
+        for (i in 0 until q.length()) if (q.getJSONObject(i).optString("huella") != huella) n.put(q.getJSONObject(i))
+        setStr(c, "queue", n.toString())
+    }
+
+    fun iso(t: Long): String {
+        val f = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US)
+        f.timeZone = TimeZone.getTimeZone("UTC")
+        return f.format(Date(t))
+    }
+
+    fun hora(t: Long): String = SimpleDateFormat("HH:mm", Locale("es", "PE")).format(Date(t))
+}

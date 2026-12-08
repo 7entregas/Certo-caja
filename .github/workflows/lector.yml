@@ -1,0 +1,41 @@
+name: Lector Android
+
+on:
+  push:
+    paths:
+      - "lector/**"
+      - ".github/workflows/lector.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Reusar la misma llave de firma entre compilaciones
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: certo-lector-debug-keystore
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Compilar APK
+        run: gradle -p lector assembleDebug --no-daemon
+      - name: Preparar archivo
+        run: cp lector/app/build/outputs/apk/debug/app-debug.apk certo-lector.apk
+      - name: Publicar descarga
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: lector-v${{ github.run_number }}
+          name: Certo Lector ${{ github.run_number }}
+          body: App lectora de pagos de Certo para Android. Descarga certo-lector.apk e instálala en el teléfono que recibe los Yapes.
+          files: certo-lector.apk
+          make_latest: true
