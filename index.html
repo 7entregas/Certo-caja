@@ -204,7 +204,7 @@ body[data-view=pay][data-tab=caja]:not([data-alert]) .hist{background:var(--shee
 .keep{color:var(--soft);font-size:13px;text-align:center;margin:18px 0 6px}
 </style>
 <section class="page" id="pHist" aria-label="Historial">
-<div class="pg-h" style="padding-bottom:10px;align-items:center"><div><h1>Historial</h1><p id="hRange">Últimos 7 días</p></div><button class="clr" id="bClr" type="button" hidden>Limpiar búsqueda</button></div>
+<div class="pg-h" style="padding-bottom:10px;align-items:center"><div><h1>Historial</h1><p id="hRange">Últimos 7 días</p></div><span style="display:flex;gap:4px;align-items:center"><button class="clr" id="bClr" type="button" hidden>Limpiar búsqueda</button><button class="clr" id="bDl" type="button">Descargar</button></span></div>
 <div class="srch">
 <label class="fld"><span>Nombre o inicial</span><input id="qN" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="search"></label>
 <label class="fld m"><span>Monto</span><b>S/</b><input id="qM" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="search"></label>
@@ -528,6 +528,7 @@ $('qF').addEventListener('change',()=>{if(!$('qF').value)return;fecha=$('qF').va
 $('chipF').addEventListener('click',e=>{if(e.target===$('qF'))return;try{$('qF').showPicker()}catch(x){$('qF').focus();$('qF').click()}});
 let qT=null;['qN','qM'].forEach(id=>$(id).addEventListener('input',()=>{clearTimeout(qT);limite=120;qT=setTimeout(renderAll,120)}));
 $('qM').addEventListener('input',()=>{const v=$('qM').value.replace(/[^\d.,]/g,'');if(v!==$('qM').value)$('qM').value=v});
+$('bDl').onclick=()=>openDescarga();
 $('bClr').onclick=()=>{$('qN').value='';$('qM').value='';setRango('7');$('qN').focus()};
 
 /* cierre de caja: turnos, eventos, efectivo y boleta guardados en Supabase */
@@ -666,6 +667,48 @@ async function cfAct(k,el){
  if(k==='undo'){if(!lastClose)return;el.disabled=true;const c=lastClose;await sb.from('cierres').update({deshecho:true}).eq('id',c.id);if(c.turno_id)await sb.from('turnos').update({cerrado_en:null}).eq('id',c.turno_id);lastClose=null;await loadCierre();toast('Cierre deshecho');return}}
 setInterval(()=>{if(B.dataset.tab==='cierre'&&lastClose)renderCierre()},30000);
 
+/* descargas para el dueño: pagos y cierres en Excel o CSV */
+const fISO=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const fPE=t=>new Date(t).toLocaleDateString('es-PE',{day:'2-digit',month:'2-digit',year:'numeric'});
+const slug=x=>String(x||'negocio').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'');
+let dlR='7';
+function dlRange(){const t0=todayStart();if(dlR==='hoy')return[t0,Date.now()];if(dlR==='ayer')return[t0-864e5,t0-1];if(dlR==='mes'){const d=new Date();d.setDate(1);d.setHours(0,0,0,0);return[d.getTime(),Date.now()]}
+ if(dlR==='fechas'){const a=$('dA').value,b=$('dB').value;if(!a||!b)return null;const x=new Date(a+'T00:00:00').getTime(),y=new Date(b+'T23:59:59').getTime();return x<=y?[x,y]:null}return[t0-(Number(dlR)-1)*864e5,Date.now()]}
+function openDescarga(){const mn=fISO(new Date(Date.now()-59*864e5)),mx=fISO(new Date());
+ openLayer('sheet','<h2>Descargar pagos</h2><p class="sub">Un archivo con todos los pagos y cierres del rango que elijas. Se abre en Excel o en Google Sheets.</p><p class="lab">¿Qué fechas?</p><div class="chips" style="flex-wrap:wrap" id="dlChips">'+[['hoy','Hoy'],['ayer','Ayer'],['7','7 días'],['mes','Este mes'],['60','2 meses'],['fechas','Elegir fechas']].map(([k,t])=>'<button class="chip" type="button" data-dl="'+k+'" aria-pressed="'+(dlR===k)+'">'+t+'</button>').join('')+'</div>'+
+ '<div class="two" id="dlF"'+(dlR==='fechas'?'':' hidden')+'><label class="fld2"><span>Desde</span><input id="dA" type="date" min="'+mn+'" max="'+mx+'" value="'+fISO(new Date(Date.now()-6*864e5))+'"></label><label class="fld2"><span>Hasta</span><input id="dB" type="date" min="'+mn+'" max="'+mx+'" value="'+mx+'"></label></div>'+
+ '<p class="err2" id="dlErr"></p><button class="pbtn" type="button" data-dlgo="xlsx">Descargar en Excel</button><button class="close" type="button" data-dlgo="csv">Descargar en CSV</button><p class="note">Certo guarda los pagos de los últimos 2 meses. Descarga tu respaldo al menos una vez al mes.</p>')}
+async function datosDescarga(r){const[a,b]=r.map(iso);
+ const [pq,tq,eq,cq]=await Promise.all([sb.from('pagos').select('*').eq('negocio_id',neg.id).gte('recibido_en',a).lte('recibido_en',b).order('recibido_en',{ascending:true}).limit(10000),
+  sb.from('turnos').select('*').eq('negocio_id',neg.id).lte('abierto_en',b).order('abierto_en',{ascending:true}).limit(2000),
+  sb.from('eventos').select('*').eq('negocio_id',neg.id).gte('desde',iso(r[0]-864e5)).limit(5000),
+  sb.from('cierres').select('*').eq('negocio_id',neg.id).eq('deshecho',false).gte('hasta',a).lte('hasta',iso(r[1]+864e5)).order('hasta',{ascending:true}).limit(2000)]);
+ for(const q of [pq,tq,eq,cq])if(q.error)throw q.error;
+ const turnos=(tq.data||[]).filter(t=>!t.cerrado_en||t.cerrado_en>=a),ev=eq.data||[];
+ const turnoDe=p=>{const t=p.turno_id?turnos.find(x=>x.id===p.turno_id):turnos.slice().reverse().find(x=>p.recibido_en>=x.abierto_en&&(!x.cerrado_en||p.recibido_en<=x.cerrado_en));return t||null};
+ const pagosR=(pq.data||[]).map(p=>{const t=turnoDe(p),er=ev.find(e=>e.tipo==='retraso'&&e.pago_id===p.id);
+  return{Fecha:fPE(p.recibido_en),Hora:hm(p.recibido_en),Monto:Number(p.monto),Nombre:p.nombre||'',Código:p.codigo||'',Origen:p.formato==='A'?'Yape':'Plin',Turno:t?(t.cajero?'Turno de '+t.cajero:'Caja del día'):'Sin asignar',Cajero:t&&t.cajero?t.cajero:'','Con retraso':er?'Sí':'No','Agregado a mano':p.manual?'Sí':'No',Revisado:(er&&er.revisado)||p.revisado?'Sí':'No'}});
+ const sal=x=>(x.salidas||[]),sm=(l,o)=>l.filter(s=>o==='yape'?s.origen==='yape':s.origen!=='yape').reduce((t,s)=>t+Number(s.monto),0);
+ const cierresR=(cq.data||[]).filter(c=>c.hasta>=a&&c.hasta<=b||ts(c.hasta)<=r[1]).filter(c=>ts(c.hasta)>=r[0]).map(c=>({Fecha:fPE(c.desde),Desde:hm(c.desde),Hasta:hm(c.hasta),Turno:c.cajero?'Turno de '+c.cajero:'Caja del día',Pagos:c.pagos,'Billetera digital':Number(c.digital),'Salidas por billetera':sm(sal(c),'yape'),'Caja inicial':c.caja_inicial==null?'':Number(c.caja_inicial),'Salidas en efectivo':sm(sal(c),'efectivo'),'Efectivo contado':c.efectivo_contado==null?'No se contó':Number(c.efectivo_contado),'Efectivo vendido':c.efectivo_vendido==null?'':Math.max(0,Number(c.efectivo_vendido)),'Falta en caja':c.efectivo_vendido!=null&&c.efectivo_vendido<0?-Number(c.efectivo_vendido):0,'Total vendido':Number(c.total),'Detalle de salidas':sal(c).map(s=>(s.motivo||'sin detalle')+' S/ '+money(s.monto)+(s.origen==='yape'?' (billetera)':' (efectivo)')).join('; '),'Cerrado automáticamente':c.notas&&c.notas.auto?'Sí':'No'}));
+ return{pagosR,cierresR}}
+function bajar(blob,name){const f=new File([blob],name,{type:blob.type});
+ if(navigator.canShare&&/iPhone|iPad/i.test(navigator.userAgent)&&navigator.canShare({files:[f]})){return navigator.share({files:[f],title:name}).catch(()=>{})}
+ const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+let xlsxP=null;const cargarXLSX=()=>xlsxP||(xlsxP=new Promise((ok,ko)=>{if(window.XLSX)return ok();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';s.onload=ok;s.onerror=()=>{xlsxP=null;ko(new Error('xlsx'))};document.head.appendChild(s)}));
+async function descargar(fmt,btn){const r=dlRange();if(!r){$('dlErr').textContent='Elige un rango de fechas válido.';return}$('dlErr').textContent='';const txt=btn.textContent;btn.disabled=true;btn.textContent='Preparando el archivo…';
+ try{const {pagosR,cierresR}=await datosDescarga(r);if(!pagosR.length&&!cierresR.length){$('dlErr').textContent='No hay pagos ni cierres en ese rango.';return}
+  const base='Certo-'+slug(neg.nombre)+'-'+fISO(new Date(r[0]))+'-al-'+fISO(new Date(r[1]));
+  if(fmt==='xlsx'){await cargarXLSX();const wb=XLSX.utils.book_new();const w1=XLSX.utils.json_to_sheet(pagosR.length?pagosR:[{Fecha:'Sin pagos'}]);w1['!cols']=[{wch:11},{wch:6},{wch:10},{wch:28},{wch:8},{wch:7},{wch:18},{wch:12},{wch:11},{wch:15},{wch:9}];
+   XLSX.utils.book_append_sheet(wb,w1,'Pagos');const w2=XLSX.utils.json_to_sheet(cierresR.length?cierresR:[{Fecha:'Sin cierres'}]);w2['!cols']=Object.keys(cierresR[0]||{a:1}).map(k=>({wch:Math.max(10,k.length+2)}));XLSX.utils.book_append_sheet(wb,w2,'Cierres');
+   const out=XLSX.write(wb,{bookType:'xlsx',type:'array'});await bajar(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),base+'.xlsx')}
+  else{const cols=Object.keys(pagosR[0]||{Fecha:''});const q=v=>{const s=String(v??'');return /[",\n;]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+   const csv='﻿'+[cols.join(','),...pagosR.map(o=>cols.map(c=>q(typeof o[c]==='number'?o[c].toFixed(2):o[c])).join(','))].join('\r\n');await bajar(new Blob([csv],{type:'text/csv;charset=utf-8'}),base+'.csv')}
+  toast('Archivo listo: '+pagosR.length+(pagosR.length===1?' pago':' pagos'))}
+ catch(e){$('dlErr').textContent='No se pudo preparar el archivo. Revisa la conexión e intenta otra vez.'}
+ finally{btn.disabled=false;btn.textContent=txt}}
+$('sBody').addEventListener('click',e=>{const c=e.target.closest('[data-dl]');if(c){dlR=c.dataset.dl;$('dlChips').querySelectorAll('[data-dl]').forEach(x=>x.setAttribute('aria-pressed',x===c));$('dlF').hidden=dlR!=='fechas';return}
+ const g=e.target.closest('[data-dlgo]');if(g)descargar(g.dataset.dlgo,g)});
+
 /* capas */
 let lastFocus=null,layer=null;
 function openLayer(id,html){lastFocus=document.activeElement;closeLayer(true);layer=id;if(id==='sheet')$('sBody').innerHTML=html;else $('dBody').innerHTML=html;$('scrim').classList.add('open');$(id).classList.add('open');$(id).scrollTop=0;if(id==='drawer')$('bMenu').setAttribute('aria-expanded','true');setTimeout(()=>{const f=$(id).querySelector('button');if(f)f.focus({preventScroll:true})},80)}
@@ -733,7 +776,7 @@ const temaN=()=>temas.find(t=>t[0]===tema)[1];
 const initials=n=>String(n||'C').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('');
 function mainHTML(){return '<div class="idn"><div class="av">'+esc(initials(neg&&neg.nombre))+'</div><div><b>'+esc(neg?neg.nombre:'Certo')+'</b><span>Pantalla de caja</span></div></div>'+
  '<div class="grp"><h3>Pantalla</h3><div class="list">'+row('apar','pal','Apariencia',temaN())+row('sonido','snd','Sonido y voz',sound?'Activado':'Apagado')+'</div></div>'+
- '<div class="grp"><h3>Funcionamiento</h3><div class="list">'+row('lector','phone','Lector de pagos','Sin instalar')+row('estado','wifi','Conexión',conn==='ok'?'En línea':conn==='amb'?'Verificando':'Sin conexión')+row('revision','chk','Revisión de inicio','')+row('cierrecfg','doc','Quién atiende la caja',modoNombre(modo)+(modoTemp?', hoy':''))+row('pruebas','test','Pagos de prueba','')+'</div></div>'+
+ '<div class="grp"><h3>Funcionamiento</h3><div class="list">'+row('lector','phone','Lector de pagos','Sin instalar')+row('estado','wifi','Conexión',conn==='ok'?'En línea':conn==='amb'?'Verificando':'Sin conexión')+row('revision','chk','Revisión de inicio','')+row('cierrecfg','doc','Quién atiende la caja',modoNombre(modo)+(modoTemp?', hoy':''))+row('descargar','doc','Descargar pagos','Excel o CSV')+row('pruebas','test','Pagos de prueba','')+'</div></div>'+
  '<div class="grp"><h3>Soporte</h3><div class="list">'+row('ayuda','help','Ayuda','')+row('legal','doc','Privacidad y términos','')+'</div></div>'+
  '<div class="grp"><div class="list">'+row('salir','out','Salir de la caja','','out')+'</div></div><p class="foot">Certo 1.0</p>'}
 const backB='<button class="back" type="button" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Ajustes</button>';
@@ -763,6 +806,7 @@ $('dBody').addEventListener('click',e=>{
  const sm=e.target.closest('[data-sim]');if(sm){simular(sm.dataset.sim,sm);return}
  const se=e.target.closest('[data-simev]');if(se){simEvento(se.dataset.simev,se);return}
  const m=e.target.closest('[data-go]');if(!m)return;const k=m.dataset.go;
+ if(k==='descargar'){closeLayer(true);setTimeout(openDescarga,150);return}
  if(k==='salir'){closeLayer();setTimeout(()=>ask('¿Salir de la caja?','La pantalla dejará de mostrar y anunciar los pagos hasta que vuelvas a ingresar con la cuenta del negocio.','Salir',async()=>{if(chan)sb.removeChannel(chan);await sb.auth.signOut();location.reload()}),200)}
  else if(k==='revision'){closeLayer();setTimeout(openGate,250)}
  else if(subs[k]){if(k==='cierrecfg')cajTmp=cajeros.slice();goSub(k)}});
