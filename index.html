@@ -204,7 +204,7 @@ body[data-view=pay][data-tab=caja]:not([data-alert]) .hist{background:var(--shee
 .keep{color:var(--soft);font-size:13px;text-align:center;margin:18px 0 6px}
 </style>
 <section class="page" id="pHist" aria-label="Historial">
-<div class="pg-h" style="padding-bottom:10px;align-items:center"><div><h1>Historial</h1><p id="hRange">Últimos 7 días</p></div><span style="display:flex;gap:4px;align-items:center"><button class="clr" id="bClr" type="button" hidden>Limpiar búsqueda</button><button class="clr" id="bDl" type="button">Descargar</button></span></div>
+<div class="pg-h" style="padding-bottom:10px;align-items:center"><div><h1>Historial</h1><p id="hRange">Últimos 7 días</p></div><button class="clr" id="bClr" type="button" hidden>Limpiar búsqueda</button></div>
 <div class="srch">
 <label class="fld"><span>Nombre o inicial</span><input id="qN" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="search"></label>
 <label class="fld m"><span>Monto</span><b>S/</b><input id="qM" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="search"></label>
@@ -528,7 +528,6 @@ $('qF').addEventListener('change',()=>{if(!$('qF').value)return;fecha=$('qF').va
 $('chipF').addEventListener('click',e=>{if(e.target===$('qF'))return;try{$('qF').showPicker()}catch(x){$('qF').focus();$('qF').click()}});
 let qT=null;['qN','qM'].forEach(id=>$(id).addEventListener('input',()=>{clearTimeout(qT);limite=120;qT=setTimeout(renderAll,120)}));
 $('qM').addEventListener('input',()=>{const v=$('qM').value.replace(/[^\d.,]/g,'');if(v!==$('qM').value)$('qM').value=v});
-$('bDl').onclick=()=>openDescarga();
 $('bClr').onclick=()=>{$('qN').value='';$('qM').value='';setRango('7');$('qN').focus()};
 
 /* cierre de caja: turnos, eventos, efectivo y boleta guardados en Supabase */
