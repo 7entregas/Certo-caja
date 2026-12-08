@@ -8,23 +8,26 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,600..800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* Certo v1 · pantalla de caja conectada a Supabase.
-   Pantalla de mostrador oscura, legible a distancia; menta = pago confirmado, rojo = falla, ámbar = verificando. */
-:root{--ink:#0d1b1e;--card:#12201f;--line:#1f3236;--mut:#9bb0ae;--txt:#e8f1ef;--mint:#12b886;--mintd:#0a7a59;--red:#e5383b;--amb:#f59f00;--ease-out:cubic-bezier(.23,1,.32,1)}
-*{box-sizing:border-box;min-width:0}
+/* Certo v1.1 · pantalla de caja conectada a Supabase.
+   Componentes: menú hamburguesa + drawer, tab bar, segmented control, bottom sheet, modal, toast, tooltip, skeleton loader y badges.
+   Movimiento: ease-out fuerte para entradas, curva tipo iOS para drawer y sheet; nada se anima desde scale(0). */
+:root{--ink:#0d1b1e;--card:#12201f;--line:#1f3236;--mut:#9bb0ae;--txt:#e8f1ef;--mint:#12b886;--mintd:#0a7a59;--red:#e5383b;--amb:#f59f00;
+--ease-out:cubic-bezier(.23,1,.32,1);--ease-drawer:cubic-bezier(.32,.72,0,1);--tab-h:64px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
-body{background:var(--ink);color:var(--txt);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+body{background:var(--ink);color:var(--txt);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 button,input{font:inherit;color:inherit}
-button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid #2c4246;background:#17282b;padding:0 14px;transition:transform 160ms var(--ease-out)}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid #2c4246;background:#17282b;padding:0 14px;transition:transform 160ms var(--ease-out),background-color 160ms ease}
 button:active{transform:scale(.97)}
-button:focus-visible,input:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
 .num{font-family:Archivo,Inter,sans-serif;font-variation-settings:"wdth" 112;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,3vw)}
 [hidden]{display:none!important}
-.pill{display:inline-flex;align-items:center;border-radius:999px;padding:3px 12px;font-size:14px;font-weight:600;white-space:nowrap}
-.p-y{background:#e9fbf4;color:#0a5e45}.p-p{background:#e7f1ff;color:#123f7a}
-.late{background:#fff1cc;color:#6b4a00}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.badge{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;white-space:nowrap;line-height:1.5}
+.b-y{background:#e9fbf4;color:#0a5e45}.b-p{background:#e7f1ff;color:#123f7a}.b-late{background:#fff1cc;color:#6b4a00}
+.b-count{background:var(--red);color:#fff;min-width:20px;height:20px;padding:0 6px;font-size:12px}
+.ico{width:22px;height:22px;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -57,7 +60,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--mint);outline-o
 <h1>Certo</h1>
 <p>Caja segura para tus pagos con Yape. Ingresa con la cuenta de tu negocio.</p>
 <label for="email">Correo del negocio</label>
-<input id="email" type="email" autocomplete="username" inputmode="email" required>
+<input id="email" type="email" autocomplete="username" inputmode="email" autocapitalize="none" required>
 <label for="pass">Contraseña</label>
 <input id="pass" type="password" autocomplete="current-password" required>
 <button class="go" type="submit" id="bLogin">Ingresar</button>
@@ -74,41 +77,60 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--mint);outline-o
 </section>
 
 <style>
-.top{border-bottom:1px solid var(--line)}
-.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding-block:12px}
-.brand{font:800 20px Archivo,sans-serif;letter-spacing:-.02em;margin-right:auto}
-.brand small{font:500 14px Inter,sans-serif;color:var(--mut);margin-left:8px;letter-spacing:0}
-.st{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:#cfe0dd;white-space:nowrap}
-.dot{width:12px;height:12px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 4px #12b88633}
+.top{position:sticky;top:0;z-index:20;background:rgba(13,27,30,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.top .wrap{display:flex;align-items:center;gap:10px;min-height:60px}
+.ham{width:44px;padding:0;display:grid;place-items:center;border:0;background:transparent}
+.ham span{display:block;width:20px;height:2px;background:var(--txt);border-radius:2px;box-shadow:0 -6px 0 var(--txt),0 6px 0 var(--txt)}
+.brand{font:800 20px Archivo,sans-serif;letter-spacing:-.02em;margin-right:auto;display:flex;align-items:baseline;gap:8px;overflow:hidden}
+.brand small{font:500 14px Inter,sans-serif;color:var(--mut);letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:#cfe0dd;white-space:nowrap;min-height:44px;padding:0 10px;border:0;background:transparent}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 4px #12b88633;transition:background-color 200ms ease}
 .st.amb .dot{background:var(--amb);box-shadow:0 0 0 4px #f59f0044}
 .st.bad .dot{background:var(--red);box-shadow:0 0 0 4px #e5383b44}
-.menu{min-height:40px;padding:0 12px;font-size:14px}
 .alert{display:flex;background:var(--red);color:#fff;padding:16px max(16px,3vw);font-weight:600;font-size:clamp(18px,2.4vw,24px);line-height:1.25;align-items:center;gap:14px}
-.alert .ico{flex:none;width:38px;height:38px;border-radius:50%;background:#fff;color:var(--red);display:grid;place-items:center;font:800 24px Archivo,sans-serif}
+.alert .x{flex:none;width:38px;height:38px;border-radius:50%;background:#fff;color:var(--red);display:grid;place-items:center;font:800 24px Archivo,sans-serif}
 .alert small{display:block;font:500 15px Inter,sans-serif;opacity:.92;margin-top:2px}
 .ambar{background:#3a2c05;color:#ffd77a;padding:10px max(16px,3vw);font-weight:500;border-bottom:1px solid #5b4508}
-.okb{background:var(--mintd);color:#fff;padding:12px max(16px,3vw);font-weight:600}
+main.app{padding-bottom:calc(var(--tab-h) + env(safe-area-inset-bottom) + 16px)}
+</style>
+
+<div id="vApp" hidden>
+<header class="top"><div class="wrap">
+<button class="ham" id="bMenu" type="button" aria-label="Abrir menú" aria-controls="drawer" aria-expanded="false"><span></span></button>
+<div class="brand">Certo <small id="negName"></small></div>
+<button class="st" id="st" type="button" data-tip="Estado de la conexión con Certo"><span class="dot"></span><span id="stTxt">Conectando…</span></button>
+</div></header>
+<div class="alert" id="alert" role="alert" hidden><span class="x">!</span><div><span>Sin conexión. Revisa los pagos en Yape.</span><small>Los pagos no se muestran aquí hasta que vuelva la conexión.</small></div></div>
+<div class="ambar" id="ambar" role="status" hidden>Verificando conexión…</div>
+<div class="ambar" id="sndOff" hidden>Sonido desactivado: mira la pantalla en cada pago.</div>
+
+<style>
 .grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;padding-block:18px}
 @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
-.last{background:#0f2a24;border:1px solid #1d4a3f;border-radius:20px;padding:clamp(20px,3vw,36px);display:flex;flex-direction:column;justify-content:center;gap:10px;min-height:320px}
+.last{background:#0f2a24;border:1px solid #1d4a3f;border-radius:20px;padding:clamp(20px,3vw,36px);display:flex;flex-direction:column;justify-content:center;gap:10px;min-height:300px;cursor:pointer}
 .last.flash{animation:fl 1.4s var(--ease-out)}
 @keyframes fl{0%{background:#1a7a5c}100%{background:#0f2a24}}
 .lbl{display:flex;align-items:center;gap:10px;color:#7fe3c0;font-weight:600;font-size:18px;flex-wrap:wrap}
 .ck{width:34px;height:34px;border-radius:50%;background:var(--mint);color:#06281f;display:grid;place-items:center;font-weight:800}
 .amt{font-size:clamp(64px,11vw,150px);line-height:.95;color:#fff;white-space:nowrap}
 .amt span{font-size:.42em;color:#7fe3c0;margin-right:.12em}
+body.big .amt{font-size:clamp(84px,15vw,200px)}
+body.big .who{font-size:clamp(32px,4.4vw,52px)}
+body.big .row{font-size:19px}
 .who{font-size:clamp(26px,3.4vw,40px);font-weight:600;color:#fff;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .meta{display:flex;flex-wrap:wrap;gap:10px 22px;color:#b9d6cf;font-size:18px}
 .meta b{color:#fff;font-family:Archivo,sans-serif;font-size:22px;letter-spacing:.04em}
 .eye{min-height:40px;min-width:44px;padding:0 10px;border:1px solid #2c5a50;background:transparent;color:#cfe0dd;font-size:14px}
-.empty{color:var(--mut);font-size:20px}
+.empty{color:var(--mut);font-size:18px;padding:22px 18px;margin:0}
 .lst{background:#101e21;border:1px solid var(--line);border-radius:20px;display:flex;flex-direction:column;overflow:hidden}
-.lh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.lh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .lh h2{margin:0;font-size:18px;font-weight:600}
 .cnt{color:#ffd77a;font-size:14px;white-space:nowrap}
-.newb{margin:10px 18px 0;background:var(--mint);color:#06281f;border:0;font-weight:700}
-.row{display:grid;grid-template-columns:auto 3.2em minmax(0,1fr) 4.8em 5.8em;gap:10px;align-items:center;padding:10px 18px;border-bottom:1px solid #1a2b2e;font-size:16px}
-.row.hd{font-size:13px;color:var(--mut);padding-block:8px;border-bottom:1px solid #26373a}
+.newb{margin:10px 18px 0;background:var(--mint);color:#06281f;border:0;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}
+.row{display:grid;grid-template-columns:4.2em 3.2em minmax(0,1fr) 4.8em 5.8em;gap:10px;align-items:center;padding:10px 18px;border-bottom:1px solid #1a2b2e;font-size:16px;cursor:pointer;transition:background-color 160ms ease}
+.row:active{background:#162a2c}
+@media (hover:hover) and (pointer:fine){.row:not(.hd):hover{background:#142628}}
+.row.hd{font-size:13px;color:var(--mut);padding-block:8px;border-bottom:1px solid #26373a;cursor:default}
 .row .c{font-family:Archivo,sans-serif;letter-spacing:.04em;color:#cfe0dd}
 .row .h{color:var(--mut);font-size:14px;white-space:nowrap}
 .row .m{text-align:right;font-family:Archivo,sans-serif;font-weight:700;white-space:nowrap}
@@ -116,45 +138,141 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--mint);outline-o
 .row .n span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row.in{animation:rin .8s var(--ease-out)}
 @keyframes rin{from{background:#174a3d}to{background:transparent}}
-#list{overflow-y:auto;max-height:min(62vh,560px);overscroll-behavior:contain}
-@media(max-width:520px){.row{grid-template-columns:auto 2.8em minmax(0,1fr) 5.4em;font-size:15px;padding-inline:12px}.row .h{display:none}}
-.test{border-top:1px dashed #2c4246;margin-top:8px}
-.test summary{cursor:pointer;padding:14px 0;color:var(--mut);font-size:14px;min-height:44px}
-.test .btns{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:22px}
-.test p{margin:0 0 10px;color:var(--mut);font-size:14px}
+.list{overflow-y:auto;max-height:min(62vh,560px);overscroll-behavior:contain}
+@media(max-width:520px){.row{grid-template-columns:4.2em 2.8em minmax(0,1fr) 5.4em;font-size:15px;padding-inline:12px}.row .h{display:none}}
+.tip{display:inline-flex;align-items:center;gap:4px;border:0;background:transparent;padding:0;min-height:0;color:inherit;font:inherit;cursor:help}
+.tip i{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;border:1px solid currentColor;font:600 10px Inter,sans-serif;font-style:normal;opacity:.8}
+/* skeleton */
+.sk{position:relative;overflow:hidden;background:#17282b;border-radius:10px}
+.sk::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent);animation:shim 1.3s infinite}
+@keyframes shim{to{transform:translateX(100%)}}
+.skrow{display:grid;grid-template-columns:4.2em 3em minmax(0,1fr) 5em;gap:10px;padding:14px 18px;border-bottom:1px solid #1a2b2e}
+.skrow .sk{height:18px}
 </style>
-
-<main id="vCaja" hidden>
-<header class="top"><div class="wrap">
-<div class="brand">Certo <small id="negName"></small></div>
-<span class="st" id="st" role="status"><span class="dot"></span><span id="stTxt">Conectando…</span></span>
-<button class="menu" id="bOut" type="button">Salir</button>
-</div></header>
-<div class="alert" id="alert" role="alert" hidden><span class="ico">!</span><div><span id="alTxt">Sin conexión. Revisa los pagos en Yape.</span><small id="alSub">Los pagos no se muestran aquí hasta que vuelva la conexión.</small></div></div>
-<div class="ambar" id="ambar" role="status" hidden>Verificando conexión…</div>
-<div class="okb" id="okb" role="status" hidden>Conexión recuperada</div>
-<div class="ambar" id="sndOff" hidden>Sonido desactivado: mira la pantalla en cada pago.</div>
-<div class="wrap grid">
-<section class="last" id="last" aria-live="polite" aria-label="Último pago recibido">
+<main class="app">
+<section id="pCaja" class="wrap grid" aria-label="Caja">
+<article class="last" id="last" aria-live="polite" aria-label="Último pago recibido. Toca para ver el detalle" tabindex="0">
+<div id="lastSk" hidden><div class="sk" style="height:22px;width:45%"></div><div class="sk" style="height:110px;width:70%;margin:16px 0"></div><div class="sk" style="height:30px;width:40%"></div></div>
+<div id="lastIn">
 <div class="lbl"><span class="ck">✓</span><span>Pago recibido</span><span id="lProc"></span><span id="lLate"></span></div>
 <div class="amt num" id="lAmt"><span>S/</span>0.00</div>
 <div class="who"><span id="lWho">Esperando el primer pago de hoy</span><span id="lEye"></span></div>
-<div class="meta"><span>Código <b id="lCod">—</b></span><span>Hora <b id="lHora">—</b></span></div>
-</section>
+<div class="meta"><span><button class="tip" type="button" data-tip="Código de seguridad de 3 dígitos que muestra Yape. Los pagos desde Plin no lo traen.">Código <i>?</i></button> <b id="lCod">—</b></span><span>Hora <b id="lHora">—</b></span></div>
+</div>
+</article>
 <section class="lst" aria-label="Pagos anteriores">
 <div class="lh"><h2>Pagos anteriores</h2><span class="cnt" id="back" aria-live="polite"></span></div>
-<button class="newb" id="newb" type="button" hidden>Hay pagos nuevos · volver arriba</button>
+<button class="newb" id="newb" type="button" hidden>Hay pagos nuevos <span class="badge b-count" id="newCount">1</span></button>
 <div class="row hd" aria-hidden="true"><span>Origen</span><span>Cód.</span><span>Nombre</span><span class="h">Hora</span><span class="m">Monto</span></div>
-<div id="list" tabindex="0" aria-label="Lista de pagos de hoy, se puede deslizar"></div>
+<div class="list" id="list" tabindex="0" aria-label="Lista de pagos de hoy, se puede deslizar"></div>
 </section>
+</section>
+
+<style>
+.seg{position:relative;display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;background:#0b1416;border:1px solid var(--line);border-radius:12px;padding:3px;gap:0}
+.seg button{position:relative;z-index:1;border:0;background:transparent;min-height:38px;border-radius:9px;color:var(--mut);font-weight:600;font-size:15px;padding:0 16px;transition:color 200ms ease,transform 160ms var(--ease-out)}
+.seg button[aria-pressed="true"]{color:var(--ink)}
+.seg .thumb{position:absolute;z-index:0;top:3px;bottom:3px;left:3px;border-radius:9px;background:var(--txt);transition:transform 250ms var(--ease-out),width 250ms var(--ease-out)}
+.ph{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding-block:18px 12px}
+.ph h1{margin:0;font:800 clamp(28px,4vw,40px)/1.05 Archivo,sans-serif;letter-spacing:-.02em}
+.ph p{margin:4px 0 0;color:var(--mut)}
+.set{background:#101e21;border:1px solid var(--line);border-radius:20px;margin-bottom:14px}
+.set h2{margin:0;font-size:16px;font-weight:600;padding:16px 18px 4px}
+.set .it{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 18px;border-top:1px solid #1a2b2e;flex-wrap:wrap}
+.set .it p{margin:0;color:var(--mut);font-size:14px}
+.set .it b{display:block;font-weight:500}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+</style>
+<section id="pHist" class="wrap" aria-label="Historial" hidden>
+<div class="ph"><div><h1>Pagos de hoy</h1><p id="hSub">—</p></div>
+<div class="seg" id="segF" role="group" aria-label="Filtrar por origen"><span class="thumb"></span><button type="button" data-f="all" aria-pressed="true">Todos</button><button type="button" data-f="A" aria-pressed="false">Yape</button><button type="button" data-f="B" aria-pressed="false">Plin</button></div></div>
+<section class="lst"><div class="row hd" aria-hidden="true"><span>Origen</span><span>Cód.</span><span>Nombre</span><span class="h">Hora</span><span class="m">Monto</span></div>
+<div class="list" id="hList" style="max-height:none"></div></section>
+</section>
+
+<section id="pAjustes" class="wrap" aria-label="Ajustes" hidden>
+<div class="ph"><div><h1>Ajustes</h1><p>Se guardan solo en este aparato.</p></div></div>
+<div class="set"><h2>Pantalla</h2>
+<div class="it"><div><b>Tamaño del texto</b><p>Para leer desde más lejos.</p></div><div class="seg" id="segT" role="group" aria-label="Tamaño del texto"><span class="thumb"></span><button type="button" data-t="n" aria-pressed="true">Normal</button><button type="button" data-t="g" aria-pressed="false">Grande</button></div></div>
+<div class="it"><div><b>Sonido y voz</b><p>Anuncia cada pago en voz alta.</p></div><div class="seg" id="segS" role="group" aria-label="Sonido"><span class="thumb"></span><button type="button" data-s="on" aria-pressed="true">Activado</button><button type="button" data-s="off" aria-pressed="false">Apagado</button></div></div>
+<div class="it"><div><b>Revisión de inicio</b><p>Vuelve a probar sonido, pantalla y conexión.</p></div><button type="button" id="bGate2">Repetir revisión</button></div>
 </div>
-<div class="wrap">
-<details class="test"><summary>Herramientas de prueba</summary>
-<p>Guardan un pago de prueba real en la base de datos, como si lo hubiera leído el celular con Yape.</p>
-<div class="btns"><button type="button" id="tY">Simular pago por Yape</button><button type="button" id="tP">Simular pago desde Plin</button><button type="button" id="tG">Repetir revisión de inicio</button></div>
-</details>
+<div class="set"><h2>Herramientas de prueba</h2>
+<div class="it"><div><p>Guardan un pago de prueba real en la base de datos, como si lo hubiera leído el celular con Yape.</p></div><div class="btns"><button type="button" id="tY">Simular pago por Yape</button><button type="button" id="tP">Simular pago desde Plin</button></div></div>
 </div>
+</section>
 </main>
+
+<style>
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(13,27,30,.95);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);height:var(--tab-h)}
+.tabbar button{border:0;background:transparent;border-radius:0;min-height:var(--tab-h);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:600;color:var(--mut);position:relative}
+.tabbar button[aria-current="page"]{color:var(--mint)}
+.tabbar .badge{position:absolute;top:8px;left:calc(50% + 6px)}
+</style>
+<nav class="tabbar" aria-label="Secciones"><div class="in">
+<button type="button" data-v="caja" aria-current="page"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg>Caja</button>
+<button type="button" data-v="hist"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Historial<span class="badge b-count" id="tabCount" hidden>0</span></button>
+<button type="button" data-v="aju"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ajustes</button>
+</div></nav>
+</div>
+
+<style>
+.scrim{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);opacity:0;transition:opacity 300ms ease}
+.scrim.open{opacity:1}
+.drawer{position:fixed;z-index:41;top:0;bottom:0;left:0;width:min(320px,86vw);background:#0f1c1f;border-right:1px solid var(--line);transform:translateX(-100%);transition:transform 320ms var(--ease-drawer);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 18px) 14px calc(env(safe-area-inset-bottom) + 18px)}
+.drawer.open{transform:translateX(0)}
+.drawer h2{margin:0 6px 2px;font:800 24px Archivo,sans-serif;letter-spacing:-.02em}
+.drawer .who2{margin:0 6px 18px;color:var(--mut);font-size:14px}
+.drawer nav{display:flex;flex-direction:column;gap:4px}
+.drawer nav button{display:flex;align-items:center;gap:12px;border:0;background:transparent;justify-content:flex-start;min-height:50px;text-align:left;font-weight:500}
+.drawer nav button[aria-current="page"]{background:#17282b;color:var(--mint)}
+.drawer .foot{margin-top:auto;display:flex;flex-direction:column;gap:6px}
+.drawer .out{color:#ff9a9b;border-color:#5a2526;background:transparent}
+.sheet{position:fixed;z-index:41;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:#12201f;border:1px solid #1d4a3f;border-bottom:0;border-radius:22px 22px 0 0;transform:translateY(100%);transition:transform 340ms var(--ease-drawer);padding:10px 20px calc(env(safe-area-inset-bottom) + 20px);max-height:86vh;overflow-y:auto}
+.sheet.open{transform:translateY(0)}
+.grab{width:42px;height:5px;border-radius:3px;background:#2c4246;margin:2px auto 14px}
+.sheet .amt2{font-size:clamp(52px,14vw,76px);line-height:1;color:#fff;margin:8px 0 4px}
+.sheet .amt2 span{font-size:.42em;color:#7fe3c0;margin-right:.12em}
+.sheet dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 16px;margin:16px 0}
+.sheet dt{color:var(--mut);font-size:14px}
+.sheet dd{margin:0;font-weight:500;overflow-wrap:anywhere;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sheet .raw{font-size:14px;color:#cfe0dd;background:#0b1416;border:1px solid var(--line);border-radius:10px;padding:10px 12px;overflow-wrap:anywhere}
+.modal{position:fixed;z-index:51;inset:0;display:grid;place-items:center;padding:20px;pointer-events:none}
+.modal .card{pointer-events:auto;width:100%;max-width:400px;background:#12201f;border:1px solid #2c4246;border-radius:20px;padding:24px;opacity:0;transform:scale(.96);transition:opacity 200ms var(--ease-out),transform 200ms var(--ease-out)}
+.modal.open .card{opacity:1;transform:scale(1)}
+.modal h2{margin:0 0 6px;font:800 24px Archivo,sans-serif}
+.modal p{margin:0 0 18px;color:#b9d6cf}
+.modal .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.danger{background:var(--red);border:0;color:#fff;font-weight:700}
+#scrim2{z-index:50}
+.toasts{position:fixed;z-index:60;left:0;right:0;top:calc(env(safe-area-inset-top) + 70px);display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 16px}
+.toast{pointer-events:auto;display:flex;align-items:center;gap:10px;background:#e8f1ef;color:#0d1b1e;border-radius:14px;padding:12px 16px;font-weight:600;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.35);max-width:420px;opacity:0;transform:translateY(-12px) scale(.98);transition:opacity 400ms ease,transform 400ms ease}
+.toast.show{opacity:1;transform:none}
+.toast.out{opacity:0;transform:translateY(-8px);transition-duration:200ms}
+.toast .ti{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:13px;color:#fff;background:var(--mintd)}
+.toast.warn .ti{background:var(--amb)}.toast.bad .ti{background:var(--red)}
+.tooltip{position:fixed;z-index:70;max-width:260px;background:#e8f1ef;color:#0d1b1e;font-size:14px;line-height:1.4;padding:8px 12px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.35);opacity:0;transform:scale(.97);transition:opacity 125ms var(--ease-out),transform 125ms var(--ease-out);pointer-events:none}
+.tooltip.show{opacity:1;transform:scale(1)}
+</style>
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" aria-label="Menú" hidden>
+<h2>Certo</h2><p class="who2" id="dNeg">—</p>
+<nav><button type="button" data-v="caja">Pantalla de caja</button><button type="button" data-v="hist">Historial de hoy</button><button type="button" data-v="aju">Ajustes</button><button type="button" id="dGate">Revisión de inicio</button></nav>
+<div class="foot"><button type="button" class="out" id="dOut">Salir de la caja</button></div>
+</aside>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT" hidden>
+<div class="grab" aria-hidden="true"></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 id="shT" style="margin:0;font-size:18px">Detalle del pago</h2><button type="button" id="shClose" aria-label="Cerrar detalle">Cerrar</button></div>
+<div id="shBody"></div>
+</section>
+<div class="scrim" id="scrim2" hidden></div>
+<div class="modal" id="modal" role="alertdialog" aria-modal="true" aria-labelledby="mT" aria-describedby="mD" hidden>
+<div class="card"><h2 id="mT">¿Salir de la caja?</h2><p id="mD">La pantalla dejará de mostrar y anunciar los pagos hasta que vuelvas a ingresar con la cuenta del negocio.</p>
+<div class="acts"><button type="button" id="mNo">Cancelar</button><button type="button" class="danger" id="mYes">Salir</button></div></div>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div class="tooltip" id="tooltip" role="tooltip"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -168,12 +286,62 @@ const money=n=>Number(n).toLocaleString('es-PE',{minimumFractionDigits:2,maximum
 const hhmm=d=>new Date(d).toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'});
 const cap=w=>w.charAt(0).toUpperCase()+w.slice(1).toLowerCase();
 const shortName=full=>{full=String(full||'').trim();if(!full)return'—';if(full.includes('*'))return full;const w=full.split(/\s+/);return w.length>1?cap(w[0])+' '+w[1].charAt(0).toUpperCase()+'.':cap(w[0])};
-const procOf=p=>p.formato==='A'?'Yape':'Plin';
-const pill=p=>p.formato==='A'?'<span class="pill p-y">Yape</span>':'<span class="pill p-p">Plin</span>';
+const badge=p=>p.formato==='A'?'<span class="badge b-y">Yape</span>':'<span class="badge b-p">Plin</span>';
+const store={get(k,d){try{const v=localStorage.getItem('certo.'+k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem('certo.'+k,v)}catch(e){}}};
 
 let sb=null;
 try{sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true}})}catch(e){}
-let neg=null,pagos=[],ids=new Set(),chan=null,sound=false,soundOff=false;
+let neg=null,pagos=[],ids=new Set(),chan=null,sound=false,soundOff=false,view='caja',filtro='all';
+
+/* ---------- toast ---------- */
+function toast(msg,kind){const t=document.createElement('div');t.className='toast'+(kind?' '+kind:'');t.setAttribute('role','status');const i=document.createElement('span');i.className='ti';i.textContent=kind==='bad'?'!':kind==='warn'?'!':'✓';const s=document.createElement('span');s.textContent=msg;t.append(i,s);const box=$('toasts');box.appendChild(t);while(box.children.length>3)box.firstChild.remove();
+ requestAnimationFrame(()=>requestAnimationFrame(()=>t.classList.add('show')));let left=3200,t0=Date.now(),tm=setTimeout(close,left);
+ function close(){t.classList.add('out');setTimeout(()=>t.remove(),220)}
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(tm);left-=Date.now()-t0}else{t0=Date.now();tm=setTimeout(close,Math.max(800,left))}},{once:true});
+ t.onclick=close}
+
+/* ---------- tooltip ---------- */
+let tipT=null,tipOpen=false;
+function showTip(el){const tp=$('tooltip');tp.textContent=el.dataset.tip;const r=el.getBoundingClientRect();tp.style.left='0px';tp.style.top='0px';tp.classList.remove('show');tp.style.display='block';const w=tp.offsetWidth,h=tp.offsetHeight;let x=Math.min(Math.max(8,r.left+r.width/2-w/2),innerWidth-w-8),y=r.bottom+8;if(y+h>innerHeight-8)y=r.top-h-8;tp.style.left=x+'px';tp.style.top=y+'px';tp.style.transformOrigin=(r.left+r.width/2-x)+'px '+(y>r.top?'0':'100%');tp.style.transitionDuration=tipOpen?'0ms':'';requestAnimationFrame(()=>tp.classList.add('show'));tipOpen=true;clearTimeout(tipT);tipT=setTimeout(hideTip,3500)}
+function hideTip(){$('tooltip').classList.remove('show');tipOpen=false}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tip]');if(t&&t.id!=='st'){e.stopPropagation();showTip(t)}else if(!t)hideTip()},true);
+if(window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches){document.addEventListener('mouseover',e=>{const t=e.target.closest('[data-tip]');if(t){clearTimeout(tipT);tipT=setTimeout(()=>showTip(t),tipOpen?0:400)}});document.addEventListener('mouseout',e=>{if(e.target.closest('[data-tip]')){clearTimeout(tipT);tipT=setTimeout(hideTip,150)}})}
+
+/* ---------- overlays: drawer, sheet, modal ---------- */
+let lastFocus=null;
+function openLayer(panel,scrim){lastFocus=document.activeElement;$(scrim).hidden=false;$(panel).hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>{$(scrim).classList.add('open');$(panel).classList.add('open')}));const f=$(panel).querySelector('button');if(f)setTimeout(()=>f.focus({preventScroll:true}),60)}
+function closeLayer(panel,scrim,ms){$(scrim).classList.remove('open');$(panel).classList.remove('open');setTimeout(()=>{$(scrim).hidden=true;$(panel).hidden=true},ms||260);if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true})}
+const openDrawer=()=>{openLayer('drawer','scrim');$('bMenu').setAttribute('aria-expanded','true')};
+const closeDrawer=()=>{closeLayer('drawer','scrim',280);$('bMenu').setAttribute('aria-expanded','false')};
+$('bMenu').onclick=openDrawer;
+$('scrim').onclick=()=>{if(!$('drawer').hidden)closeDrawer();if(!$('sheet').hidden)closeSheet()};
+const closeSheet=()=>closeLayer('sheet','scrim',300);
+$('shClose').onclick=closeSheet;
+const openModal=()=>{lastFocus=document.activeElement;$('scrim2').hidden=false;$('modal').hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>{$('scrim2').classList.add('open');$('modal').classList.add('open')}));setTimeout(()=>$('mNo').focus(),60)};
+const closeModal=()=>{$('scrim2').classList.remove('open');$('modal').classList.remove('open');setTimeout(()=>{$('scrim2').hidden=true;$('modal').hidden=true},180)};
+$('mNo').onclick=closeModal;$('scrim2').onclick=closeModal;
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('modal').hidden)closeModal();else if(!$('sheet').hidden)closeSheet();else if(!$('drawer').hidden)closeDrawer()});
+/* arrastrar el sheet hacia abajo para cerrarlo */
+{let y0=null,t0=0,dy=0;const sh=$('sheet');sh.addEventListener('touchstart',e=>{if(sh.scrollTop>0)return;y0=e.touches[0].clientY;t0=Date.now();dy=0;sh.style.transition='none'},{passive:true});
+ sh.addEventListener('touchmove',e=>{if(y0===null)return;dy=e.touches[0].clientY-y0;sh.style.transform='translateY('+(dy>0?dy:dy*0.15)+'px)'},{passive:true});
+ sh.addEventListener('touchend',()=>{if(y0===null)return;sh.style.transition='';sh.style.transform='';const v=Math.abs(dy)/(Date.now()-t0);if(dy>120||(dy>20&&v>0.11))closeSheet();y0=null},{passive:true})}
+
+/* ---------- segmented controls ---------- */
+function seg(id,attr,val){const g=$(id);let on=null;g.querySelectorAll('button').forEach(b=>{const a=b.dataset[attr]===val;b.setAttribute('aria-pressed',a);if(a)on=b});const th=g.querySelector('.thumb');if(on){th.style.width=on.offsetWidth+'px';th.style.transform='translateX('+(on.offsetLeft-3)+'px)'}}
+const segs=[['segF','f'],['segT','t'],['segS','s']];
+function syncSegs(){seg('segF','f',filtro);seg('segT','t',document.body.classList.contains('big')?'g':'n');seg('segS','s',sound?'on':'off')}
+window.addEventListener('resize',syncSegs);
+$('segF').onclick=e=>{const b=e.target.closest('button');if(!b)return;filtro=b.dataset.f;seg('segF','f',filtro);renderHist()};
+$('segT').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.body.classList.toggle('big',b.dataset.t==='g');store.set('big',b.dataset.t==='g'?'1':'0');seg('segT','t',b.dataset.t)};
+$('segS').onclick=e=>{const b=e.target.closest('button');if(!b)return;sound=b.dataset.s==='on';soundOff=!sound;show('sndOff',soundOff);seg('segS','s',b.dataset.s);if(sound){tone([[660,.12],[990,.2]]);toast('Sonido activado')}else toast('Sonido apagado','warn')};
+if(store.get('big','0')==='1')document.body.classList.add('big');
+
+/* ---------- vistas y tab bar ---------- */
+function go(v){view=v;show('pCaja',v==='caja');show('pHist',v==='hist');show('pAjustes',v==='aju');
+ document.querySelectorAll('[data-v]').forEach(b=>{if(b.dataset.v===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+ if(v==='hist')renderHist();requestAnimationFrame(syncSegs);window.scrollTo({top:0})}
+document.querySelectorAll('.tabbar [data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));
+document.querySelectorAll('.drawer [data-v]').forEach(b=>b.onclick=()=>{closeDrawer();go(b.dataset.v)});
 
 /* ---------- sonido y voz ---------- */
 let AC=null;
@@ -183,56 +351,73 @@ const sayAmt=n=>{n=Number(n);const e=Math.floor(n),c=Math.round((n-e)*100);retur
 async function wake(){try{if('wakeLock' in navigator)await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){wake();if(neg)catchUp()}});
 
-/* ---------- pantalla de caja ---------- */
+/* ---------- caja ---------- */
 const shown={};
 const nameOf=p=>shown[p.id]?p.nombre:shortName(p.nombre);
-const eyeBtn=p=>(p.formato==='B'&&p.nombre&&!p.nombre.includes('*'))?'<button class="eye" type="button" data-eye="'+esc(p.id)+'" aria-label="Ver nombre completo por 10 segundos">Ver</button>':'';
+const hasFull=p=>p.formato==='B'&&p.nombre&&!p.nombre.includes('*');
+const eyeBtn=p=>hasFull(p)?'<button class="eye" type="button" data-eye="'+esc(p.id)+'" aria-label="Ver nombre completo por 10 segundos">Ver</button>':'';
 function renderLast(flash){const p=pagos[0];if(!p){$('lAmt').innerHTML='<span>S/</span>0.00';$('lWho').textContent='Esperando el primer pago de hoy';$('lEye').innerHTML='';$('lProc').innerHTML='';$('lLate').innerHTML='';$('lCod').textContent='—';$('lHora').textContent='—';return}
- $('lAmt').innerHTML='<span>S/</span>'+money(p.monto);$('lWho').textContent=nameOf(p);$('lEye').innerHTML=eyeBtn(p);$('lProc').innerHTML=pill(p);$('lLate').innerHTML=p._late?'<span class="pill late">llegó con retraso</span>':'';$('lCod').textContent=p.codigo||'—';$('lHora').textContent=hhmm(p.recibido_en);
+ $('lAmt').innerHTML='<span>S/</span>'+money(p.monto);$('lWho').textContent=nameOf(p);$('lEye').innerHTML=eyeBtn(p);$('lProc').innerHTML=badge(p);$('lLate').innerHTML=p._late?'<span class="badge b-late">llegó con retraso</span>':'';$('lCod').textContent=p.codigo||'—';$('lHora').textContent=hhmm(p.recibido_en);
  if(flash){const l=$('last');l.classList.remove('flash');void l.offsetWidth;l.classList.add('flash')}}
-const rowHTML=(p,isNew)=>'<div class="row'+(isNew?' in':'')+'" data-id="'+esc(p.id)+'"><span>'+pill(p)+'</span><span class="c">'+esc(p.codigo||'—')+'</span><span class="n"><span>'+esc(nameOf(p))+'</span>'+eyeBtn(p)+(p._late?'<span class="pill late">retraso</span>':'')+'</span><span class="h">'+hhmm(p.recibido_en)+'</span><span class="m">S/ '+money(p.monto)+'</span></div>';
-function renderList(newId){$('list').innerHTML=pagos.slice(1).map(p=>rowHTML(p,p.id===newId)).join('')||'<p class="empty" style="padding:18px">Aún no hay pagos anteriores hoy.</p>'}
-let browsing=false,idleT=null,cdT=null;
-function backToTop(){browsing=false;clearTimeout(idleT);clearInterval(cdT);$('back').textContent='';show('newb',false);renderList();$('list').scrollTo({top:0,behavior:'smooth'})}
+const rowHTML=(p,isNew)=>'<div class="row'+(isNew?' in':'')+'" data-id="'+esc(p.id)+'" role="button" tabindex="0" aria-label="Pago de S/ '+money(p.monto)+', ver detalle"><span>'+badge(p)+'</span><span class="c">'+esc(p.codigo||'—')+'</span><span class="n"><span>'+esc(nameOf(p))+'</span>'+eyeBtn(p)+(p._late?'<span class="badge b-late">retraso</span>':'')+'</span><span class="h">'+hhmm(p.recibido_en)+'</span><span class="m">S/ '+money(p.monto)+'</span></div>';
+function renderList(newId){$('list').innerHTML=pagos.slice(1).map(p=>rowHTML(p,p.id===newId)).join('')||'<p class="empty">Aún no hay pagos anteriores hoy.</p>'}
+function renderHist(){const f=pagos.filter(p=>filtro==='all'||p.formato===filtro);$('hList').innerHTML=f.map(p=>rowHTML(p,false)).join('')||'<p class="empty">No hay pagos '+(filtro==='A'?'por Yape':filtro==='B'?'desde Plin':'')+' hoy.</p>';
+ const ny=pagos.filter(p=>p.formato==='A').length;$('hSub').textContent=pagos.length+' pagos · '+ny+' por Yape · '+(pagos.length-ny)+' desde Plin'}
+function renderCount(){const t=$('tabCount');t.textContent=pagos.length>99?'99+':pagos.length;t.hidden=!pagos.length}
+let browsing=false,idleT=null,cdT=null,pend=0;
+function backToTop(){browsing=false;pend=0;clearTimeout(idleT);clearInterval(cdT);$('back').textContent='';show('newb',false);renderList();$('list').scrollTo({top:0,behavior:'smooth'})}
 function onBrowse(){if($('list').scrollTop<4&&!browsing)return;browsing=true;clearTimeout(idleT);clearInterval(cdT);let cd=30;$('back').textContent='Vuelve al inicio en 30 s';cdT=setInterval(()=>{cd--;$('back').textContent=cd>0?'Vuelve al inicio en '+cd+' s':''},1000);idleT=setTimeout(backToTop,30000)}
 $('list').addEventListener('scroll',onBrowse,{passive:true});
 $('list').addEventListener('touchstart',onBrowse,{passive:true});
 $('newb').onclick=backToTop;
-function refreshRow(id){const p=pagos.find(x=>x.id===id);const r=document.querySelector('.row[data-id="'+CSS.escape(id)+'"]');if(p&&r)r.outerHTML=rowHTML(p,false)}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-eye]');if(!b)return;const id=b.dataset.eye;shown[id]=true;renderLast(false);refreshRow(id);setTimeout(()=>{delete shown[id];renderLast(false);refreshRow(id)},10000)});
+function refreshRows(id){const p=pagos.find(x=>x.id===id);document.querySelectorAll('.row[data-id="'+CSS.escape(id)+'"]').forEach(r=>{if(p)r.outerHTML=rowHTML(p,false)})}
+function reveal(id){shown[id]=true;renderLast(false);refreshRows(id);if(!$('sheet').hidden&&$('sheet').dataset.id===id)fillSheet(id);setTimeout(()=>{delete shown[id];renderLast(false);refreshRows(id);if(!$('sheet').hidden&&$('sheet').dataset.id===id)fillSheet(id)},10000)}
+function fillSheet(id){const p=pagos.find(x=>x.id===id);if(!p)return;$('sheet').dataset.id=id;
+ $('shBody').innerHTML='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">'+badge(p)+(p._late?'<span class="badge b-late">llegó con retraso</span>':'')+'</div><div class="amt2 num"><span>S/</span>'+money(p.monto)+'</div>'+
+ '<dl><dt>Nombre</dt><dd><span>'+esc(nameOf(p))+'</span>'+eyeBtn(p)+'</dd><dt>Código</dt><dd>'+esc(p.codigo||'— (los pagos desde Plin no traen código)')+'</dd><dt>Hora</dt><dd>'+hhmm(p.recibido_en)+' · '+new Date(p.recibido_en).toLocaleDateString('es-PE',{day:'numeric',month:'long'})+'</dd><dt>Origen</dt><dd>'+(p.formato==='A'?'Yape a Yape':'Plin u otra billetera a Yape')+'</dd></dl>'+
+ (p.texto_original?'<p style="margin:0 0 6px;color:var(--mut);font-size:14px">Texto original de la notificación</p><div class="raw">'+esc(p.texto_original)+'</div>':'')}
+function openSheet(id){fillSheet(id);openLayer('sheet','scrim')}
+document.addEventListener('click',e=>{const eye=e.target.closest('[data-eye]');if(eye){e.stopPropagation();reveal(eye.dataset.eye);return}
+ const row=e.target.closest('.row[data-id]');if(row){openSheet(row.dataset.id);return}
+ if(e.target.closest('#last')&&pagos[0])openSheet(pagos[0].id)});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.row[data-id],#last')){e.preventDefault();e.target.click()}});
 
 function add(p,{announce,late}){if(!p||ids.has(p.id))return;ids.add(p.id);p._late=!!late;pagos.push(p);pagos.sort((a,b)=>new Date(b.recibido_en)-new Date(a.recibido_en));
- const isTop=pagos[0].id===p.id;renderLast(isTop&&announce);if(browsing)show('newb',true);else renderList(p.id);
+ const isTop=pagos[0].id===p.id;renderLast(isTop&&announce);renderCount();if(view==='hist')renderHist();
+ if(browsing){pend++;$('newCount').textContent=pend;show('newb',true)}else renderList(p.id);
  if(announce){tone([[880,.12],[1320,.22]]);say('Recibiste '+sayAmt(p.monto)+' de '+shortName(p.nombre).replace('*',''))}}
 
 /* ---------- datos ---------- */
 const todayStart=()=>{const d=new Date();d.setHours(0,0,0,0);return d.toISOString()};
-async function loadToday(){const {data,error}=await sb.from('pagos').select('*').eq('negocio_id',neg.id).gte('recibido_en',todayStart()).order('recibido_en',{ascending:false}).limit(300);if(error)throw error;pagos=[];ids=new Set();(data||[]).forEach(p=>{ids.add(p.id);p._late=false;pagos.push(p)});renderLast(false);renderList()}
-async function catchUp(){try{const since=pagos[0]?pagos[0].recibido_en:todayStart();const {data,error}=await sb.from('pagos').select('*').eq('negocio_id',neg.id).gte('recibido_en',since).order('recibido_en',{ascending:true}).limit(300);if(error)throw error;const nuevos=(data||[]).filter(p=>!ids.has(p.id));nuevos.forEach(p=>add(p,{announce:false,late:true}));if(nuevos.length){renderLast(true);tone([[880,.12],[1320,.22]]);say(nuevos.length===1?'Llegó un pago con retraso.':'Llegaron '+nuevos.length+' pagos con retraso.')}return true}catch(e){return false}}
+function skeleton(on){show('lastSk',on);show('lastIn',!on);if(on)$('list').innerHTML=Array.from({length:4},()=>'<div class="skrow"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>').join('')}
+async function loadToday(){skeleton(true);try{const {data,error}=await sb.from('pagos').select('*').eq('negocio_id',neg.id).gte('recibido_en',todayStart()).order('recibido_en',{ascending:false}).limit(300);if(error)throw error;pagos=[];ids=new Set();(data||[]).forEach(p=>{ids.add(p.id);p._late=false;pagos.push(p)})}finally{skeleton(false);renderLast(false);renderList();renderCount()}}
+async function catchUp(){try{const since=pagos[0]?pagos[0].recibido_en:todayStart();const {data,error}=await sb.from('pagos').select('*').eq('negocio_id',neg.id).gte('recibido_en',since).order('recibido_en',{ascending:true}).limit(300);if(error)throw error;const nuevos=(data||[]).filter(p=>!ids.has(p.id));nuevos.forEach(p=>add(p,{announce:false,late:true}));if(nuevos.length){renderLast(true);tone([[880,.12],[1320,.22]]);const m=nuevos.length===1?'Llegó un pago con retraso':'Llegaron '+nuevos.length+' pagos con retraso';say(m+'.');toast(m,'warn')}return true}catch(e){return false}}
 function subscribe(){if(chan)sb.removeChannel(chan);chan=sb.channel('pagos-'+neg.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'pagos',filter:'negocio_id=eq.'+neg.id},payload=>{add(payload.new,{announce:true,late:false})}).subscribe(status=>{if(status==='SUBSCRIBED')conn.ok('rt');else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED')conn.fail('rt')})}
 
 /* ---------- conexión: ámbar al primer fallo, rojo con voz si sigue ~10 s ---------- */
+let alarmT=null;
 const conn={state:'ok',bad:new Set(),redT:null,stableT:null,
  fail(src){this.bad.add(src);clearTimeout(this.stableT);if(this.state==='ok'){this.state='amb';paint();this.redT=setTimeout(()=>{if(this.bad.size){this.state='red';paint();tone([[440,.25,'square'],[330,.35,'square']]);say('Atención. Sin conexión. Revisa los pagos en Yape.');alarm()}},10000)}},
- ok(src){this.bad.delete(src);if(this.bad.size||this.state==='ok')return;clearTimeout(this.stableT);this.stableT=setTimeout(async()=>{if(this.bad.size)return;const was=this.state;clearTimeout(this.redT);clearInterval(alarmT);this.state='ok';paint();await catchUp();if(was==='red'){show('okb',true);setTimeout(()=>show('okb',false),4000);tone([[660,.12],[990,.2]]);say('Conexión recuperada.')}},this.state==='red'?10000:2000)}};
-let alarmT=null;
+ ok(src){this.bad.delete(src);if(this.bad.size||this.state==='ok')return;clearTimeout(this.stableT);const wait=this.state==='red'?10000:2000;this.stableT=setTimeout(async()=>{if(this.bad.size)return;const was=this.state;clearTimeout(this.redT);clearInterval(alarmT);this.state='ok';paint();await catchUp();if(was==='red'){toast('Conexión recuperada');tone([[660,.12],[990,.2]]);say('Conexión recuperada.')}},wait)}};
 function alarm(){clearInterval(alarmT);alarmT=setInterval(()=>{if(conn.state==='red')tone([[440,.25,'square'],[330,.35,'square']])},15000)}
-function paint(){const s=conn.state;const st=$('st');st.classList.toggle('amb',s==='amb');st.classList.toggle('bad',s==='red');$('stTxt').textContent=s==='ok'?'En línea':s==='amb'?'Verificando conexión…':'Sin conexión';show('ambar',s==='amb');show('alert',s==='red')}
+function paint(){const s=conn.state;const st=$('st');st.classList.toggle('amb',s==='amb');st.classList.toggle('bad',s==='red');$('stTxt').textContent=s==='ok'?'En línea':s==='amb'?'Verificando…':'Sin conexión';show('ambar',s==='amb');show('alert',s==='red');tipStatus()}
+let lastOk=Date.now();
+function tipStatus(){const s=conn.state;$('st').dataset.tip=s==='ok'?'Conectado a Certo. Última revisión hace '+Math.max(1,Math.round((Date.now()-lastOk)/1000))+' s. Los pagos aparecen al instante.':s==='amb'?'Se detectó una falla. Si sigue unos segundos, se mostrará la alerta roja.':'Sin conexión con Certo. Revisa los pagos directamente en Yape.'}
+$('st').addEventListener('click',e=>{tipStatus();showTip($('st'))});
 window.addEventListener('offline',()=>conn.fail('net'));
 window.addEventListener('online',()=>{conn.ok('net');subscribe()});
-async function ping(){if(!neg)return;try{const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),6000);const {error}=await sb.from('negocios').select('id').eq('id',neg.id).abortSignal(ctl.signal);clearTimeout(t);if(error)throw error;conn.ok('ping')}catch(e){conn.fail('ping')}}
+async function ping(){if(!neg)return;try{const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),6000);const {error}=await sb.from('negocios').select('id').eq('id',neg.id).abortSignal(ctl.signal);clearTimeout(t);if(error)throw error;lastOk=Date.now();conn.ok('ping')}catch(e){conn.fail('ping')}}
 setInterval(ping,5000);
 
 /* ---------- pagos de prueba ---------- */
 const nombresA=['Maria Lop*','Juan Men*','Rosa Qui*','Carlos Dia*','Lucia Tor*'],nombresB=['EMELIN ABARCA','OMAR RAMOS MONTOYA','ANA ROJAS VARGAS','LUIS CHAVEZ SALAS'],montos=[1.5,3.5,5,10,12.5,20,25,35,45.8];
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-async function simular(formato){const m=pick(montos),cod=formato==='A'?String(100+Math.floor(Math.random()*900)):null,nom=formato==='A'?pick(nombresA):pick(nombresB);const mt=Number.isInteger(m)?String(m):String(m);
- const texto=formato==='A'?nom+' te envió un pago por S/ '+mt+'. El cód. de seguridad es: '+cod:'Yape! '+nom+' te envió un pago por S/ '+mt;
+async function simular(formato,btn){btn.disabled=true;const m=pick(montos),cod=formato==='A'?String(100+Math.floor(Math.random()*900)):null,nom=formato==='A'?pick(nombresA):pick(nombresB);
+ const texto=formato==='A'?nom+' te envió un pago por S/ '+m+'. El cód. de seguridad es: '+cod:'Yape! '+nom+' te envió un pago por S/ '+m;
  const huella='prueba-'+(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random());
  const {error}=await sb.from('pagos').insert({negocio_id:neg.id,monto:m,nombre:nom,codigo:cod,formato,recibido_en:new Date().toISOString(),huella,texto_original:texto});
- if(error)alertMsg('No se pudo guardar el pago de prueba: '+error.message)}
-function alertMsg(t){const a=$('ambar');a.textContent=t;a.hidden=false;setTimeout(()=>{a.hidden=conn.state!=='amb';a.textContent='Verificando conexión…'},5000)}
-$('tY').onclick=()=>simular('A');$('tP').onclick=()=>simular('B');$('tG').onclick=()=>openGate();
+ btn.disabled=false;if(error)toast('No se pudo guardar el pago de prueba','bad');else toast('Pago de prueba guardado · S/ '+money(m))}
+$('tY').onclick=e=>simular('A',e.currentTarget);$('tP').onclick=e=>simular('B',e.currentTarget);
 
 /* ---------- revisión de inicio ---------- */
 const G=$('gBody');
@@ -243,20 +428,22 @@ function gSound(){step(1);$('gT').textContent='Prueba de sonido';G.innerHTML='<p
   $('gYes').onclick=()=>{soundOff=false;gScreen()};
   $('gNo').onclick=()=>{G.innerHTML='<p>Revisa esto en el aparato de la caja:</p><ol><li>Quita el modo silencio. En iPhone es el interruptor del costado.</li><li>Sube el volumen al máximo.</li><li>Desactiva “No molestar”.</li></ol><button class="go" id="gAgain" type="button">Probar otra vez</button><button class="alt" id="gSkip" type="button">Seguir sin sonido</button>';
    $('gAgain').onclick=gSound;$('gSkip').onclick=()=>{sound=false;soundOff=true;gScreen()}}}}
-function gScreen(){step(2);$('gT').textContent='Prueba de pantalla';G.innerHTML='<p>Así se verá cada pago. Ponte en el lugar desde donde sueles mirar la pantalla mientras atiendes.</p><div class="demoAmt num"><span>S/</span>45.00</div><p style="color:#fff;font-size:22px;font-weight:600">María L.</p><p>¿Se lee bien desde ahí?</p><button class="go" id="gOk" type="button">Sí, se lee bien</button>';$('gOk').onclick=gNet}
-async function gNet(){step(3);$('gT').textContent='Revisando conexión';G.innerHTML='<p>Un momento…</p>';
+function gScreen(){step(2);$('gT').textContent='Prueba de pantalla';G.innerHTML='<p>Así se verá cada pago. Ponte en el lugar desde donde sueles mirar la pantalla mientras atiendes.</p><div class="demoAmt num"><span>S/</span>45.00</div><p style="color:#fff;font-size:22px;font-weight:600">María L.</p><p>¿Se lee bien desde ahí?</p><button class="go" id="gOk" type="button">Sí, se lee bien</button><button class="alt" id="gBig" type="button">'+(document.body.classList.contains('big')?'Volver al tamaño normal':'Agrandar el texto')+'</button>';
+ $('gOk').onclick=gNet;$('gBig').onclick=()=>{const b=!document.body.classList.contains('big');document.body.classList.toggle('big',b);store.set('big',b?'1':'0');gScreen()}}
+async function gNet(){step(3);$('gT').textContent='Revisando conexión';G.innerHTML='<div class="sk" style="height:44px;margin:10px 0"></div><div class="sk" style="height:44px;margin:10px 0"></div><div class="sk" style="height:44px;margin:10px 0"></div>';
  let ok=false;try{const {error}=await sb.from('negocios').select('id').eq('id',neg.id);ok=!error}catch(e){}
  const li=(g,t)=>'<li><b class="'+(g?'':'x')+'">'+(g?'✓':'!')+'</b>'+t+'</li>';
  G.innerHTML='<ul class="chk">'+li(ok,ok?'Conectado a Certo':'Sin conexión con Certo')+li(true,'Negocio: '+esc(neg.nombre))+li(!soundOff,soundOff?'Sonido desactivado':'Sonido activado')+'</ul><button class="go" id="gOpen" type="button">Abrir caja</button>';
- $('gOpen').onclick=()=>{$('s3').className='done';show('vGate',false);show('vCaja',true);show('sndOff',soundOff);if(sound)say('Caja abierta.')}}
-function openGate(){show('vCaja',false);show('vGate',true);gSound()}
+ $('gOpen').onclick=()=>{$('s3').className='done';show('vGate',false);show('vApp',true);show('sndOff',soundOff);go('caja');if(sound)say('Caja abierta.');toast('Caja abierta · '+neg.nombre)}}
+function openGate(){show('vApp',false);show('vGate',true);gSound()}
+$('bGate2').onclick=openGate;$('dGate').onclick=()=>{closeDrawer();openGate()};
 
-/* ---------- inicio de sesión ---------- */
+/* ---------- sesión ---------- */
 async function start(){const {data:{session}}=await sb.auth.getSession();if(!session){show('vLogin',true);return}
  const {data,error}=await sb.from('negocios').select('id,nombre').limit(1).maybeSingle();
  if(error||!data){show('vLogin',true);$('loginErr').textContent=error?'No se pudo leer el negocio: '+error.message:'Esta cuenta no tiene un negocio asignado.';return}
- neg=data;$('negName').textContent=neg.nombre;show('vLogin',false);
- try{await loadToday()}catch(e){conn.fail('ping')}
+ neg=data;$('negName').textContent=neg.nombre;$('dNeg').textContent=neg.nombre;show('vLogin',false);
+ loadToday().catch(()=>conn.fail('ping'));
  subscribe();openGate()}
 $('fLogin').addEventListener('submit',async e=>{e.preventDefault();const err=$('loginErr');err.textContent='';const em=$('email').value.trim(),pw=$('pass').value;
  if(!em||!pw){err.textContent='Escribe el correo y la contraseña.';return}
@@ -266,7 +453,8 @@ $('fLogin').addEventListener('submit',async e=>{e.preventDefault();const err=$('
  if(error){err.textContent=/invalid/i.test(error.message)?'Correo o contraseña incorrectos.':'No se pudo ingresar: '+error.message;return}
  $('pass').value='';start()});
 ['email','pass'].forEach(id=>$(id).addEventListener('input',()=>{$('loginErr').textContent=''}));
-$('bOut').onclick=async()=>{if(chan)sb.removeChannel(chan);await sb.auth.signOut();location.reload()};
+$('dOut').onclick=()=>{closeDrawer();setTimeout(openModal,200)};
+$('mYes').onclick=async()=>{if(chan)sb.removeChannel(chan);await sb.auth.signOut();location.reload()};
 
 if(!sb){document.body.innerHTML='<p style="padding:24px">No se pudo cargar Certo. Revisa tu conexión y recarga la página.</p>'}else{start()}
 }
