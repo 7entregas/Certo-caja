@@ -15,8 +15,23 @@ android {
         versionCode = build
         versionName = "1.0.$build"
     }
+    // Firma fija: la llave vive en los secretos de GitHub (LECTOR_FIRMA y LECTOR_CLAVE),
+    // nunca en este repositorio. Actions la escribe en un archivo temporal al compilar.
+    val llave = System.getenv("LECTOR_FIRMA_ARCHIVO")
+    signingConfigs {
+        if (llave != null) create("fija") {
+            storeFile = file(llave)
+            storeType = "pkcs12"
+            storePassword = System.getenv("LECTOR_CLAVE")
+            keyAlias = "certo"
+            keyPassword = System.getenv("LECTOR_CLAVE")
+        }
+    }
     buildTypes {
-        getByName("release") { isMinifyEnabled = false }
+        getByName("release") {
+            isMinifyEnabled = false
+            if (llave != null) signingConfig = signingConfigs.getByName("fija")
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

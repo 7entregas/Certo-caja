@@ -19,18 +19,24 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - name: Reusar la misma llave de firma entre compilaciones
-        uses: actions/cache@v4
-        with:
-          path: ~/.android/debug.keystore
-          key: certo-lector-debug-keystore
+      - name: Preparar la firma fija
+        env:
+          LECTOR_FIRMA: ${{ secrets.LECTOR_FIRMA }}
+        run: |
+          if [ -z "$LECTOR_FIRMA" ]; then echo "Falta el secreto LECTOR_FIRMA"; exit 1; fi
+          echo "$LECTOR_FIRMA" | tr -d ' \n\r' | base64 -d > "$RUNNER_TEMP/firma.p12"
+          echo "LECTOR_FIRMA_ARCHIVO=$RUNNER_TEMP/firma.p12" >> "$GITHUB_ENV"
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
       - name: Compilar APK
-        run: gradle -p lector assembleDebug --no-daemon
+        env:
+          LECTOR_CLAVE: ${{ secrets.LECTOR_CLAVE }}
+        run: gradle -p lector assembleRelease --no-daemon
       - name: Preparar archivo
-        run: cp lector/app/build/outputs/apk/debug/app-debug.apk certo-lector.apk
+        run: |
+          cp lector/app/build/outputs/apk/release/app-release.apk certo-lector.apk
+          rm -f "$RUNNER_TEMP/firma.p12"
       - name: Publicar descarga
         uses: softprops/action-gh-release@v2
         with:
