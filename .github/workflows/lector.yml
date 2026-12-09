@@ -32,7 +32,10 @@ jobs:
       - name: Compilar APK
         env:
           LECTOR_CLAVE: ${{ secrets.LECTOR_CLAVE }}
-        run: gradle -p lector assembleRelease --no-daemon
+        run: |
+          L=$(printf %s "$LECTOR_CLAVE" | tr -d ' \n\r' | wc -c)
+          echo "La contraseña tiene $L caracteres (deben ser 24)"
+          gradle -p lector assembleRelease --no-daemon
       - name: Preparar archivo
         run: |
           cp lector/app/build/outputs/apk/release/app-release.apk certo-lector.apk

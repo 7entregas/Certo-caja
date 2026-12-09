@@ -22,9 +22,9 @@ android {
         if (llave != null) create("fija") {
             storeFile = file(llave)
             storeType = "pkcs12"
-            storePassword = System.getenv("LECTOR_CLAVE")
+            storePassword = System.getenv("LECTOR_CLAVE")?.trim()
             keyAlias = "certo"
-            keyPassword = System.getenv("LECTOR_CLAVE")
+            keyPassword = System.getenv("LECTOR_CLAVE")?.trim()
         }
     }
     buildTypes {
