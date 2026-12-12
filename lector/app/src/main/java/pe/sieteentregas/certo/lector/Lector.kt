@@ -9,17 +9,21 @@ import android.service.notification.StatusBarNotification
 import org.json.JSONObject
 import java.security.MessageDigest
 
-/** Escucha las notificaciones del teléfono; solo procesa las de Yape (y las de prueba de esta app). */
+/** Escucha las notificaciones del teléfono; solo procesa las del Yape oficial (y las de prueba de esta app). */
 class Lector : NotificationListenerService() {
     private var hilo: HandlerThread? = null
     private var h: Handler? = null
 
+    /** Mientras el teléfono está despierto: señal cada 30 s. Dormido, la manda la alarma (Despertador). */
     private val ciclo = object : Runnable {
         override fun run() {
-            trabajar()
+            Trabajo.trabajar(this@Lector, forzar = false)
             h?.postDelayed(this, 30000)
         }
     }
+
+    /** Solo el Yape oficial (Perú). Otras apps con "yape" en el nombre se ignoran. */
+    private val YAPE_OFICIAL = setOf("com.bcp.innovacxion.yapeapp")
 
     override fun onListenerConnected() {
         super.onListenerConnected()
@@ -30,6 +34,8 @@ class Lector : NotificationListenerService() {
         h?.removeCallbacks(ciclo)
         h?.post(ciclo)
         Store.setLong(this, "conectado", System.currentTimeMillis())
+        Guardia.iniciar(this)
+        Despertador.programar(this)
     }
 
     override fun onListenerDisconnected() {
@@ -44,15 +50,14 @@ class Lector : NotificationListenerService() {
         super.onDestroy()
     }
 
-    /** Solo el Yape oficial (Perú). Otras apps con "yape" en el nombre se ignoran. */
-    private val YAPE_OFICIAL = setOf("com.bcp.innovacxion.yapeapp")
-
     override fun onNotificationPosted(sbn: StatusBarNotification) {
+        if (!Store.loggedIn(this)) return
+        // Cualquier notificación despierta al teléfono: se aprovecha para la señal de vida.
+        Trabajo.enFondo(this, forzar = false)
         val pkg = sbn.packageName ?: return
         val ex = sbn.notification?.extras ?: return
         val prueba = pkg == packageName && ex.getBoolean("certo_prueba", false)
         if (!prueba && pkg !in YAPE_OFICIAL) return
-        if (!Store.loggedIn(this)) return
         val title = ex.getCharSequence(Notification.EXTRA_TITLE)?.toString() ?: ""
         val text = ex.getCharSequence(Notification.EXTRA_TEXT)?.toString() ?: ""
         val big = ex.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString() ?: ""
@@ -76,35 +81,12 @@ class Lector : NotificationListenerService() {
             .put("huella", huella)
             .put("texto_original", usado)
         Store.enqueue(this, o)
-        Store.setStr(this, "ultimoPago", "S/ " + String.format("%.2f", pago.monto) + " de " + pago.nombre + ", " + Store.hora(sbn.postTime))
-        h?.post { subirCola() } ?: Thread { subirCola() }.start()
+        Store.setStr(this, "ultimoPago", (if (prueba) "Prueba: " else "") + "S/ " + String.format("%.2f", pago.monto) + " de " + pago.nombre + ", " + Store.hora(sbn.postTime))
+        Store.guardarUltimo(this, huella, pago.monto, pago.nombre, pago.codigo, sbn.postTime, prueba)
+        val app = applicationContext
+        Thread { try { Trabajo.subirCola(app) } catch (_: Exception) {} }.start()
     }
 
     private fun sha(s: String): String =
         MessageDigest.getInstance("SHA-1").digest(s.toByteArray()).joinToString("") { "%02x".format(it) }.take(24)
-
-    @Synchronized
-    private fun subirCola() {
-        val q = Store.queue(this)
-        for (i in 0 until q.length()) {
-            val o = q.getJSONObject(i)
-            val ok = try { Supa.subirPago(this, o) } catch (_: Exception) { false }
-            if (ok) Store.dequeue(this, o.getString("huella")) else return
-        }
-    }
-
-    private fun trabajar() {
-        if (!Store.loggedIn(this)) return
-        subirCola()
-        val ahora = System.currentTimeMillis()
-        val ok = try { Supa.latido(this) } catch (_: Exception) { false }
-        if (ok) {
-            val ultimo = Store.long(this, "latido")
-            if (ultimo > 0 && ahora - ultimo > 150000) {
-                try { Supa.eventoLector(this, ultimo, ahora) } catch (_: Exception) {}
-            }
-            Store.setLong(this, "latido", ahora)
-            Store.setStr(this, "aviso", null)
-        }
-    }
 }

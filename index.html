@@ -461,14 +461,15 @@ setInterval(tick,1000);
 setInterval(()=>{if(B.dataset.view==='rest')$('rest').style.transform='translate('+(Math.round(Math.random()*8)-4)+'px,'+(Math.round(Math.random()*8)-4)+'px)'},60000);
 
 let lectorEst='none';
-const lectorAhora=()=>{if(!neg||!neg.lector_visto)return 'none';return Date.now()-ts(neg.lector_visto)<90000?'ok':'bad'};
-const lectorTxt=()=>lectorEst==='none'?'Aún no está instalado. Instala Certo Lector en el Android que recibe los Yapes.':lectorEst==='ok'?'Activo, última señal hace '+Math.max(1,Math.round((Date.now()-ts(neg.lector_visto))/1000))+' s':'Sin señal desde las '+hm(neg.lector_visto)+'. Revisa que el teléfono esté prendido, con internet y con Certo Lector activo.';
+const REPOSO_MS=90000,CAIDO_MS=300000;
+const lectorAhora=()=>{if(!neg||!neg.lector_visto)return 'none';const d=Date.now()-ts(neg.lector_visto);return d<REPOSO_MS?'ok':d<CAIDO_MS?'rest':'bad'};
+const lectorTxt=()=>lectorEst==='none'?'Aún no está instalado. Instala Certo Lector en el Android que recibe los Yapes.':lectorEst==='ok'?'Activo, última señal hace '+Math.max(1,Math.round((Date.now()-ts(neg.lector_visto))/1000))+' s':lectorEst==='rest'?'En reposo desde las '+hm(neg.lector_visto)+'. El teléfono duerme con la pantalla apagada; los pagos llegan igual porque cada Yape lo despierta. Si pasan 5 minutos sin señal, Certo te avisará.':'Sin señal desde las '+hm(neg.lector_visto)+'. Revisa que el teléfono esté prendido, con internet y con Certo Lector activo.';
 function revisarLector(){const n=lectorAhora();if(n===lectorEst)return;const antes=lectorEst;lectorEst=n;paint();
  if(n==='bad')enterAlert('Atención. El lector de pagos no responde. Revisa los pagos en Yape.');
  else if(antes==='bad'&&n==='ok'){clearInterval(alarmT);toast('El lector de pagos volvió');tone([[660,.18],[990,.3]]);say('El lector de pagos volvió.');loadCierreSoon()}}
 function paint(){B.dataset.conn=conn;flag('alert',conn==='red'||lectorEst==='bad');
  $('d1').className='dot '+(conn==='ok'?'':conn==='amb'?'amb':'bad');$('s1').textContent=conn==='ok'?'En línea':conn==='amb'?'Verificando':'Sin conexión';
- $('d2').className='dot '+(lectorEst==='none'?'off':lectorEst==='ok'?'':'bad');$('s2').textContent=lectorEst==='bad'?'Lector sin señal':'Lector';
+ $('d2').className='dot '+(lectorEst==='none'?'off':lectorEst==='ok'?'':lectorEst==='rest'?'amb':'bad');$('s2').textContent=lectorEst==='bad'?'Lector sin señal':lectorEst==='rest'?'Lector en reposo':'Lector';
  if(conn==='red'){$('aH').textContent='Sin conexión';$('aS').textContent='Los pagos no se muestran aquí hasta que vuelva la conexión. Te avisaremos cuando vuelva.'}
  else{$('aH').textContent='El lector de pagos no responde';$('aS').textContent='Revisa que el teléfono lector esté prendido, con batería e internet, y que Certo Lector siga activo. Te avisaremos cuando vuelva.'}
  tick()}

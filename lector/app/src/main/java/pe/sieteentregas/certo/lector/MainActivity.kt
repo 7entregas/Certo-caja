@@ -17,6 +17,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
+import android.service.notification.NotificationListenerService
 import android.provider.Settings
 import android.text.InputType
 import android.view.Gravity
@@ -56,9 +57,32 @@ class MainActivity : Activity() {
         sv.addView(root)
         setContentView(sv)
         mostrar()
+        if (Store.loggedIn(this) && Store.str(this, "modo") == "mostrador" && !intent.getBooleanExtra("ajustes", false)) {
+            startActivity(Intent(this, Mostrador::class.java)); finish()
+        }
     }
 
-    override fun onResume() { super.onResume(); ui.post(refresco) }
+    override fun onResume() {
+        super.onResume()
+        ui.post(refresco)
+        if (Store.loggedIn(this)) reparar()
+    }
+
+    /** Autorreparación: si el lector dejó de dar señal, lo vuelve a conectar y manda una señal ahora mismo. */
+    private fun reparar() {
+        Guardia.iniciar(this)
+        Despertador.programar(this)
+        Trabajo.enFondo(this)
+        val lat = Store.long(this, "latido")
+        if (permisoOk() && (lat == 0L || System.currentTimeMillis() - lat > 60000)) {
+            val cn = ComponentName(this, Lector::class.java)
+            try {
+                packageManager.setComponentEnabledSetting(cn, PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
+                packageManager.setComponentEnabledSetting(cn, PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP)
+            } catch (_: Exception) {}
+            try { NotificationListenerService.requestRebind(cn) } catch (_: Exception) {}
+        }
+    }
     override fun onPause() { super.onPause(); ui.removeCallbacks(refresco) }
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
@@ -97,7 +121,7 @@ class MainActivity : Activity() {
 
     private fun ingreso() {
         root.addView(texto("Ingresa con la misma cuenta del negocio que usas en la pantalla de caja.", 16f, soft, top = 18))
-        val email = campo("Correo del negocio", false)
+        val email = campo("Correo registrado", false)
         val pass = campo("Contraseña", true)
         val err = texto("", 15f, bad, top = 8)
         root.addView(email)
@@ -112,12 +136,17 @@ class MainActivity : Activity() {
                 val r = Supa.login(this, e, p)
                 ui.post {
                     b.isEnabled = true; b.text = "Ingresar"
-                    if (r != null) err.text = r else mostrar()
+                    if (r != null) err.text = r else { mostrar(); reparar() }
                 }
             }.start()
         }
         root.addView(b)
         root.addView(err)
+        root.addView(texto("¿Aún no tienes cuenta?", 15f, soft, top = 26).apply { gravity = Gravity.CENTER })
+        root.addView(boton("Regístrate", false) {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://7entregas.github.io/Certo-caja/")))
+        })
+        root.addView(texto("Necesitas el código de invitación que te dio Certo.", 13f, soft, top = 6).apply { gravity = Gravity.CENTER })
     }
 
     private fun panel() {
@@ -127,11 +156,27 @@ class MainActivity : Activity() {
         estadoBox = box
         root.addView(box)
         pintarEstado()
+        root.addView(texto("¿Dónde está este celular?", 18f, bold = true, top = 22))
+        val modo = Store.str(this, "modo") ?: "bolsillo"
+        root.addView(boton((if (modo == "mostrador") "✓ " else "") + "En el mostrador, cargando", modo == "mostrador") {
+            Store.setStr(this, "modo", "mostrador"); startActivity(Intent(this, Mostrador::class.java)); finish()
+        })
+        root.addView(texto("Muestra los pagos en grande encima del bloqueo y dice cada pago con voz. La pantalla queda prendida mientras carga.", 14f, soft, top = 4))
+        root.addView(boton((if (modo != "mostrador") "✓ " else "") + "En el bolsillo", modo != "mostrador") {
+            Store.setStr(this, "modo", "bolsillo"); mostrar()
+        })
+        root.addView(texto("Trabaja con la pantalla apagada. Verás el aviso fijo \"Certo está protegiendo tus pagos\".", 14f, soft, top = 4))
+        root.addView(texto("Permisos", 18f, bold = true, top = 22))
         root.addView(boton("Dar permiso para leer notificaciones", false) { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) })
+        if (Build.VERSION.SDK_INT >= 31 && !Despertador.exactasOk(this)) {
+            root.addView(boton("Permitir alarmas y recordatorios", false) {
+                try { startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:$packageName"))) } catch (_: Exception) {}
+            })
+        }
         root.addView(boton("Quitar el ahorro de batería para Certo", false) { quitarAhorro() })
         root.addView(boton("Enviar notificación de prueba", true) { prueba() })
-        root.addView(texto("En Samsung, además: Ajustes → Batería → Límites de uso en segundo plano → Apps que nunca se suspenden → agrega Certo Lector.", 14f, soft, top = 18))
-        root.addView(boton("Cerrar sesión", false) { Store.logout(this); mostrar() })
+        root.addView(texto("En Samsung: Ajustes → Batería → Límites de uso en segundo plano → Apps que nunca se suspenden → agrega Certo Lector.\n\nEn Xiaomi o Redmi: Ajustes → Aplicaciones → Autoencendido → activa Certo Lector; y en Certo Lector → Ahorro de batería → Sin restricciones.", 14f, soft, top = 18))
+        root.addView(boton("Cerrar sesión", false) { Guardia.detener(this); Store.logout(this); mostrar() })
         val ver = try { packageManager.getPackageInfo(packageName, 0).versionName } catch (_: Exception) { "" }
         root.addView(texto("Versión $ver", 12f, soft, top = 18).apply { gravity = Gravity.CENTER })
     }
@@ -174,6 +219,12 @@ class MainActivity : Activity() {
         box.addView(linea(if (bOk) ok else amb,
             if (bOk) "Sin ahorro de batería" else "Con ahorro de batería",
             if (bOk) "Android no debería cerrar el lector." else "Android podría cerrar el lector. Quítalo abajo."))
+        if (Build.VERSION.SDK_INT >= 31) {
+            val aOk = Despertador.exactasOk(this)
+            box.addView(linea(if (aOk) ok else amb,
+                if (aOk) "Alarmas permitidas" else "Faltan alarmas y recordatorios",
+                if (aOk) "Certo da señal cada minuto aunque el teléfono esté bloqueado." else "Sin esto, la señal puede tardar con el teléfono bloqueado."))
+        }
         val color = when { seg in 0..90 -> ok; seg < 0 -> amb; else -> bad }
         val titulo = when { seg in 0..90 -> "Conectado a Certo"; seg < 0 -> "Esperando la primera señal"; else -> "Sin señal" }
         box.addView(linea(color, titulo, if (seg >= 0) "Última señal hace $seg s" else "Aparece unos segundos después de dar el permiso."))
