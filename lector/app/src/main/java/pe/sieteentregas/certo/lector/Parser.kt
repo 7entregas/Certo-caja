@@ -12,6 +12,7 @@ object Parser {
         x = when {
             Regex("""^\d{1,3}(,\d{3})+(\.\d{1,2})?$""").matches(x) -> x.replace(",", "")
             Regex("""^\d+,\d{1,2}$""").matches(x) -> x.replace(",", ".")
+            Regex("""^\d{1,3}(\.\d{3})+(,\d{1,2})?$""").matches(x) -> x.replace(".", "").replace(",", ".")
             else -> x.replace(",", "")
         }
         return x.toDoubleOrNull()?.takeIf { it > 0 }

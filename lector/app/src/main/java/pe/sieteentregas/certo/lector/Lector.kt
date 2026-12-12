@@ -44,11 +44,14 @@ class Lector : NotificationListenerService() {
         super.onDestroy()
     }
 
+    /** Solo el Yape oficial (Perú). Otras apps con "yape" en el nombre se ignoran. */
+    private val YAPE_OFICIAL = setOf("com.bcp.innovacxion.yapeapp")
+
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         val pkg = sbn.packageName ?: return
         val ex = sbn.notification?.extras ?: return
         val prueba = pkg == packageName && ex.getBoolean("certo_prueba", false)
-        if (!prueba && !pkg.contains("yape", ignoreCase = true)) return
+        if (!prueba && pkg !in YAPE_OFICIAL) return
         if (!Store.loggedIn(this)) return
         val title = ex.getCharSequence(Notification.EXTRA_TITLE)?.toString() ?: ""
         val text = ex.getCharSequence(Notification.EXTRA_TEXT)?.toString() ?: ""
