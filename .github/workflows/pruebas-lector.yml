@@ -1,0 +1,31 @@
+name: Prueba de lectura de Yape
+
+# Comprueba que Certo Lector sigue leyendo bien los avisos de Yape (monto, nombre, código).
+# No compila ni publica el APK: eso lo hace lector.yml.
+on:
+  push:
+    paths:
+      - "lector/app/src/main/java/pe/sieteentregas/certo/lector/Parser.kt"
+      - "tests/lector/**"
+      - ".github/workflows/pruebas-lector.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  parser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Instalar Kotlin 1.9.24 (la misma versión de la app)
+        run: |
+          curl -sSL -o "$RUNNER_TEMP/k.zip" https://github.com/JetBrains/kotlin/releases/download/v1.9.24/kotlin-compiler-1.9.24.zip
+          unzip -q "$RUNNER_TEMP/k.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/kotlinc/bin" >> "$GITHUB_PATH"
+      - name: Probar la lectura de Yape
+        run: bash tests/lector/correr.sh

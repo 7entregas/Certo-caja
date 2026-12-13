@@ -26,6 +26,9 @@ python tests/caja/prueba_caja.py
 ```
 Levanta un servidor local con `index.html`, reemplaza supabase-js por `tests/caja/mock-supabase.js` (Supabase simulado: consultas, canales, `__insertPago`, `__killChannels`) y comprueba pagos reales, pruebas, cierre, reconexión y estados del lector.
 
+## Prueba automática de la lectura de Yape (lector)
+`bash tests/lector/correr.sh` (necesita Java y `kotlinc` 1.9.24). Compila `Parser.kt` con `tests/lector/PruebaParser.kt` y comprueba montos, nombres, códigos y avisos que no son pagos. En GitHub corre sola (`pruebas-lector.yml`) al cambiar `Parser.kt` o la prueba; **no** publica APK. Si Yape cambia sus textos: agregar el texto nuevo como caso (con nombre inventado) antes de tocar `Parser.kt`.
+
 ## Crear un negocio nuevo (piloto)
 1. Crear código: `insert into public.invitaciones (codigo, nota) values ('CERTO-XXXX','nombre del negocio');`
 2. El negocio entra a la caja → "Crear cuenta" → código + correo + contraseña + nombre del negocio. El disparador crea el negocio.

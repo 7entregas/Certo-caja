@@ -4,6 +4,7 @@
 
 | Fecha | Decisión | Motivo |
 |---|---|---|
+| 13/12/2026 | Prueba de lectura de Yape en `tests/lector/`, fuera de `lector/` | Cambiar `lector/` publica un APK nuevo; la prueba no debe sacar versiones |
 | 12/12/2026 | Documentación de ingeniería en el repo (`CLAUDE.md` + `docs/`) para trabajar con un agente en Claude Code | Que el proyecto no dependa de la memoria de un chat |
 | 12/12 | Modos **Mostrador** y **Bolsillo** en el lector; Guardia + alarma de 60 s + señal con cada notificación | En el Redmi 13 la señal de vida se detenía con el teléfono bloqueado |
 | 12/12 | Caja: "Lector en reposo" (ámbar, sin sonido) de 90 s a 5 min; rojo con voz desde 5 min | Evitar alarmas falsas; los pagos llegan igual porque Yape despierta el teléfono |

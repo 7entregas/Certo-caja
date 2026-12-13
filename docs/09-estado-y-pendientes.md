@@ -1,6 +1,6 @@
 # 09 · Estado y pendientes
 
-*Corte: 12/12/2026, 19:30 (Lima).*
+*Corte: 13/12/2026 (Lima).*
 
 ## Avance
 | Área | Estado |
@@ -46,7 +46,8 @@ Luego: **Yape real con v5** en el primer negocio piloto (el Redmi no tiene Yape)
 | `negocios` sigue en la publicación de tiempo real aunque la caja ya no la escucha | Bajo (trabajo inútil en el servidor por cada latido) | Quitarla de `supabase_realtime` |
 | Lector y pantallas comparten la misma cuenta | Medio: alguien con la sesión de una pantalla podría insertar un pago por REST | Rol/llave separada para el lector o marcar en el servidor el origen del pago |
 | `index.html` de ~940 líneas en un archivo | Mantenimiento | Separar en módulos cuando se rediseñe |
-| Sin pruebas automáticas del lector (Parser) | Un cambio en textos de Yape rompería la lectura sin aviso | Pruebas unitarias de `Parser` en Actions |
+| ~~Sin pruebas automáticas del lector (Parser)~~ | — | ✅ 13/12: `tests/lector/` (18 casos, formatos A y B reales del 06/12) y `pruebas-lector.yml` en Actions |
+| `lector.yml` compila y publica el APK ("latest") con cualquier push a `lector/**` **en cualquier rama** | Medio: un cambio de prueba en otra rama llegaría a la descarga fija | Publicar solo desde `main` y exigir que pase la prueba de lectura antes |
 | Avisos no reconocidos solo en el celular | Pagos perdidos sin que soporte se entere | Tarea 3 de la hoja de ruta |
 | Confirmación de correo apagada | Cuentas con correos falsos | SMTP propio antes de vender |
 | Sin copias de seguridad (plan gratis) | Pérdida de datos | Plan Pro con ventas; mientras, el dueño descarga CSV |
