@@ -1,17 +1,24 @@
 name: Lector Android
 
+# Publica el APK solo desde main, solo si cambió la app y solo si pasa la prueba de lectura de Yape.
+# Cambiar este archivo NO publica una versión nueva (para eso: "Run workflow" en Actions, sobre main).
 on:
   push:
+    branches: [main]
     paths:
       - "lector/**"
-      - ".github/workflows/lector.yml"
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
+  prueba:
+    uses: ./.github/workflows/pruebas-lector.yml
+
   apk:
+    needs: prueba
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

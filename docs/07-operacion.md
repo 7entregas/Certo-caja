@@ -8,7 +8,7 @@
 
 ## Publicar una versión del lector (APK)
 1. Editar archivos en `lector/`.
-2. Commit y push a `main` → Actions compila, firma y publica el release `lector-v<n>`.
+2. Commit y push a `main` → Actions corre la prueba de lectura de Yape y, si pasa, compila, firma y publica el release `lector-v<n>`. Si la prueba falla, **no** se publica. Desde otras ramas nunca se publica.
 3. Verificar: `gh api repos/7entregas/Certo-caja/releases/latest --jq .tag_name` (la API GraphQL y la de Actions pueden estar bloqueadas por el proxy del agente; usar REST de releases).
 4. Al autor: abrir el enlace de descarga fija en el Android, instalar **encima** (misma firma), confirmar "Versión 1.0.<n>" en la app.
 

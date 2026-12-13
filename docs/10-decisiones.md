@@ -4,6 +4,7 @@
 
 | Fecha | Decisión | Motivo |
 |---|---|---|
+| 13/12/2026 | El APK se publica solo desde `main` y solo si pasa la prueba de lectura de Yape | Que un cambio a medias nunca llegue al enlace de descarga de los negocios |
 | 13/12/2026 | Prueba de lectura de Yape en `tests/lector/`, fuera de `lector/` | Cambiar `lector/` publica un APK nuevo; la prueba no debe sacar versiones |
 | 12/12/2026 | Documentación de ingeniería en el repo (`CLAUDE.md` + `docs/`) para trabajar con un agente en Claude Code | Que el proyecto no dependa de la memoria de un chat |
 | 12/12 | Modos **Mostrador** y **Bolsillo** en el lector; Guardia + alarma de 60 s + señal con cada notificación | En el Redmi 13 la señal de vida se detenía con el teléfono bloqueado |

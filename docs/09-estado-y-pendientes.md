@@ -47,7 +47,7 @@ Luego: **Yape real con v5** en el primer negocio piloto (el Redmi no tiene Yape)
 | Lector y pantallas comparten la misma cuenta | Medio: alguien con la sesión de una pantalla podría insertar un pago por REST | Rol/llave separada para el lector o marcar en el servidor el origen del pago |
 | `index.html` de ~940 líneas en un archivo | Mantenimiento | Separar en módulos cuando se rediseñe |
 | ~~Sin pruebas automáticas del lector (Parser)~~ | — | ✅ 13/12: `tests/lector/` (18 casos, formatos A y B reales del 06/12) y `pruebas-lector.yml` en Actions |
-| `lector.yml` compila y publica el APK ("latest") con cualquier push a `lector/**` **en cualquier rama** | Medio: un cambio de prueba en otra rama llegaría a la descarga fija | Publicar solo desde `main` y exigir que pase la prueba de lectura antes |
+| ~~`lector.yml` publicaba el APK con cualquier push a `lector/**` en cualquier rama~~ | — | ✅ 13/12: solo desde `main`, solo si cambia `lector/**` y solo si pasa la prueba de lectura |
 | Avisos no reconocidos solo en el celular | Pagos perdidos sin que soporte se entere | Tarea 3 de la hoja de ruta |
 | Confirmación de correo apagada | Cuentas con correos falsos | SMTP propio antes de vender |
 | Sin copias de seguridad (plan gratis) | Pérdida de datos | Plan Pro con ventas; mientras, el dueño descarga CSV |

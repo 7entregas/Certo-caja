@@ -35,7 +35,7 @@ Identificador único por negocio para no duplicar. Las notificaciones de prueba 
 **Xiaomi/HyperOS:** Autoencendido activado, Ahorro de batería "Sin restricciones", candado en recientes (no siempre aparece). **Samsung:** "Apps que nunca se suspenden".
 
 ## Compilación y firma
-- Solo en **GitHub Actions** (`.github/workflows/lector.yml`): push a `lector/**` → `gradle assembleRelease` → release `lector-v<n>` con `certo-lector.apk`.
+- Solo en **GitHub Actions** (`.github/workflows/lector.yml`): push a `lector/**` **en `main`** → prueba de lectura de Yape (`pruebas-lector.yml`) → si pasa, `gradle assembleRelease` → release `lector-v<n>` con `certo-lector.apk`. En otras ramas no se publica nada; cambiar el workflow tampoco publica (para forzar: "Run workflow" sobre `main`).
 - **Firma fija:** PKCS12 RSA 2048, alias `certo`, válida hasta 2054. Huella SHA-256 `72D6 8A17 EE66 D703 3EC6 9B8F 239D EAC5 2749 8307 9E88 F999 4D02 F376 B22B 09FA`. La llave está en los secretos `LECTOR_FIRMA` (base64) y `LECTOR_CLAVE` (24 caracteres). **Si se pierde la llave, las apps instaladas no se pueden actualizar encima** (habría que desinstalar). Respaldo: ver `08-accesos.md`.
 - Gradle 8.9, Java 17. `isMinifyEnabled = false`.
 
