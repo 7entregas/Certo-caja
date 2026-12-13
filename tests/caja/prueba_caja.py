@@ -39,7 +39,7 @@ with sync_playwright() as p:
     pg.evaluate("__insertPago({monto:25,nombre:'Juan P*',codigo:'123',huella:'yape-a1'})")
     pg.wait_for_timeout(600)
     check('Pago real: se muestra como Yape recibido', 'Yape recibido' in pg.inner_text('#pTag'), pg.inner_text('#pTag'))
-    check('Pago real: total 1 pago S/ 25.00', '1 pago, S/ 25.00' in pg.inner_text('#hSub'), pg.inner_text('#hSub'))
+    check('Pago real: cuenta 1 pago y la pantalla Caja no muestra el total', '1 pago.' in pg.inner_text('#hSub') and 'S/' not in pg.inner_text('#hSub'), pg.inner_text('#hSub'))
 
     # 2. prueba
     pg.evaluate("__insertPago({monto:35,nombre:'Ana R*',codigo:'456',huella:'prueba-x1'})")
@@ -47,7 +47,7 @@ with sync_playwright() as p:
     tag = pg.inner_text('#pTag')
     check('Prueba: el aviso dice que no es un pago real', 'No es un pago real' in tag and 'Prueba' in tag, tag)
     check('Prueba: la pantalla queda marcada', pg.evaluate("document.getElementById('pay').hasAttribute('data-prueba')"))
-    check('Prueba: no suma al total del día', '1 pago, S/ 25.00' in pg.inner_text('#hSub'), pg.inner_text('#hSub'))
+    check('Prueba: no cuenta como pago', '1 pago.' in pg.inner_text('#hSub'), pg.inner_text('#hSub'))
     check('Prueba: aparece marcada en Pagos de hoy', 'prueba' in pg.inner_text('#hl').lower(), pg.inner_text('#hl'))
 
     # 3. cierre: el total digital no incluye la prueba
@@ -78,7 +78,7 @@ with sync_playwright() as p:
     check('Canal caído: se reabre solo', n1 > n0, (n0, n1))
     pg.evaluate("__insertPago({monto:10,nombre:'Luis M*',codigo:'789',huella:'yape-a2'})")
     pg.wait_for_timeout(800)
-    check('Canal reabierto: el pago nuevo llega en vivo', '2 pagos, S/ 35.00' in pg.inner_text('#hSub'), pg.inner_text('#hSub'))
+    check('Canal reabierto: el pago nuevo llega en vivo', '2 pagos.' in pg.inner_text('#hSub'), pg.inner_text('#hSub'))
 
     # 5. bloqueo del teléfono (canal muere en silencio) y vuelta a la pantalla
     pg.evaluate("for(const c of __CH) if(c.state==='joined') c.state='closed'")  # sin aviso, como al congelarse
@@ -90,10 +90,10 @@ with sync_playwright() as p:
     pg.wait_for_timeout(1200)
     n3 = pg.evaluate('__LOG.channels')
     check('Al desbloquear: reabre el canal en vivo', n3 > n2, (n2, n3))
-    check('Al desbloquear: recupera el pago que llegó bloqueado', '3 pagos, S/ 40.00' in pg.inner_text('#hSub'), pg.inner_text('#hSub'))
+    check('Al desbloquear: recupera el pago que llegó bloqueado', '3 pagos.' in pg.inner_text('#hSub'), pg.inner_text('#hSub'))
     pg.evaluate("__insertPago({monto:2,nombre:'Pedro Q*',codigo:'654',huella:'yape-a4'})")
     pg.wait_for_timeout(800)
-    check('Después de desbloquear: los pagos siguen llegando en vivo', '4 pagos, S/ 42.00' in pg.inner_text('#hSub'), pg.inner_text('#hSub'))
+    check('Después de desbloquear: los pagos siguen llegando en vivo', '4 pagos.' in pg.inner_text('#hSub'), pg.inner_text('#hSub'))
 
     # 6. señal de vida por consulta
     pg.evaluate("__DB.negocios[0].lector_visto=new Date(Date.now()-120000).toISOString()")
@@ -141,6 +141,32 @@ with sync_playwright() as p:
     check('App: una sola voz por pago', sum('Recibiste' in x for x in pa.evaluate("__DICHO")) == 1, pa.evaluate("__DICHO"))
     check('App: el estado dice Leyendo Yape', pa.inner_text('#s2') == 'Leyendo Yape', pa.inner_text('#s2'))
     check('App: sin errores de JavaScript', not err2, err2)
+
+    # 9. pantalla grande (laptop): menú a la izquierda, lista siempre visible y sin total, cierre en dos columnas
+    pl = b.new_page(viewport={'width': 1440, 'height': 900})
+    err3 = []
+    pl.on('pageerror', lambda e: err3.append(str(e)))
+    pl.route('**/*', ruta)
+    pl.goto(f'http://127.0.0.1:{port}/caja/index.html')
+    pl.wait_for_timeout(1500)
+    for sel in ['#gPlay', '#gYes', '#gOk']:  # revisión de inicio
+        pl.wait_for_selector(sel, state='visible', timeout=8000); pl.click(sel); pl.wait_for_timeout(400)
+    pl.wait_for_timeout(1200); pl.locator('#gBody button:visible').first.click(); pl.wait_for_timeout(600)
+    pl.screenshot(path=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'laptop.png'))
+    pl.evaluate("__insertPago({monto:31,nombre:'Ana G*',codigo:'552',huella:'yape-lap1'})")
+    pl.wait_for_timeout(900)
+    tb = pl.locator('.tabbar').bounding_box()
+    check('Laptop: el menú va en una columna a la izquierda', tb and tb['width'] < 160 and tb['height'] > 500, tb)
+    check('Laptop: la lista de pagos se ve sin abrirla', pl.locator('#hl').is_visible() and '31.00' in pl.inner_text('#hl'), pl.inner_text('#hl'))
+    check('Laptop: la pantalla Caja no muestra el total', 'S/' not in pl.inner_text('#hSub'), pl.inner_text('#hSub'))
+    pl.evaluate("document.querySelector('.tabbar button[data-tab=cierre]').click()")
+    pl.wait_for_timeout(700)
+    cols = pl.evaluate("(()=>{const g=document.querySelector('#cBody .cg');return g?getComputedStyle(g).gridTemplateColumns.split(' ').length:0})()")
+    check('Laptop: Caja del día en dos columnas', cols == 2, cols)
+    pl.evaluate("document.querySelector('.tabbar button[data-tab=hist]').click()")
+    pl.wait_for_timeout(700)
+    check('Laptop: Historial muestra la búsqueda y la tabla lado a lado', pl.evaluate("getComputedStyle(document.getElementById('pHist')).display") == 'grid', pl.evaluate("getComputedStyle(document.getElementById('pHist')).display"))
+    check('Laptop: sin errores de JavaScript', not err3, err3)
     b.close()
 
 print('\nRESULTADO:', 'TODO OK' if not fallas else f'{len(fallas)} fallas')

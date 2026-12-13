@@ -1,5 +1,6 @@
 # 05 · Pantalla de caja (web)
 
+- **Pantalla grande** (≥ 1000 px de ancho y horizontal: laptop, tablet echada): menú de 3 botones en columna a la izquierda; Caja en dos columnas (hora y ticket del pago / lista de pagos de hoy siempre abierta, sin total); Historial con búsqueda a la izquierda y tabla a la derecha; Caja del día con el ticket a la izquierda y avisos, ventas por hora, cerrar y cierres anteriores a la derecha. En celular y en la app no cambia nada.
 - **Archivo:** `caja/index.html` (todo en uno: HTML, CSS, JS). Publicado por GitHub Pages en https://certo.7entregas.pe/caja/ (se actualiza solo al hacer push a `main`). La raíz `certo.7entregas.pe` es para la página pública; mientras no exista, lleva a la caja conservando `?app=lector`.
 - **Dependencia:** supabase-js 2.45.4 desde CDN. Constantes `SUPABASE_URL` y `SUPABASE_KEY` (publishable) al inicio del script.
 - **Sesión:** persistente con renovación automática; la sesión es del negocio.
