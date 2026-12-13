@@ -12,7 +12,7 @@
 | Pruebas reales | ✅ Yape real en Galaxy A51 (8–9/12, versiones anteriores). ⏳ v5 en Redmi 13 sin probar a fondo |
 | Firma fija | ✅ Desde v3 |
 | Panel de soporte | ✅ Base lista (migración 009, 13/12) y página `soporte.html` probada con datos simulados. ⏳ Crear la cuenta certo.soporte en Supabase y darle acceso; la ficha del celular llega con la v7 |
-| Dirección propia | ✅ DNS listo: `certo.7entregas.pe` → GitHub (13/12). Caja movida a `/caja/`; la app v7 ya apunta ahí. ⏳ Publicar, activar HTTPS en GitHub y cambiar la URL en Supabase Auth |
+| Dirección propia | ✅ DNS listo: `certo.7entregas.pe` → GitHub (13/12). Caja movida a `/caja/`; la app v7 ya apunta ahí. ✅ Publicado (13/12), DNS comprobado por GitHub, URL de Supabase Auth cambiada. ⏳ GitHub emitiendo el certificado: luego marcar "Enforce HTTPS" y recién instalar la v7 en el Redmi |
 | Documentación | ✅ Este repositorio (12/12) |
 
 ## Pruebas pendientes (siguiente sesión)

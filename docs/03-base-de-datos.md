@@ -91,7 +91,7 @@ Tablas: pagos, turnos, cierres, eventos. `negocios` se quit√≥ el 12/12 (migraci√
 
 ## Ajustes de Auth (panel, no SQL)
 - Sign up permitido; **"Confirm email" apagado** (piloto; el correo gratuito de Supabase solo llega al equipo). Para vender: SMTP propio.
-- URL Configuration: Site URL y una sola Redirect URL exacta: cambiar ambas a `https://certo.7entregas.pe/caja/` (antes `https://7entregas.github.io/Certo-caja/`).
+- URL Configuration: Site URL y una sola Redirect URL exacta = `https://certo.7entregas.pe/caja/` (cambiadas el 13/12/2026; antes `https://7entregas.github.io/Certo-caja/`).
 
 ## Datos actuales (12/12)
 2 negocios de prueba, 45 pagos, 11 turnos, 11 cierres, 165 eventos, 1 de 6 invitaciones usada. **Limpiar antes del piloto.**
