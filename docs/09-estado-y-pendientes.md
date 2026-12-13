@@ -16,6 +16,7 @@
 | Descarga de la app | ✅ https://certo.7entregas.pe/app (13/12): botón al último APK y pasos de instalación; en iPhone avisa que es solo para Android |
 | Caja en pantalla grande | ✅ Publicado (13/12): menú a la izquierda, lista de pagos al lado (sin total), Historial con búsqueda y tabla, Caja del día en dos columnas. La pantalla Caja ya no muestra totales en ningún tamaño |
 | Ojo en la contraseña | ✅ 13/12: ingresar y crear cuenta tienen un ojo para ver lo que se escribe; al enviar se vuelve a ocultar |
+| Nuevo diseño de la caja | ✅ 13/12: colores Certo (grafito) y Papel, último pago en grande, lista en rollo de ticket, letra Muy grande. Falta: boleta de cierre para imprimir (idea F) y llevar los colores a las pantallas propias de la app en la próxima versión |
 | Interruptores del dueño | ⏳ Por construir: "Mostrar Historial / Caja del día en otras pantallas" (Sí/No) desde la app; en su celular el dueño ve todo. Solo caja web + base de datos, sin otra versión de la app |
 | Documentación | ✅ Este repositorio (12/12) |
 

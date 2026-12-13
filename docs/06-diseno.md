@@ -64,10 +64,14 @@ Subpantallas entran desde la derecha con "‹ Ajustes"; se vuelve también desli
 ## Temas
 | Tema | Fondo | Fondo al pagar | Separador |
 |---|---|---|---|
-| Azul noche (defecto, marca) | #13233A | #1C3A5E | #93BBF0 |
+| Certo (defecto, marca; clave `azul`) | #1B2125 grafito | #1D3A2D | #9CC9B5 |
 | Verde bosque | #14302A | #1B4536 | #9CD4E2 |
 | Fucsia | #4A1335 | #5F1A45 | #F4AACD |
-| Claro día | #EDF1F5 | #DCEFE3 | #2F5FB3 |
+| Papel (clave `claro`) | #E6E9E3 | #D6ECDD | #2F6B52 |
+
+Las claves en la base (`azul`, `claro`) no cambian: solo cambian los colores y el nombre que se ve, así ninguna cuenta ni pantalla vieja se rompe.
+
+**Pantalla Caja (13/12):** en reposo, si hay pagos hoy, la hora se achica y el último Yape (o la última prueba si no hay reales) se ve en grande con "hace X minutos". Cada pago llega en su propio ticket (se probó una llegada a pantalla completa y el autor la descartó). "Pagos de hoy" es papel de ticket: fondo papel, líneas punteadas, montos en letra condensada y "prueba" como sello. Tamaño del texto: Normal, Grande y Muy grande (`certo.big` = 0, 1 o 2).
 
 El fucsia se mantiene rosado, no morado, para no confundirse con Yape.
 

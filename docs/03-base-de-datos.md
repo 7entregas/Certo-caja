@@ -25,7 +25,7 @@ erDiagram
 | nombre | text | |
 | usuario_id | uuid único → auth.users (cascade) | |
 | creado_en | timestamptz | |
-| tema | text, def. 'azul' | azul, verde, fucsia, claro |
+| tema | text, def. 'azul' | azul (se ve como "Certo"), verde, fucsia, claro (se ve como "Papel") |
 | modo_cierre | text 'dia'/'turnos' | |
 | cajeros | text[] | |
 | configurado | bool | pasó por "Configura tu caja" |
