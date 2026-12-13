@@ -21,6 +21,10 @@
 4. Medir huecos entre señales y batería consumida. Repetir con **"En el mostrador, cargando"**.
 5. Con los datos, calibrar los umbrales 90 s / 5 min de la caja.
 
+**Medición 1 (13/12, 20:43–20:53, Redmi 13 bloqueado, modo Bolsillo, cargando):** señal cada ~61 s, intervalo máximo ≤ 109 s, 0 cortes > 150 s. Ojo: cargando, Android no entra en sueño profundo (Doze), así que esto vale para el caso "mostrador cargando", no para el bolsillo real.
+**Medición 2 (noche 13→14/12, mismo estado, cargando):** revisar cortes en `eventos` (tipo `lector`) a la mañana.
+**Falta:** bolsillo real = desenchufado 1–2 h quieto (ahí aparece Doze y puede espaciar las alarmas hasta ~9 min).
+
 Luego: **Yape real con v5** en el primer negocio piloto (el Redmi no tiene Yape).
 
 ## Hoja de ruta
