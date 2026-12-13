@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="theme-color" content="#13233A">
+<meta name="theme-color" content="#1B2125">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Certo · Caja</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,11 +14,11 @@
    COLOUR and TYPE: tres temas a elección del negocio; verde, ámbar y rojo solo para estado. Geologica para textos; números en Sofia Sans Extra Condensed, como un ticket impreso.
    TICKET: cada pago sale como un ticket de papel desde una ranura; el resumen del cierre usa el mismo ticket.
    LAYOUT: estado arriba a la derecha, contenido al centro, pagos de hoy plegables, tab bar Historial · Caja · Cierre, ajustes en el menú lateral. */
-:root{--paper:#F1F3EE;--pink:#13233A;--pmut:#4A586B;--cond:"Sofia Sans Extra Condensed",Geologica,sans-serif;--ease-out:cubic-bezier(.23,1,.32,1);--ease-drawer:cubic-bezier(.32,.72,0,1);--tab:66px}
-body[data-tema=azul]{--bg:#13233A;--bg-pay:#1C3A5E;--bg-red:#4A1620;--ink:#EEF2F8;--soft:#A3B6D2;--line:#22385A;--ok:#5CCB8A;--amb:#F2B33D;--bad:#FF7B7B;--sheet:#192D49;--sheet2:#21385A;--pay:#8AE6B1;--sheet-pay:#244771;--bar:#0C1829;--mark:#93BBF0;--bar-off:#B9C7DC;color-scheme:dark}
+:root{--paper:#F1F3EE;--pink:#1B2125;--pmut:#56625F;--cond:"Sofia Sans Extra Condensed",Geologica,sans-serif;--ease-out:cubic-bezier(.23,1,.32,1);--ease-drawer:cubic-bezier(.32,.72,0,1);--tab:66px}
+body[data-tema=azul]{--bg:#1B2125;--bg-pay:#1D3A2D;--bg-red:#4A1620;--ink:#F1F3EE;--soft:#A3AFB5;--line:#2E383E;--ok:#4FD08C;--amb:#F2B33D;--bad:#FF7B7B;--sheet:#232B30;--sheet2:#2B353B;--pay:#8AE6B1;--sheet-pay:#24453A;--bar:#14191C;--mark:#9CC9B5;--bar-off:#B7C1C6;color-scheme:dark}
 body[data-tema=verde]{--bg:#14302A;--bg-pay:#1B4536;--bg-red:#4A1A1C;--ink:#F1F6EF;--soft:#A8CABD;--line:#26493F;--ok:#7EE0A6;--amb:#F2B33D;--bad:#FF8A80;--sheet:#1A3B33;--sheet2:#234B41;--pay:#B5F2CD;--sheet-pay:#245846;--bar:#0C221D;--mark:#9CD4E2;--bar-off:#BCD7CC;color-scheme:dark}
 body[data-tema=fucsia]{--bg:#4A1335;--bg-pay:#5F1A45;--bg-red:#5C1010;--ink:#FCEFF6;--soft:#E2B6CD;--line:#6B2350;--ok:#6EE0A0;--amb:#F7BE4A;--bad:#FF8E8E;--sheet:#5A1A42;--sheet2:#6C224F;--pay:#8EEDB8;--sheet-pay:#702153;--bar:#2E0A20;--mark:#F4AACD;--bar-off:#E8C4D7;color-scheme:dark}
-body[data-tema=claro]{--bg:#EDF1F5;--bg-pay:#DCEFE3;--bg-red:#F8DCDC;--ink:#13233A;--soft:#53637A;--line:#CBD4DF;--ok:#1E8A4C;--amb:#A86A00;--bad:#BF2530;--sheet:#FFFFFF;--sheet2:#EEF2F6;--pay:#1C7543;--sheet-pay:#F1FAF4;--bar:#FFFFFF;--mark:#2F5FB3;--bar-off:#44546B;color-scheme:light}
+body[data-tema=claro]{--bg:#E6E9E3;--bg-pay:#D6ECDD;--bg-red:#F8DCDC;--ink:#1B2125;--soft:#56625F;--line:#CBD1C8;--ok:#1E8A4C;--amb:#A86A00;--bad:#BF2530;--sheet:#F5F6F2;--sheet2:#ECEEE8;--pay:#1C7543;--sheet-pay:#F1FAF4;--bar:#F5F6F2;--mark:#2F6B52;--bar-off:#44514F;color-scheme:light}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%}
@@ -186,6 +186,47 @@ body[data-hist] .hb{grid-template-rows:1fr}
 .rw .h{color:var(--soft);font-size:15px}.rw .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rw .m{font-weight:500;white-space:nowrap}
 .rw .n em{font-style:normal;color:var(--amb);font-size:14px;margin-left:6px}
 .rw.new{animation:rowin 900ms var(--ease-out)}
+/* Pagos de hoy: rollo de papel de ticket, el mismo del pago y del cierre */
+.hist{background:var(--paper);color:var(--pink)}
+body[data-tema=claro] .hist{background:#FFFFFF;box-shadow:0 0 0 1px var(--line)}
+.hist .grab{background:#C9CFC6}.hist .hh .ss,.hist .hh svg,.hist .rw .h,.hist .empty{color:var(--pmut)}
+.hist .hh .tt{font:800 22px var(--cond);letter-spacing:.01em}
+.hist .rw{border-bottom:1.5px dashed #BCC3B8}
+.hist .rw .m{font-family:var(--cond);font-weight:800;font-size:1.25em;letter-spacing:-.005em}
+.hist .rw .n em{color:var(--pmut);border:1.5px solid currentColor;border-radius:6px;padding:0 6px;font-size:13px;font-weight:500;vertical-align:1px}
+.hist .rw:focus-visible{outline-color:var(--pink)}
+@keyframes rowinP{from{background:#CFEBD9}}
+/* Reposo: el último pago manda; la hora se achica (idea B) */
+#last{display:none;margin-top:22px}
+body[data-last] #last{display:block}
+body[data-hist] #last{display:none}
+#last .ll{font-size:16px;color:var(--soft)}
+#last .lm{font:800 clamp(56px,17vw,110px)/.92 var(--cond);white-space:nowrap;margin:4px 0 2px}
+#last .lm small,.mm small{font-size:.42em;margin-right:.1em;letter-spacing:0}
+#last .lw{font-size:22px;font-weight:500}
+#last em,.mn em{font-style:normal;font-size:.6em;border:1.5px solid currentColor;border-radius:6px;padding:0 6px;color:var(--soft);vertical-align:.2em}
+body[data-last] .clock{font-size:clamp(84px,24vw,150px)}
+body[data-huge] .clock{font-size:clamp(150px,46vw,320px)}
+body[data-huge][data-last] .clock{font-size:clamp(96px,28vw,180px)}
+body[data-huge] .amt{font-size:clamp(110px,33vw,230px)}
+body[data-huge] #last .lm{font-size:clamp(70px,21vw,140px)}
+body[data-huge] .hist .rw{font-size:20px}
+/* La llegada del Yape: el monto toma toda la pantalla 3 segundos (idea A) */
+#moment{position:fixed;inset:0;z-index:35;display:none;place-items:center;text-align:center;padding:24px;background:var(--ok);color:#0B2A1A;cursor:pointer;clip-path:inset(100% 0 0 0)}
+#moment[data-prueba]{background:var(--paper);color:var(--pink)}
+#moment.on,#moment.off{display:grid}
+#moment.on{animation:mIn 560ms var(--ease-drawer) forwards}
+#moment.off{clip-path:inset(0);animation:mOut 380ms ease forwards}
+@keyframes mIn{to{clip-path:inset(0)}}
+@keyframes mOut{to{opacity:0;transform:scale(1.02)}}
+.ml{font-size:clamp(20px,3.2vw,36px);font-weight:500}
+.mm{font:800 clamp(110px,26vw,400px)/.88 var(--cond);white-space:nowrap;margin:10px 0 6px;letter-spacing:-.01em}
+.mn{font-size:clamp(28px,4.6vw,64px);font-weight:500}
+#moment.on .mm{animation:mPop 700ms var(--ease-out) 140ms both}
+@keyframes mPop{from{opacity:0;transform:translateY(18px) scale(.96)}}
+@media (prefers-reduced-motion:reduce){#moment.on{clip-path:inset(0)}}
+
+.hist .rw.new{animation:rowinP 1200ms var(--ease-out)}
 @keyframes rowin{from{background:color-mix(in srgb,var(--ok) 22%,transparent)}}
 .empty{color:var(--soft);padding:8px 0 18px;margin:0}
 </style>
@@ -195,7 +236,8 @@ body[data-hist] .hb{grid-template-rows:1fr}
 <div id="rest">
 <div class="clock num" id="clock">12:41</div>
 <div class="date" id="date">martes 8 de diciembre</div>
-<div class="biz"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M31 10.5A14 14 0 1 0 33 26"/><path d="M14 20.5l5 5L33 11"/></svg><span id="bizName"></span></div>
+<div class="biz" id="bizRow"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M31 10.5A14 14 0 1 0 33 26"/><path d="M14 20.5l5 5L33 11"/></svg><span id="bizName"></span></div>
+<div id="last" aria-live="off"><span class="ll" id="lL">Último Yape</span><div class="lm num" id="lM"></div><div class="lw" id="lW"></div></div>
 </div>
 <div id="pay" aria-live="assertive" tabindex="0" aria-label="Pago recibido, toca para ver el detalle">
 <span class="slot" aria-hidden="true"></span>
@@ -379,6 +421,14 @@ body[data-alert]{background:var(--bg-red)}
  .amt,body[data-hist] .amt{font-size:clamp(110px,10vw,170px)}
  body[data-big] .amt{font-size:clamp(130px,12vw,200px)}
  #pay{align-self:center;max-width:620px}
+ body[data-last] .clock,body[data-last][data-hist] .clock{font-size:clamp(64px,6vw,104px)}
+ #last{margin-top:44px}
+ #last .lm,body[data-hist] #last .lm{font-size:clamp(150px,15vw,260px)}
+ body[data-huge] #last .lm{font-size:clamp(180px,18vw,320px)}
+ #last .lw{font-size:clamp(26px,2.4vw,40px)}
+ #last .ll{font-size:20px}
+ body[data-last][data-hist] #last{display:block}
+ body[data-huge] .hist .rw{font-size:22px}body[data-huge] .hist .rw .m{font-size:34px}
  .hist{margin:0 0 4px;border-radius:24px;display:flex;flex-direction:column;min-height:0;padding:0 22px}
  .hh{pointer-events:none;min-height:80px;padding-top:12px}
  .hh .grab,.hh svg{display:none}
@@ -521,6 +571,7 @@ body[data-newpay] .tabbar button[data-tab=caja]::after{transform:none;opacity:1}
 <div class="scrim" id="scrim2"></div>
 <div class="modal" id="modal" role="alertdialog" aria-modal="true" aria-labelledby="mT"><div class="card"><h2 id="mT"></h2><p id="mD"></p><div class="acts"><button type="button" id="mNo">Cancelar</button><button type="button" class="yes" id="mYes"></button></div></div></div>
 <div class="toast" id="toast" role="status"></div>
+<div id="moment" aria-hidden="true"><div class="mw"><span class="ml" id="mL">Yape recibido</span><div class="mm num" id="mM"></div><div class="mn" id="mN"></div></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -544,8 +595,9 @@ const todayStart=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()}
 /* Dentro de la app Certo Lector: la voz y lo propio del celular los pone la app (puente CertoApp). */
 const APP=new URLSearchParams(location.search).get('app')==='lector'&&!!window.CertoApp;
 let sb=null;try{sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true}})}catch(e){}
-let tema=store.get('tema','azul'),soundPref=store.get('sound','1')==='1',sound=false,big=store.get('big','0')==='1';
-B.dataset.tema=tema;flag('big',big);
+let tema=store.get('tema','azul'),soundPref=store.get('sound','1')==='1',sound=false,bigN=Math.min(2,Math.max(0,parseInt(store.get('big','0'))||0)),big=bigN>0;
+const setBig=n=>{bigN=n;big=n>0;flag('big',big);flag('huge',n>1);store.set('big',String(n))};
+B.dataset.tema=tema;setBig(bigN);
 let neg=null,pagos=[],ids=new Set(),hist=null,chan=null,payT=null,alarmT=null,shown={};
 let conn='ok',lastCheck=Date.now(),downSince=null;
 
@@ -560,7 +612,7 @@ async function wake(){try{if('wakeLock'in navigator)await navigator.wakeLock.req
 
 /* reloj y señal de vida */
 let lastDay=todayStart();
-function tick(){if(neg)revisarLector();const d=new Date();if(neg&&todayStart()!==lastDay){lastDay=todayStart();applyNeg({...neg});loadCierreSoon()}$('clock').textContent=hm(d);
+function tick(){if(neg)revisarLector();const d=new Date();if(neg&&todayStart()!==lastDay){lastDay=todayStart();applyNeg({...neg});loadCierreSoon()}$('clock').textContent=hm(d);if(d.getSeconds()<2||!B.dataset.lastT){B.dataset.lastT='1';updateLast()}
  $('date').textContent=d.toLocaleDateString('es-PE',{weekday:'long',day:'numeric',month:'long'});
  $('h1').textContent=conn==='ok'?'revisado hace '+Math.max(1,Math.round((Date.now()-lastCheck)/1000))+' s':'sin respuesta desde las '+hm(downSince);
  $('aT').textContent=hm(d);
@@ -601,7 +653,9 @@ document.querySelectorAll('.tabbar [data-tab]').forEach(b=>b.onclick=()=>go(b.da
 
 /* caja */
 const rowHTML=(p,n)=>'<button class="rw'+(n?' new':'')+'" type="button" data-row="'+esc(p.id)+'"><span class="h num">'+hm(p.at)+'</span><span class="n">'+esc(p.corto)+(p.prueba?'<em>prueba</em>':'')+(p.late?'<em>con retraso</em>':'')+'</span><span class="m num">S/ '+money(p.monto)+'</span></button>';
-function renderHist(newId){$('hl').innerHTML=pagos.length?pagos.map(p=>rowHTML(p,p.id===newId)).join(''):'<p class="empty">Cuando llegue el primer pago aparecerá aquí.</p>'}
+function updateLast(){const p=pagos.find(x=>!x.prueba)||pagos[0];if(!p){flag('last',false);return}flag('last',true);
+ $('lL').textContent=(p.prueba?'Última prueba':p.f==='B'?'Último pago desde Plin':'Último Yape')+', '+hace(Date.now()-p.at);$('lM').innerHTML='<small>S/</small>'+money(p.monto);$('lW').innerHTML=esc(p.f==='B'&&p.nombre?titulo(p.nombre):p.corto)+(p.prueba?' <em>prueba</em>':'')}
+function renderHist(newId){$('hl').innerHTML=pagos.length?pagos.map(p=>rowHTML(p,p.id===newId)).join(''):'<p class="empty">Cuando llegue el primer pago aparecerá aquí.</p>';updateLast()}
 function setHist(on){flag('hist',on);$('bHist').setAttribute('aria-expanded',on);store.set('hist',on?'1':'0')}
 setHist(store.get('hist','0')==='1');
 let dragged=false;
@@ -616,11 +670,17 @@ function showPay(p){$('pTag').textContent=p.prueba?'Prueba. No es un pago real':
  const c=$('pCod');if(p.codigo){$('pCodL').textContent='Código de seguridad';c.textContent=p.codigo;c.className='num'}else{$('pCodL').textContent='Sin código';c.textContent='Revisa el nombre completo';c.className='nc'}
  const v=$('pay');if(p.late)v.dataset.late='';else delete v.dataset.late;if(p.prueba)v.dataset.prueba='';else delete v.dataset.prueba;v.dataset.id=p.id;v.classList.remove('in');void v.offsetWidth;v.classList.add('in');
  B.dataset.view='pay';clearTimeout(payT);payT=setTimeout(()=>{B.dataset.view='rest'},20000)}
+let mT=null;
+function moment(p){if(B.dataset.tab!=='caja'||document.hidden||B.dataset.alert!==undefined)return;const m=$('moment');
+ $('mL').textContent=p.prueba?'Prueba. No es un pago real':p.f==='B'?'Recibido desde Plin':'Yape recibido';$('mM').innerHTML='<small>S/</small>'+money(p.monto);$('mN').textContent=p.f==='B'&&p.nombre?titulo(p.nombre):p.corto;
+ if(p.prueba)m.dataset.prueba='';else delete m.dataset.prueba;m.classList.remove('on','off');void m.offsetWidth;m.classList.add('on');clearTimeout(mT);mT=setTimeout(endMoment,3200)}
+function endMoment(){const m=$('moment');if(!m.classList.contains('on'))return;clearTimeout(mT);m.classList.replace('on','off');setTimeout(()=>m.classList.remove('off'),400)}
+$('moment').onclick=endMoment;
 function add(p,{announce,late}={}){if(!p||ids.has(p.id))return false;
  if(p.huella){const o=pagos.find(x=>x.huella===p.huella);if(o){if(o.local&&!p.local){ids.add(p.id);o.id=p.id;o.local=false;if($('pay').dataset.id==='local-'+p.huella)$('pay').dataset.id=p.id;renderHist()}return false}}ids.add(p.id);p.late=!!late;pagos.unshift(p);pagos.sort((a,b)=>b.at-a.at);renderHist(p.id);tick();
  if(Array.isArray(hist)&&!hist.some(x=>x.id===p.id)){hist.unshift(p);hist.sort((a,b)=>b.at-a.at)}
  if(B.dataset.tab==='hist')renderAll();if(B.dataset.tab==='cierre')renderCierre();
- if(announce&&(B.dataset.alert===undefined||p.local)){showPay(p);if(p.prueba){if(B.dataset.tab!=='caja')toast('Prueba recibida: S/ '+money(p.monto)+'. No es un pago real');chime();setTimeout(()=>say('Esto es una prueba. No es un pago real.'),500);return true}if(modo==='turnos'&&!turno)setTimeout(()=>toast('Llegó un pago y no hay turno abierto'),1200);else if(modo==='dia'&&!turno)loadCierreSoon();if(B.dataset.tab!=='caja'){flag('newpay',true);toast('Pago recibido: S/ '+money(p.monto)+', '+p.corto)}chime();setTimeout(()=>say('Recibiste '+soles(p.monto)+' de '+p.corto.replace('.','')),500)}
+ if(announce&&(B.dataset.alert===undefined||p.local)){showPay(p);moment(p);if(p.prueba){if(B.dataset.tab!=='caja')toast('Prueba recibida: S/ '+money(p.monto)+'. No es un pago real');chime();setTimeout(()=>say('Esto es una prueba. No es un pago real.'),500);return true}if(modo==='turnos'&&!turno)setTimeout(()=>toast('Llegó un pago y no hay turno abierto'),1200);else if(modo==='dia'&&!turno)loadCierreSoon();if(B.dataset.tab!=='caja'){flag('newpay',true);toast('Pago recibido: S/ '+money(p.monto)+', '+p.corto)}chime();setTimeout(()=>say('Recibiste '+soles(p.monto)+' de '+p.corto.replace('.','')),500)}
  return true}
 /* Yape leído en este mismo celular: entra al instante, aunque no haya internet. Cuando llega de Supabase se une por la huella. */
 window.certoLocal=o=>{if(!neg||!o||!o.huella)return;add({id:'local-'+o.huella,huella:o.huella,monto:Number(o.monto),nombre:o.nombre||'',corto:shortName(o.nombre),codigo:o.codigo||null,f:o.formato||'A',at:o.en||Date.now(),late:false,raw:'',manual:false,prueba:!!o.prueba,local:true},{announce:true})};
@@ -926,7 +986,7 @@ async function simEvento(tipo,btn){btn.disabled=true;let error=null;
  btn.disabled=false;if(error){toast('No se pudo crear el evento de prueba');return}closeLayer();loadCierreSoon();toast('Evento de prueba creado. Míralo en Cierre')}
 
 /* menú */
-const temas=[['azul','Azul noche','#13233A','#EEF2F8','#5CCB8A'],['verde','Verde bosque','#14302A','#F1F6EF','#7EE0A6'],['fucsia','Fucsia','#4A1335','#FCEFF6','#6EE0A0'],['claro','Claro día','#EDF1F5','#13233A','#1E8A4C']];
+const temas=[['azul','Certo','#1B2125','#F1F3EE','#4FD08C'],['verde','Verde bosque','#14302A','#F1F6EF','#7EE0A6'],['fucsia','Fucsia','#4A1335','#FCEFF6','#6EE0A0'],['claro','Papel','#E6E9E3','#1B2125','#1E8A4C']];
 const I={pal:'<path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.9 1.4-2l-.3-.9c-.4-1.1.4-2.1 1.5-2.1H17a4 4 0 0 0 4-4c0-5-4-9-9-9z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>',
  snd:'<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
  phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
@@ -957,7 +1017,7 @@ const subs={
  cierrecfg:()=>'<h2>Quién atiende la caja</h2><p class="lead">'+(modoTemp?'Hoy está en <b>'+modoNombre(modo)+'</b>. Mañana vuelve a '+modoNombre(modoBase)+'.':'Está configurada como <b>'+modoNombre(modo)+'</b>.')+'</p>'+modoHTML(false)+'<button class="pbtn" type="button" data-savemodo>Guardar</button><p class="note">Si cambias a turnos con la caja del día abierta, ciérrala primero y luego abre el turno de quien te ayuda.</p>',
  apar:()=>'<h2>Apariencia</h2><p class="lead">Puedes cambiar el color cuando quieras.</p><div class="tlist" role="radiogroup" aria-label="Color de la pantalla">'+
   temas.map(([k,n,bg,fg,ok])=>'<button class="tc" type="button" role="radio" data-tm="'+k+'" aria-checked="'+(tema===k)+'" style="background:'+bg+';color:'+fg+'"><span><span class="c num">12:41</span><span class="k">'+n+'</span><span class="st"><span class="dot" style="background:'+ok+';width:9px;height:9px"></span>En línea</span></span><span class="rd"></span></button>').join('')+'</div>'+
-  '<p class="lab">Tamaño del texto</p><p class="labp">Grande, para leer desde más lejos.</p><div class="opts"><button type="button" data-big="0" aria-pressed="'+!big+'">Normal</button><button type="button" data-big="1" aria-pressed="'+big+'">Grande</button></div>',
+  '<p class="lab">Tamaño del texto</p><p class="labp">Más grande, para leer desde más lejos.</p><div class="opts"><button type="button" data-big="0" aria-pressed="'+(bigN===0)+'">Normal</button><button type="button" data-big="1" aria-pressed="'+(bigN===1)+'">Grande</button><button type="button" data-big="2" aria-pressed="'+(bigN===2)+'">Muy grande</button></div>',
  sonido:()=>'<h2>Sonido y voz</h2><p class="lead">Cada pago suena con dos notas suaves y se anuncia en voz alta.</p><div class="opts"><button type="button" data-snd="1" aria-pressed="'+sound+'">Activado</button><button type="button" data-snd="0" aria-pressed="'+!sound+'">Apagado</button></div><button class="pbtn" type="button" data-test>Probar sonido</button><p class="note">Las alertas de conexión también usan este sonido. Revisa que el aparato no esté en silencio.</p>',
  lector:()=>'<h2>Lector de pagos</h2><p class="lead">Es el teléfono Android con Yape que lee cada notificación y la envía a esta pantalla.</p><div class="kvs"><div><span>Estado</span><span>'+(lectorEst==='none'?'Aún no instalado':lectorEst==='ok'?'Activo':'Sin señal')+'</span></div></div><p class="note">'+lectorTxt()+'</p><p class="note">Descarga la app desde github.com/7entregas/Certo-caja/releases e ingresa con esta misma cuenta.</p>',
  estado:()=>'<h2>Estado de Certo</h2><p class="lead">Así sabes que todo está vivo.</p><div class="kvs"><div><span>Esta pantalla</span><span>'+(conn==='ok'?'En línea':conn==='amb'?'Verificando':'Sin conexión')+'</span></div><div><span>Lector de pagos</span><span>'+(lectorEst==='none'?'Aún no instalado':lectorEst==='ok'?'Activo':'Sin señal')+'</span></div><div><span>Revisión</span><span>cada 5 segundos</span></div></div><p class="note">Verde: todo funciona. Ámbar: se detectó una falla; si sigue 10 segundos pasa a rojo. Rojo: revisa los pagos directamente en Yape.</p><p class="note">'+lectorTxt()+'</p><p class="note">La app del lector se descarga desde github.com/7entregas/Certo-caja/releases y se ingresa con esta misma cuenta.</p>',
@@ -973,7 +1033,7 @@ $('dBody').addEventListener('click',e=>{
  const t=e.target.closest('[data-tm]');if(t){tema=t.dataset.tm;B.dataset.tema=tema;store.set('tema',tema);refreshSub('apar');if(neg)sb.from('negocios').update({tema}).eq('id',neg.id).then(()=>{});return}
  if($('dSub')&&$('dSub').contains(e.target)&&modoClick(e,$('dSub')))return;
  if(e.target.closest('[data-savemodo]')){guardarModo($('dSub'),false).then(ok=>{if(ok){toast('Configuración guardada');refreshSub('cierrecfg')}});return}
- const g=e.target.closest('[data-big]');if(g){big=g.dataset.big==='1';flag('big',big);store.set('big',big?'1':'0');refreshSub('apar');return}
+ const g=e.target.closest('[data-big]');if(g){setBig(+g.dataset.big||0);refreshSub('apar');return}
  const s=e.target.closest('[data-snd]');if(s){sound=s.dataset.snd==='1';store.set('sound',sound?'1':'0');refreshSub('sonido');if(sound)chime();return}
  if(e.target.closest('[data-test]')){const was=sound;sound=true;chime();setTimeout(()=>{say('Recibiste 45 soles de María');sound=was},500);return}
  const sm=e.target.closest('[data-sim]');if(sm){simular(sm.dataset.sim,sm);return}
@@ -998,7 +1058,7 @@ function gSound(){step(1);$('gT').textContent='Prueba de sonido';G.innerHTML='<p
   $('gNo').onclick=()=>{G.innerHTML='<p class="lead">Revisa esto en el aparato de la caja:</p><ol class="tips"><li>Quita el modo silencio. En iPhone es el interruptor del costado.</li><li>Sube el volumen al máximo.</li><li>Desactiva “No molestar”.</li></ol><button class="cta" id="gAgain" type="button">Probar otra vez</button><button class="alt" id="gSkip" type="button">Seguir sin sonido</button>';
    $('gAgain').onclick=gSound;$('gSkip').onclick=()=>{sound=false;gScreen()}}}}
 function gScreen(){step(2);$('gT').textContent='Prueba de pantalla';G.innerHTML='<p class="lead">Así se verá cada pago. Ponte donde sueles mirar la pantalla mientras atiendes.</p><div class="demoAmt num"><small>S/</small>45.00</div><p style="font-size:24px;font-weight:500;margin:0 0 18px">María L.</p><p class="lead" style="margin-bottom:0">¿Se lee bien desde ahí?</p><button class="cta" id="gOk" type="button">Sí, se lee bien</button><button class="alt" id="gBig" type="button">'+(big?'Volver al tamaño normal':'Agrandar el texto')+'</button>';
- $('gOk').onclick=gNet;$('gBig').onclick=()=>{big=!big;flag('big',big);store.set('big',big?'1':'0');gScreen()}}
+ $('gOk').onclick=gNet;$('gBig').onclick=()=>{setBig(big?0:1);gScreen()}}
 async function gNet(){step(3);$('gT').textContent='Revisando conexión';G.innerHTML='<div class="sk"></div><div class="sk"></div><div class="sk"></div>';
  let ok=false;try{const {error}=await sb.from('negocios').select('id').eq('id',neg.id);ok=!error}catch(e){}
  try{await loadCierre()}catch(e){}
