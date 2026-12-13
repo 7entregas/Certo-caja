@@ -91,4 +91,4 @@ Tablas: pagos, turnos, cierres, eventos. `negocios` se quitó el 12/12 (migraci�
 2 negocios de prueba, 45 pagos, 11 turnos, 11 cierres, 165 eventos, 1 de 6 invitaciones usada. **Limpiar antes del piloto.**
 
 
-**Temporal (12/12/2026):** tabla `latidos_log` + disparador `anotar_latido` en `negocios` (migración 007) para medir la noche del Redmi. Se borra después de la medición.
+Las migraciones 007 y 008 crearon y luego borraron un registro temporal de señales (`latidos_log`) para medir la noche del 12→13/12. Hoy no existe.

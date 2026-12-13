@@ -22,8 +22,8 @@
 5. Con los datos, calibrar los umbrales 90 s / 5 min de la caja.
 
 **Medición 1 (12/12, 20:43–20:53, Redmi 13 bloqueado, modo Bolsillo, cargando):** señal cada ~61 s, intervalo máximo ≤ 109 s, 0 cortes > 150 s. Ojo: cargando, Android no entra en sueño profundo (Doze), así que esto vale para el caso "mostrador cargando", no para el bolsillo real.
-**Medición 2 (noche 12→13/12, 22:53 a 08:18, mismo estado, cargando):** 890 señales en 9 h 25 min; intervalo promedio 38 s, **máximo 63 s**, 0 huecos > 90 s. Cargando, el lector no se durmió en toda la noche. Registro temporal `latidos_log` (migración 007) sigue activo para la prueba sin cargador; borrarlo después (bloque al final de la migración 007).
-**Falta:** bolsillo real = desenchufado 1–2 h quieto (ahí aparece Doze y puede espaciar las alarmas hasta ~9 min).
+**Medición 2 (noche 12→13/12, 22:53 a 08:50, Redmi 13 bloqueado, modo Bolsillo, Certo detrás de Facebook, SIN cargador):** 955 señales en casi 10 h; **intervalo máximo 63 s**, 0 huecos > 90 s. Es el caso difícil (Doze con el teléfono quieto y desconectado) y pasó: el bolsillo real funciona en el Redmi 13. Registro temporal (migración 007) borrado con la 008. Falta: medir cuánta batería gasta Certo en una noche.
+**Hecho:** el bolsillo real (desenchufado y quieto toda la noche) pasó en la medición 2. Pendiente probar en un Samsung.
 
 Luego: **Yape real con v5** en el primer negocio piloto (el Redmi no tiene Yape).
 
