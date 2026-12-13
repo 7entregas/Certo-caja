@@ -2,6 +2,8 @@
 
 Prototipo táctil (referencia oficial): https://claude.ai/artifact/UBTJdL5VRkc94Aa29EZmCM — versión 14. Al construir la pantalla dentro de la app Android se usan los mismos principios y componentes.
 
+**App Android (Certo Lector):** misma estructura y componentes; propuesta en https://claude.ai/artifact/371pkwrjZmEmvzM2JW5LeJ (13/12). Cambia solo: estado "Leyendo Yape" en vez de "Lector", hoja de estado de este teléfono, menú → Este celular y Permisos, "Cerrar sesión", y la pantalla que se enciende sola con cada pago.
+
 ## Principios
 - Lo único que debe llamar la atención es el **pago**. Nada decorativo compite con él.
 - Pensada para verse **8 horas sin estrés** y gastar poca energía: fondos oscuros con color (no gris, no negro puro), nada se mueve en reposo, sin efectos de vidrio ni animaciones repetidas, sonido suave de dos notas.

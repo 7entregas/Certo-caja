@@ -5,7 +5,7 @@
 | Fecha | Decisión | Motivo |
 |---|---|---|
 | 13/12/2026 | Yapes no leídos se registran como evento `no_leido` (con texto) y se revisan en el cierre | Que un cambio de Yape no haga perder pagos en silencio; el negocio y soporte lo ven |
-| 13/12/2026 | Prototipo de la app nueva: Hoy, Pago recibido, ¿Está todo bien?, Ajustes (https://claude.ai/artifact/RGhzXgVzhKUEBScETGYp15) | Que el dueño vea lo que vendió y no ajustes técnicos; pendiente de aprobación |
+| 13/12/2026 | La app Certo Lector usa la **misma estructura que la caja** (prototipo v14: Historial, Caja, Cierre, estado arriba, menú) y solo agrega lo propio del lector: estado "Leyendo Yape", Este celular (mostrador/bolsillo), Permisos, pantalla que se enciende sola. Prototipo: https://claude.ai/artifact/371pkwrjZmEmvzM2JW5LeJ (pendiente de aprobación). Se descartó un primer boceto con estructura distinta | Una sola forma de usar Certo en todos los aparatos; el diseño ya trabajado manda |
 | 13/12/2026 | El APK se publica solo desde `main` y solo si pasa la prueba de lectura de Yape | Que un cambio a medias nunca llegue al enlace de descarga de los negocios |
 | 13/12/2026 | Prueba de lectura de Yape en `tests/lector/`, fuera de `lector/` | Cambiar `lector/` publica un APK nuevo; la prueba no debe sacar versiones |
 | 12/12/2026 | Documentación de ingeniería en el repo (`CLAUDE.md` + `docs/`) para trabajar con un agente en Claude Code | Que el proyecto no dependa de la memoria de un chat |
