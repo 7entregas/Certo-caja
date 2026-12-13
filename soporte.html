@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#EDF1F5">
+<title>Certo · Soporte</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;700&family=Sofia+Sans+Extra+Condensed:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EDF1F5;--ink:#13233A;--soft:#53637A;--line:#CBD4DF;--card:#FFFFFF;--paper:#F1F3EE;--ok:#1E8A4C;--amb:#A86A00;--bad:#BF2530;--mark:#2F5FB3;--cond:"Sofia Sans Extra Condensed",Geologica,sans-serif;--ease-out:cubic-bezier(.23,1,.32,1);--ease-drawer:cubic-bezier(.32,.72,0,1);color-scheme:light}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Geologica,system-ui,sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;transition:transform 160ms var(--ease-out)}
+button:active{transform:scale(.97)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--mark);outline-offset:2px;border-radius:10px}
+.num{font-variant-numeric:tabular-nums}
+.wrap{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 40px)}
+.mark{display:flex;align-items:center;gap:8px;font-weight:500}
+.mark svg{width:22px;height:22px;color:var(--mark)}
+/* Ingreso */
+.login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login .box{width:100%;max-width:380px}
+.login h1{font-size:36px;letter-spacing:-.03em;line-height:1.05;margin:18px 0 6px}
+.login p{color:var(--soft);margin:0 0 20px}
+label{display:block;font-size:14px;color:var(--soft);margin:12px 0 6px}
+input{width:100%;font:inherit;font-size:17px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.cta{width:100%;background:var(--ink);color:#fff;font-weight:500;border-radius:12px;min-height:52px;margin-top:18px}
+.err{color:var(--bad);font-size:15px;margin-top:12px;min-height:1.4em}
+/* Encabezado */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top .act{display:flex;gap:6px}
+.lnk{font-size:14px;color:var(--soft);padding:8px 10px;border-radius:10px}
+.lnk:active{background:#fff}
+.sum{margin:22px 0 6px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.sum .big{font-family:var(--cond);font-weight:800;font-size:64px;line-height:.9;letter-spacing:-.01em}
+.sum .lbl{color:var(--soft)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 18px}
+.chip{display:inline-flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--soft)}
+.dot.ok{background:var(--ok)}.dot.amb{background:var(--amb)}.dot.bad{background:var(--bad)}
+.upd{font-size:13px;color:var(--soft);margin-bottom:10px}
+/* Lista */
+.list{display:grid;gap:10px}
+.row{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;position:relative}
+.row.bad{border-left:4px solid var(--bad)}.row.amb{border-left:4px solid var(--amb)}.row.ok{border-left:4px solid var(--ok)}
+.r1{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.r1 b{font-weight:500;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r1 .n{font-family:var(--cond);font-weight:800;font-size:28px;line-height:1;white-space:nowrap}
+.r1 .n small{font-family:Geologica,system-ui,sans-serif;font-weight:400;font-size:13px;color:var(--soft);margin-left:4px}
+.st{display:flex;align-items:center;gap:7px;font-size:15px;margin-top:4px}
+.ok .st{color:var(--ok)}.amb .st{color:var(--amb)}.bad .st{color:var(--bad)}
+.meta{color:var(--soft);font-size:14px;margin-top:4px}
+.probs{margin:8px 0 0;padding:0;list-style:none;font-size:14px}
+.probs li{display:flex;gap:7px;align-items:baseline;margin-top:3px}
+.probs li .dot{transform:translateY(-1px)}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:22px;color:var(--soft);text-align:center}
+/* Ficha */
+.veil{position:fixed;inset:0;background:rgba(19,35,58,.38);opacity:0;pointer-events:none;transition:opacity 260ms ease;z-index:10}
+.veil.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:720px;margin:0 auto;max-height:88vh;overflow-y:auto;background:var(--paper);border-radius:20px 20px 0 0;padding:10px 18px calc(env(safe-area-inset-bottom) + 24px);transform:translateY(100%);transition:transform 380ms var(--ease-drawer);z-index:11}
+.sheet.on{transform:none}
+.grab{display:block;width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
+.sheet h2{font-size:26px;letter-spacing:-.02em;margin:0 0 2px;line-height:1.15}
+.sheet .sub{color:var(--soft);font-size:14px;margin-bottom:14px;word-break:break-all}
+.sec{font-size:13px;color:var(--soft);margin:18px 0 6px}
+.kv{background:#fff;border-radius:12px;padding:2px 14px}
+.kv div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #E4E9EF;font-size:15px}
+.kv div:last-child{border:0}
+.kv span:first-child{color:var(--soft)}
+.kv span:last-child{text-align:right}
+.todo{background:#fff;border-radius:12px;padding:12px 14px;margin:0;list-style:none}
+.todo li{display:flex;gap:9px;align-items:baseline;padding:6px 0;font-size:15px}
+.btns{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.btn{flex:1;min-height:48px;border-radius:12px;background:var(--ink);color:#fff;font-weight:500;padding:0 14px}
+.btn.alt{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translate(-50%,20px);opacity:0;background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;transition:opacity 200ms ease,transform 200ms var(--ease-out);z-index:20;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute"><symbol id="certo" viewBox="0 0 40 40"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M31 10.5A14 14 0 1 0 33 26"/><path d="M14 20.5l5 5L33 11"/></g></symbol></svg>
+
+<section class="login" id="vLogin" hidden>
+  <form class="box" id="fLogin">
+    <div class="mark"><svg><use href="#certo"/></svg>Certo</div>
+    <h1>Panel de soporte</h1>
+    <p>Solo para el equipo de Certo.</p>
+    <label for="eMail">Correo</label>
+    <input id="eMail" type="email" autocomplete="username" required>
+    <label for="ePass">Contraseña</label>
+    <input id="ePass" type="password" autocomplete="current-password" required>
+    <button class="cta" type="submit" id="bIn">Entrar</button>
+    <div class="err" id="eErr" role="alert"></div>
+  </form>
+</section>
+
+<main class="wrap" id="vPanel" hidden>
+  <div class="top">
+    <div class="mark"><svg><use href="#certo"/></svg>Soporte</div>
+    <div class="act"><button class="lnk" id="bRef" type="button">Actualizar</button><button class="lnk" id="bOut" type="button">Salir</button></div>
+  </div>
+  <div class="sum"><span class="big num" id="sTot">0</span><span class="lbl" id="sLbl">negocios</span></div>
+  <div class="chips" id="chips" role="group" aria-label="Filtrar"></div>
+  <div class="upd" id="upd"></div>
+  <div class="list" id="list"></div>
+</main>
+
+<div class="veil" id="veil"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="fNom"><span class="grab"></span><div id="fBody"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const SUPABASE_URL='https://tufpvltkahelkuqeavor.supabase.co';
+const SUPABASE_KEY='sb_publishable_y9kmFjVGa6UG6anVB0RaIA_UHjAxtHp';
+// Sesión propia (otra llave): entrar aquí no cierra la caja abierta en el mismo navegador.
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'certo-soporte'}});
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let datos=[],filtro='todos',abierto=null,timer=null;
+
+/* ---------- Tiempo ---------- */
+const MIN=60e3,HORA=3600e3,DIA=86400e3;
+function hace(t){if(!t)return'nunca';const d=Date.now()-new Date(t).getTime();
+  if(d<MIN)return'hace segundos';if(d<HORA)return'hace '+Math.round(d/MIN)+' min';
+  if(d<DIA)return'hace '+Math.round(d/HORA)+' h';const n=Math.round(d/DIA);return'hace '+n+(n===1?' día':' días')}
+function hora(t){return new Date(t).toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'America/Lima'})}
+function fecha(t){if(!t)return'—';return new Date(t).toLocaleString('es-PE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'America/Lima'})}
+function build(v){const m=/(\d+)$/.exec(v||'');return m?+m[1]:0}
+
+/* ---------- Diagnóstico de cada negocio ---------- */
+// Devuelve el estado (ok / amb / bad), la línea de estado y la lista de cosas por revisar con qué hacer.
+function diagnostico(n,ultima){
+  const i=n.lector_info||{},probs=[];
+  const visto=n.lector_visto?Date.now()-new Date(n.lector_visto).getTime():Infinity;
+  let nivel='ok',linea;
+  if(!n.lector_visto){nivel='bad';linea='El lector nunca se conectó';
+    probs.push(Object.assign(['bad','Aún no instala o no inició sesión en Certo Lector','Envíale el enlace de descarga y acompáñalo a entrar.'],{senal:1}))}
+  else if(visto<3*MIN){linea='Leyendo Yape · señal '+hace(n.lector_visto)}
+  else if(visto<2*HORA){nivel='amb';linea='Sin señal desde las '+hora(n.lector_visto);
+    probs.push(Object.assign(['amb','El celular dejó de avisar hace '+hace(n.lector_visto).replace('hace ',''),'Puede estar apagado o sin internet. Si es horario de atención, llámalo.'],{senal:1}))}
+  else{nivel='bad';linea='Sin señal '+hace(n.lector_visto);
+    probs.push(Object.assign(['bad','Sin señal del lector '+hace(n.lector_visto),'Pregúntale si el celular está prendido y si Certo Lector sigue abierto.'],{senal:1}))}
+  const sube=(a)=>{if(a==='bad')nivel='bad';else if(nivel==='ok')nivel='amb'};
+  if(i.permiso_lectura===false){sube('bad');probs.push(['bad','Sin permiso para leer notificaciones','Guíalo: Certo Lector → menú → Permisos → Acceso a notificaciones.'])}
+  if(i.yape_instalado===false){sube('bad');probs.push(['bad','Yape no está instalado en ese celular','Certo debe ir en el mismo celular que recibe los Yapes.'])}
+  if(i.sin_ahorro_bateria===false){sube('amb');probs.push(['amb','Ahorro de batería activo para Certo','Menú → Permisos → Quitar ahorro de batería. Sin esto el celular puede dormir al lector.'])}
+  if(i.alarmas_exactas===false){sube('amb');probs.push(['amb','Sin permiso de alarmas','Menú → Permisos → Alarmas y recordatorios.'])}
+  if(i.notificaciones_app===false){sube('amb');probs.push(['amb','Las notificaciones de Certo están apagadas','Ajustes del celular → Apps → Certo Lector → Notificaciones.'])}
+  if(i.version&&ultima&&build(i.version)<ultima){sube('amb');probs.push(['amb','App desactualizada ('+i.version+')','Que descargue de nuevo el APK desde el enlace de siempre.'])}
+  if(n.no_leidos_24h>0){sube('amb');probs.push(['amb',n.no_leidos_24h+(n.no_leidos_24h===1?' Yape no se pudo leer':' Yapes no se pudieron leer')+' en 24 h','Pídele captura de la notificación de Yape para ajustar el lector.'])}
+  if(i.cola>0){sube('amb');probs.push(['amb',i.cola+' pago(s) guardados sin subir','Ese celular tiene problemas de internet. Se suben solos al volver la conexión.'])}
+  if(!n.configurado){probs.push(['amb','No terminó de configurar la caja','Acompáñalo a abrir la caja y completar los primeros pasos.']);if(nivel==='ok')nivel='amb'}
+  return{nivel,linea,probs};
+}
+
+/* ---------- Pintar ---------- */
+function pintar(){
+  const ultima=Math.max(0,...datos.map(n=>build((n.lector_info||{}).version)));
+  const filas=datos.map(n=>({n,d:diagnostico(n,ultima)}));
+  const peso={bad:0,amb:1,ok:2};
+  filas.sort((a,b)=>peso[a.d.nivel]-peso[b.d.nivel]||String(a.n.nombre).localeCompare(b.n.nombre));
+  const c={ok:0,amb:0,bad:0};filas.forEach(f=>c[f.d.nivel]++);
+  $('sTot').textContent=datos.length;
+  $('sLbl').textContent=datos.length===1?'negocio':'negocios';
+  const ch=[['todos','Todos',datos.length,''],['bad','Urgente',c.bad,'bad'],['amb','Revisar',c.amb,'amb'],['ok','Bien',c.ok,'ok']];
+  $('chips').innerHTML=ch.map(([k,t,v,cl])=>`<button type="button" class="chip ${cl}" data-f="${k}" aria-pressed="${filtro===k}">${cl?`<span class="dot ${cl}"></span>`:''}${t} <span class="num">${v}</span></button>`).join('');
+  const vis=filas.filter(f=>filtro==='todos'||f.d.nivel===filtro);
+  $('list').innerHTML=vis.length?vis.map(({n,d})=>{
+    const i=n.lector_info||{};
+    const meta=[i.modelo,i.version&&('v'+i.version.replace(/^1\.0\./,'')),i.modo&&(i.modo==='mostrador'?'Mostrador':'Bolsillo')].filter(Boolean).join(' · ')||'Sin datos del celular todavía';
+    const lp=d.probs.filter(p=>!p.senal);const pr=lp.slice(0,2).map(p=>`<li><span class="dot ${p[0]}"></span>${esc(p[1])}</li>`).join('')+(lp.length>2?`<li style="color:var(--soft)">y ${lp.length-2} más</li>`:'');
+    return `<button type="button" class="row ${d.nivel}" data-id="${esc(n.negocio_id)}">
+      <div class="r1"><b>${esc(n.nombre)}</b><span class="n num">${n.pagos_hoy}<small>${n.pagos_hoy===1?'pago hoy':'pagos hoy'}</small></span></div>
+      <div class="st"><span class="dot ${d.nivel}"></span>${esc(d.linea)}</div>
+      <div class="meta">${esc(meta)}</div>${pr?`<ul class="probs">${pr}</ul>`:''}</button>`}).join('')
+    :`<div class="empty">${datos.length?'Nada en este grupo.':'Aún no hay negocios.'}</div>`;
+  $('upd').textContent='Actualizado a las '+hora(new Date())+'. Se actualiza solo cada minuto';
+  if(abierto)ficha(abierto,true);
+}
+
+function ficha(id,refresco){
+  const n=datos.find(x=>x.negocio_id===id);if(!n)return cerrar();
+  abierto=id;
+  const ultima=Math.max(0,...datos.map(x=>build((x.lector_info||{}).version)));
+  const d=diagnostico(n,ultima),i=n.lector_info||{};
+  const si=v=>v===true?'Sí':v===false?'No':'—';
+  const kv=a=>'<div class="kv">'+a.map(([k,v])=>`<div><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join('')+'</div>';
+  $('fBody').innerHTML=`<h2 id="fNom">${esc(n.nombre)}</h2><div class="sub">${esc(n.correo||'')}</div>
+    <div class="st ${d.nivel}" style="font-size:16px"><span class="dot ${d.nivel}"></span>${esc(d.linea)}</div>
+    ${d.probs.length?`<div class="sec">Qué hacer</div><ul class="todo">${d.probs.map(p=>`<li><span class="dot ${p[0]}"></span><span><b style="font-weight:500">${esc(p[1])}.</b> ${esc(p[2])}</span></li>`).join('')}</ul>`:`<div class="sec">Qué hacer</div><ul class="todo"><li><span class="dot ok"></span>Nada. Todo funciona.</li></ul>`}
+    <div class="sec">Hoy</div>${kv([['Pagos leídos',n.pagos_hoy],['Último pago',fecha(n.ultimo_pago)],['Avisos sin revisar',n.avisos_pendientes],['Último cierre',fecha(n.ultimo_cierre)]])}
+    <div class="sec">Celular</div>${kv([['Modelo',i.modelo||'—'],['Android',i.android||'—'],['Versión de Certo',i.version||'—'],['Lugar',i.modo==='mostrador'?'Mostrador':i.modo?'Bolsillo':'—'],['Batería',i.bateria!=null?i.bateria+'%'+(i.cargando?' (cargando)':''):'—'],['Leer notificaciones',si(i.permiso_lectura)],['Sin ahorro de batería',si(i.sin_ahorro_bateria)],['Alarmas',si(i.alarmas_exactas)],['Yape instalado',si(i.yape_instalado)],['Último Yape leído',fecha(i.ultimo_leido)],['Ficha recibida',fecha(i.recibido)]])}
+    <div class="sec">Cuenta</div>${kv([['Cliente desde',fecha(n.creado_en)],['Último ingreso',fecha(n.ultimo_ingreso)],['Cierre',n.modo_cierre||'—'],['Caja configurada',si(n.configurado)]])}
+    <div class="btns"><button type="button" class="btn" data-copy="${esc(n.correo||'')}">Copiar correo</button><button type="button" class="btn alt" data-close>Cerrar</button></div>`;
+  if(!refresco){$('veil').classList.add('on');$('sheet').classList.add('on');$('sheet').scrollTop=0}
+}
+function cerrar(){abierto=null;$('veil').classList.remove('on');$('sheet').classList.remove('on')}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800)}
+
+/* ---------- Datos ---------- */
+async function cargar(){
+  const {data,error}=await sb.rpc('resumen_soporte');
+  if(error){
+    if(/Sin acceso/.test(error.message)){await sb.auth.signOut();ver('login');$('eErr').textContent='Esta cuenta no tiene acceso al panel de soporte.';return}
+    $('upd').textContent='No se pudo actualizar. Se intenta de nuevo en un minuto.';return}
+  datos=data||[];pintar();
+}
+function ver(v){$('vLogin').hidden=v!=='login';$('vPanel').hidden=v!=='panel';
+  clearInterval(timer);if(v==='panel'){cargar();timer=setInterval(cargar,60e3)}}
+
+$('fLogin').addEventListener('submit',async e=>{e.preventDefault();$('eErr').textContent='';$('bIn').disabled=true;$('bIn').textContent='Entrando…';
+  const {error}=await sb.auth.signInWithPassword({email:$('eMail').value.trim(),password:$('ePass').value});
+  $('bIn').disabled=false;$('bIn').textContent='Entrar';
+  if(error){$('eErr').textContent='Correo o contraseña incorrectos.';return}
+  $('ePass').value='';ver('panel')});
+$('bOut').onclick=async()=>{await sb.auth.signOut();datos=[];ver('login')};
+$('bRef').onclick=()=>{cargar();toast('Actualizado')};
+$('chips').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;filtro=b.dataset.f;pintar()});
+$('list').addEventListener('click',e=>{const r=e.target.closest('[data-id]');if(r)ficha(r.dataset.id)});
+$('veil').onclick=cerrar;
+$('fBody').addEventListener('click',async e=>{
+  if(e.target.closest('[data-close]'))return cerrar();
+  const c=e.target.closest('[data-copy]');if(c){try{await navigator.clipboard.writeText(c.dataset.copy);toast('Correo copiado')}catch(_){toast(c.dataset.copy)}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')cerrar()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('vPanel').hidden)cargar()});
+
+sb.auth.getSession().then(({data})=>ver(data.session?'panel':'login'));
+</script>
+</body>
+</html>

@@ -11,6 +11,7 @@
 | App lector | ✅ v5 publicada: lectura de Yape oficial, cola, señal de vida, Guardia, Despertador, Mostrador, modos |
 | Pruebas reales | ✅ Yape real en Galaxy A51 (8–9/12, versiones anteriores). ⏳ v5 en Redmi 13 sin probar a fondo |
 | Firma fija | ✅ Desde v3 |
+| Panel de soporte | ✅ Base lista (migración 009, 13/12) y página `soporte.html` probada con datos simulados. ⏳ Crear la cuenta certo.soporte en Supabase y darle acceso; la ficha del celular llega con la v7 |
 | Documentación | ✅ Este repositorio (12/12) |
 
 ## Pruebas pendientes (siguiente sesión)

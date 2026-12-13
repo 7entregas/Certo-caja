@@ -31,6 +31,7 @@ erDiagram
 | configurado | bool | pasó por "Configura tu caja" |
 | modo_hoy, modo_hoy_fecha | text, date | cambio solo por hoy |
 | lector_visto | timestamptz | señal de vida (la pone el servidor) |
+| lector_info | jsonb | "Ficha" del celular que manda el lector (desde v7, migración 009): versión, modelo, Android, lugar, permisos, batería, pagos en cola, último Yape leído. JSON abierto: datos nuevos sin cambiar la base. Nunca nombres ni montos |
 
 ### pagos
 | Columna | Tipo | Notas |
@@ -56,6 +57,9 @@ id, negocio_id, turno_id, cajero, desde, hasta, digital, pagos, caja_inicial, ef
 ### eventos
 id, negocio_id, tipo (`lector` | `retraso` | `pantalla` | `no_leido`), desde, hasta, pago_id → pagos (cascade), detalle (texto del aviso no leído, ≤ 500), revisado, revisado_por, creado_en. `no_leido`: aviso del Yape oficial con "S/" que el lector no pudo leer (migración 005).
 
+### soporte
+usuario_id PK → auth.users (cascade), nota, creado_en. Quién puede ver el Panel de soporte. **Sin políticas**: se llena solo desde el SQL Editor (migración 009).
+
 ### invitaciones
 codigo PK, nota, usado_por → auth.users, usado_en, creado_en. **Sin políticas**: solo se lee desde el SQL Editor.
 
@@ -67,13 +71,15 @@ codigo PK, nota, usado_por → auth.users, usado_en, creado_en. **Sin políticas
 | pagos | ver / registrar mis pagos | SELECT, INSERT del propio negocio |
 | pagos | revisar mis pagos | UPDATE solo de revisado, revisado_por |
 | turnos, cierres, eventos | mis … | SELECT, INSERT, UPDATE del propio negocio (sin DELETE por permisos) |
-| invitaciones | — | nadie desde la app |
+| invitaciones, soporte | — | nadie desde la app |
 
 ## Funciones (todas `security definer`, `search_path = public`)
 | Función | Qué hace |
 |---|---|
 | `mi_negocio()` | id del negocio del usuario actual (usado por las políticas) |
-| `latido_lector()` | `negocios.lector_visto = now()` del usuario actual. La llama el lector |
+| `latido_lector(info jsonb default null)` | `negocios.lector_visto = now()` del usuario actual y, si trae `info` (≤ 2000 caracteres), guarda la ficha del celular en `lector_info`. Las apps v6 y anteriores la llaman sin datos y solo actualizan la hora. Solo `authenticated` |
+| `es_soporte()` | true si el usuario actual está en la tabla `soporte` |
+| `resumen_soporte()` | Para el Panel de soporte: una fila por negocio con nombre, correo, último ingreso, ficha del lector, pagos de hoy (conteo), último pago, avisos sin revisar, Yapes no leídos en 24 h, último cierre. Si no es soporte: error "Sin acceso". Nunca devuelve nombres de quien paga ni montos |
 | `nuevo_negocio()` | Disparador `al_crear_usuario` en auth.users: valida el código de invitación de los metadatos, lo marca usado y crea el negocio. Sin código → no hace nada (cuentas creadas a mano) |
 | `rls_auto_enable()` | Función de Supabase (no la creamos nosotros) |
 

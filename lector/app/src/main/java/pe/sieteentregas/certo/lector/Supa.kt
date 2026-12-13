@@ -91,7 +91,11 @@ object Supa {
     /** Señal de vida del lector (la hora la pone el servidor). */
     fun latido(c: Context): Boolean {
         val t = token(c) ?: return false
-        return http("POST", "/rest/v1/rpc/latido_lector", "{}", t).code in 200..299
+        val info = try { Info.paraEnviar(c) } catch (_: Exception) { null }
+        val body = if (info == null) "{}" else JSONObject().put("info", info).toString()
+        val ok = http("POST", "/rest/v1/rpc/latido_lector", body, t).code in 200..299
+        if (ok && info != null) Info.enviada(c, info)
+        return ok
     }
 
     /** Aviso de Yape que no se pudo leer: queda como evento para revisar en la caja y para soporte. */

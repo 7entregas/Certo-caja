@@ -37,6 +37,14 @@ Levanta un servidor local con `index.html`, reemplaza supabase-js por `tests/caj
 3. En el Android: instalar el APK, ingresar con el mismo correo, dar permisos (ver `04-app-lector.md`), elegir modo.
 4. Ver códigos usados: `select codigo, nota, usado_en from public.invitaciones;`
 
+## Panel de soporte
+https://7entregas.github.io/Certo-caja/soporte.html (no aparece en buscadores). Entra solo una cuenta que esté en la tabla `soporte`; cualquier otra ve "Esta cuenta no tiene acceso". Tiene su propia sesión: abrirlo no cierra la caja del mismo navegador.
+- Muestra cada negocio ordenado por urgencia (rojo: sin señal > 2 h, nunca conectado, sin permiso de lectura o sin Yape; ámbar: sin señal 3 min–2 h, ahorro de batería, app desactualizada, Yapes no leídos, pagos en cola, caja sin configurar) y al tocarlo, **qué hacer** en palabras simples.
+- Solo conteos y fechas: nunca nombres de quien paga ni montos (Ley 29733).
+- Dar acceso a una cuenta (SQL Editor): `insert into public.soporte (usuario_id, nota) select id, 'Certo soporte' from auth.users where email = '...';`
+- Quitar acceso: `delete from public.soporte where usuario_id = (select id from auth.users where email = '...');`
+- Se actualiza solo cada minuto. La ficha del celular llega desde la app v7; con v6 o menos solo se ve la señal.
+
 ## Diagnóstico rápido
 Ver `supabase/consultas-utiles.sql`: última señal de cada lector, pagos de hoy, retrasos, eventos.
 

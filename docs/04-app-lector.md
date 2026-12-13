@@ -19,6 +19,9 @@
 | `Prueba.kt` | objeto | Notificación de prueba (mismo camino que un Yape real, marcada como prueba). La usan el panel y el menú de la caja |
 | `MainActivity.kt` | Activity | Con sesión abre la caja (`Caja`); con `ajustes` muestra el panel ("Volver a la caja", permisos, Este celular). Ingreso ("Correo registrado", "Regístrate" abre la caja web), estado de permisos, selector de modo, botón de alarmas, instrucciones Samsung/Xiaomi, autorreparación en `onResume` (si > 60 s sin señal, reactiva el componente y pide rebind) |
 
+## Ficha del celular para soporte (`Info.kt`, desde v7)
+Con la señal de vida, el lector manda una ficha: versión, modelo, Android, lugar (bolsillo/mostrador), permiso de leer notificaciones, ahorro de batería, alarmas, notificaciones de la app, si Yape está instalado, pagos y avisos en cola, último Yape leído (solo la hora), batería. Se manda **solo si algo cambió o cada 15 min** (≈ 100 envíos al día de ~400 bytes); el resto de señales siguen siendo `{}`. Es un JSON abierto: el Panel de soporte puede usar datos nuevos sin otra versión de la app. Para saber si Yape está instalado, el manifiesto declara `<queries>` solo para el paquete del Yape oficial.
+
 ## Sesión de la caja dentro de la app
 Al ingresar, la app pide **dos sesiones** con el mismo correo: una para el lector (REST) y otra para la caja web, que se guarda en `webSesion` y se pone en el `localStorage` de la caja la primera vez. No se comparte la del lector: si la caja renovara el mismo token, Supabase anularía la sesión del lector. Quien ya tenía sesión de una versión anterior ingresa una vez en la caja dentro de la app.
 
@@ -52,7 +55,7 @@ Identificador único por negocio para no duplicar. Las notificaciones de prueba 
 | v4 | 12/12 | Solo Yape oficial; montos con punto de miles |
 | v5 | 12/12 | Guardia, Despertador, señal con cada notificación, autorreparación, Mostrador, modos, "Correo registrado" + "Regístrate" |
 | v6 | 13/12 | Avisos de Yape no leídos → evento `no_leido` |
-| v7 (por publicar) | 13/12 | La caja completa dentro de la app (Historial, Caja, Cierre); Yape al instante a la caja; voz de la app; Mostrador en estilo ticket para cuando no hay internet |
+| v7 (por publicar) | 13/12 | La caja completa dentro de la app (Historial, Caja, Cierre); Yape al instante a la caja; voz de la app; Mostrador en estilo ticket para cuando no hay internet; ficha del celular para el Panel de soporte |
 
 ## Limitaciones conocidas
 - Avisos de Yape no reconocidos (desde la versión siguiente a la v5): se guardan en una cola (`avisos`) y se suben como evento `no_leido` con el texto; la caja los muestra en "Revisa estos eventos". **Falta el correo automático a soporte** (requiere un servicio de envío).

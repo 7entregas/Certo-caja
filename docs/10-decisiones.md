@@ -4,6 +4,7 @@
 
 | Fecha | Decisión | Motivo |
 |---|---|---|
+| 13/12/2026 | **Panel de soporte** propio (`soporte.html`) con acceso por la tabla `soporte`. La app manda una **ficha abierta** (JSON) con la señal de vida, para que el panel pueda crecer sin publicar otra versión de la app | Controlar a todos los clientes desde el iPhone sin doble trabajo (condición del autor); solo conteos y fechas, nunca datos de quien paga |
 | 13/12/2026 | La app muestra **la caja web dentro** (WebView) en vez de rehacer las pantallas en Android; el Yape leído pasa a la caja al instante por un puente y la voz la pone la app; sin internet, Mostrador nativo | Una sola caja que mejora en todos lados a la vez; días en vez de semanas; lo que no necesita internet sigue en la app |
 | 13/12/2026 | Precio **S/ 14.90 al mes, precio final**. El autor factura en el **Nuevo RUS**: boleta electrónica "Operación no afecta a IGV", sin IGV. Tope Nuevo RUS: S/ 8,000 al mes ≈ 536 suscripciones | Ingresos pequeños al inicio (asesoría del autor); S/ 14.90 contra S/ 19.90 de la competencia se entiende solo |
 | 13/12/2026 | App del celular con **3 pestañas como la caja** (Historial, Caja, Cierre); lo del lector va arriba ("Leyendo Yape" + franja roja si falla) y en el menú (Este celular, Permisos), con asistente de permisos la primera vez | Lo diario siempre a la vista; lo técnico solo cuando hace falta; una sola forma de usar Certo |

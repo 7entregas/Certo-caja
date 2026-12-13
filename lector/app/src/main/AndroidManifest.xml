@@ -8,6 +8,11 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+
+    <!-- Solo para saber si Yape está instalado (panel de soporte). -->
+    <queries>
+        <package android:name="com.bcp.innovacxion.yapeapp" />
+    </queries>
     <application
         android:label="Certo Lector"
         android:icon="@android:drawable/sym_def_app_icon"
