@@ -1,0 +1,39 @@
+# 01 · Producto y negocio
+
+## Qué es
+**Certo** — "Caja segura para tus pagos con Yape". Producto de la marca paraguas **7 Entregas** (Lima, Perú).
+
+**Problema:** en horas punta los clientes muestran Yapes falsos (capturas editadas, apps truchas) y el cajero no tiene tiempo de revisar el celular del negocio.
+
+**Solución:** el celular Android que recibe los Yapes del negocio tiene **Certo Lector**, que lee la notificación real de Yape y la muestra al instante, con voz, en el propio celular y en una **pantalla de caja** (cualquier aparato con navegador). Si no apareció en Certo, no llegó.
+
+**Extras:** cierre de caja que reemplaza el cuaderno (por día o por turnos), historial de 2 meses con búsqueda, descarga de pagos (Excel/CSV) para el dueño.
+
+## Para quién (tipos de negocio)
+Bodega/minimarket, puesto de mercado, restaurante/pollería, chofer de transporte, emprendedor/delivery. Análisis de riesgo por tipo en `02-arquitectura.md §6`.
+
+## Alcance actual
+- Solo **Yape** como cuenta receptora (Plin a bancos: se evalúa después del piloto).
+- El lector tiene que ser **Android** (minSdk 26 = Android 8). Cualquier aparato sirve de pantalla.
+- En resúmenes se dice "Billetera digital"; en el detalle, Yape/Plin.
+
+## Precio (borrador)
+- Básico ≈ S/ 14.90/mes · Negocio ≈ S/ 24.90/mes · anual con 2 meses gratis.
+
+## Piloto (versión 1)
+- **5 negocios de tipos distintos**, cada uno con su propia cuenta (al menos uno de mostrador y uno de bolsillo).
+- Instalación **directa por enlace** (sin Play Store). Guía en PDF "Certo guía del piloto" (falta agregar "Permitir ajustes restringidos" de Android 13+ y ajustes de Xiaomi).
+- Pruebas de larga duración (horas, batería) en el primer negocio, con el autor presente el primer día.
+- La web pública no es requisito del piloto.
+
+## Canales
+- **Soporte:** WhatsApp del autor primero; llamada o visita como último recurso. Correo: certo.soporte@gmail.com.
+- **Web definitiva:** `certo.7entregas.pe` (dominio 7entregas.pe comprado, vence 29/11/2027, sin DNS aún; usar Cloudflare).
+- **Play Store:** en paralelo, cuenta personal (USD 25), prueba cerrada con 12 testers durante 14 días.
+
+## Privacidad
+- Responsable visible: "Certo" + certo.soporte@gmail.com, sin el nombre del autor (decisión del autor; al formalizar, la Ley 29733 pide identidad y domicilio del titular).
+- Dónde se mostrará: menú de la caja → "Privacidad y términos", y una línea de aceptación al crear cuenta. Borrador: https://claude.ai/artifact/8v4E8sLF9v8XyiJHaatrqa (pausado).
+
+## Futuro
+Formalizar (RUC/EIRL), Supabase Pro con copias, SMTP propio, vista del dueño, modo chofer con push, Plin, web pública con textos legales, Indecopi, redes.

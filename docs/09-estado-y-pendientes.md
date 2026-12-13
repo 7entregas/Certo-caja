@@ -1,0 +1,52 @@
+# 09 · Estado y pendientes
+
+*Corte: 12/12/2026, 19:30 (Lima).*
+
+## Avance
+| Área | Estado |
+|---|---|
+| Base de datos | ✅ 6 tablas, RLS, funciones, disparador de cuentas, tiempo real |
+| Cuentas con código de invitación | ✅ Probado el 9/12 |
+| Caja web | ✅ Ingreso, caja, historial, cierre (día y turnos), eventos, descarga, 4 temas, reconexión, pruebas marcadas, "Lector en reposo" |
+| App lector | ✅ v5 publicada: lectura de Yape oficial, cola, señal de vida, Guardia, Despertador, Mostrador, modos |
+| Pruebas reales | ✅ Yape real en Galaxy A51 (8–9/12, versiones anteriores). ⏳ v5 en Redmi 13 sin probar a fondo |
+| Firma fija | ✅ Desde v3 |
+| Documentación | ✅ Este repositorio (12/12) |
+
+## Pruebas pendientes (siguiente sesión)
+**Prueba de bloqueo con lector-v5 en el Redmi 13** (Bodega de prueba):
+1. En la app: confirmar "Versión 1.0.5", permiso de notificaciones en verde, "Alarmas y recordatorios" permitido.
+2. Elegir **"En el bolsillo"** → debe aparecer el aviso fijo "Certo está protegiendo tus pagos".
+3. Bloquear 10 min sin tocar. El agente consulta `negocios.lector_visto` cada minuto (`supabase/consultas-utiles.sql`).
+4. Medir huecos entre señales y batería consumida. Repetir con **"En el mostrador, cargando"**.
+5. Con los datos, calibrar los umbrales 90 s / 5 min de la caja.
+
+Luego: **Yape real con v5** en el primer negocio piloto (el Redmi no tiene Yape).
+
+## Hoja de ruta
+| # | Tarea | Prioridad |
+|---|---|---|
+| 1 | Prueba de bloqueo en el Redmi (arriba) | Alta |
+| 2 | Pantalla que se enciende con cada pago (tipo llamada) + diseño del Mostrador con el sistema de `06-diseno.md` | Alta |
+| 3 | Aviso a soporte cuando llegue un Yape que no se pudo leer (registrar en Supabase + correo a certo.soporte@gmail.com) | Alta, antes del piloto |
+| 4 | Aviso "Hay una versión nueva" en la app | Media |
+| 5 | Guía del piloto: "Permitir ajustes restringidos" y ajustes Xiaomi/Samsung | Antes del piloto |
+| 6 | Limpiar datos de prueba | Antes del piloto |
+| 7 | Piloto con 5 negocios | — |
+| 8 | Borrado automático de pagos > 2 meses (pg_cron) | Media |
+| 9 | Privacidad y términos en la caja + aceptación al crear cuenta | Media |
+| 10 | Play Store: cuenta de desarrollador y prueba cerrada (12 testers × 14 días) | Paralelo |
+| 11 | Modo chofer / pantalla remota con push (Firebase) | Después del piloto |
+| 12 | Reglas de lectura descargables desde Supabase | Después |
+| 13 | Supabase Pro, SMTP propio, `certo.7entregas.pe`, formalizar | Con ventas |
+
+## Deuda técnica (revisión del arquitecto, 12/12)
+| Tema | Riesgo | Propuesta |
+|---|---|---|
+| `negocios` sigue en la publicación de tiempo real aunque la caja ya no la escucha | Bajo (trabajo inútil en el servidor por cada latido) | Quitarla de `supabase_realtime` |
+| Lector y pantallas comparten la misma cuenta | Medio: alguien con la sesión de una pantalla podría insertar un pago por REST | Rol/llave separada para el lector o marcar en el servidor el origen del pago |
+| `index.html` de ~940 líneas en un archivo | Mantenimiento | Separar en módulos cuando se rediseñe |
+| Sin pruebas automáticas del lector (Parser) | Un cambio en textos de Yape rompería la lectura sin aviso | Pruebas unitarias de `Parser` en Actions |
+| Avisos no reconocidos solo en el celular | Pagos perdidos sin que soporte se entere | Tarea 3 de la hoja de ruta |
+| Confirmación de correo apagada | Cuentas con correos falsos | SMTP propio antes de vender |
+| Sin copias de seguridad (plan gratis) | Pérdida de datos | Plan Pro con ventas; mientras, el dueño descarga CSV |

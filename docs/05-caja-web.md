@@ -1,0 +1,36 @@
+# 05 · Pantalla de caja (web)
+
+- **Archivo:** `index.html` (todo en uno: HTML, CSS, JS). Publicado por GitHub Pages en https://7entregas.github.io/Certo-caja/ (se actualiza solo al hacer push a `main`).
+- **Dependencia:** supabase-js 2.45.4 desde CDN. Constantes `SUPABASE_URL` y `SUPABASE_KEY` (publishable) al inicio del script.
+- **Sesión:** persistente con renovación automática; la sesión es del negocio.
+
+## Funciones
+- Ingreso, **Crear cuenta** con código de invitación, "¿Olvidaste tu contraseña?" (soporte por WhatsApp).
+- **Revisión de inicio** (sonido, pantalla, red).
+- **Caja:** hora en reposo; al llegar un pago, monto grande 20 s, sonido de dos notas y voz.
+- **Pagos de hoy**, **Historial** (2 meses, búsqueda por nombre y monto, rangos).
+- **Cierre:** modos "Una sola persona" (día) y "Por turnos"; caja inicial, salidas, efectivo contado, boleta, WhatsApp al dueño, deshacer 10 min, cierres anteriores, pagos sin turno, cierre automático a medianoche.
+- **Eventos por revisar:** lector sin señal, pagos con retraso, caídas de la pantalla; "Agregar pago" manual.
+- **Descargar pagos** (Excel/CSV, con columna "Prueba").
+- 4 temas. Herramientas de prueba (pagos con huella `prueba-`).
+
+## Conexión y vigilancia
+| Mecanismo | Valor |
+|---|---|
+| Canal en vivo | `postgres_changes` de pagos (no escucha `negocios`) |
+| Reintento del canal | 5 s tras error/cierre; vigilante cada 5 s (resuscribe si no está SUBSCRIBED y pasaron > 15 s) |
+| Al volver a la pestaña / desbloquear | `alVolver()`: ping, resuscribe si estuvo oculta > 10 s, `catchUp()` busca pagos perdidos |
+| `ping` | Cada 5 s lee `lector_visto`; cada 60 s lee todo el negocio y aplica cambios solo si cambiaron |
+| Lector | < 90 s verde · 90 s–5 min ámbar "Lector en reposo" sin sonido · > 5 min rojo con voz (`REPOSO_MS`, `CAIDO_MS`) |
+| Pagos tardíos | Si llegan por `catchUp` se marcan "con retraso" y generan evento |
+
+## Pagos de prueba
+Huella `prueba-`: aviso ámbar "Prueba a las HH:MM. No es un pago real", voz "Esto es una prueba", etiqueta en listas, **fuera** de totales, cierres, cierre automático y retrasos.
+
+## Pruebas
+`tests/caja/` — Playwright con un Supabase simulado. Ver `07-operacion.md`.
+
+## Pendiente
+- Pasar al diseño completo de `06-diseno.md` donde aún no coincida.
+- Menú → Privacidad y términos; línea de aceptación al crear cuenta.
+- Aviso mensual para descargar respaldo.

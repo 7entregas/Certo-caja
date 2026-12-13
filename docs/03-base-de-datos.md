@@ -1,0 +1,91 @@
+# 03 · Base de datos (Supabase)
+
+*Verificado contra la base real el 12/12/2026. Proyecto `tufpvltkahelkuqeavor` (São Paulo, plan gratis). Historial de cambios en `../supabase/migraciones/`.*
+
+## Modelo
+```mermaid
+erDiagram
+  AUTH_USERS ||--|| NEGOCIOS : "1 usuario = 1 negocio"
+  NEGOCIOS ||--o{ PAGOS : tiene
+  NEGOCIOS ||--o{ TURNOS : tiene
+  NEGOCIOS ||--o{ CIERRES : tiene
+  NEGOCIOS ||--o{ EVENTOS : tiene
+  TURNOS ||--o{ PAGOS : "turno_id"
+  TURNOS ||--o{ CIERRES : "turno_id"
+  PAGOS ||--o{ EVENTOS : "pago_id (retraso)"
+  AUTH_USERS ||--o| INVITACIONES : "usado_por"
+```
+
+## Tablas
+
+### negocios
+| Columna | Tipo | Notas |
+|---|---|---|
+| id | uuid PK | |
+| nombre | text | |
+| usuario_id | uuid único → auth.users (cascade) | |
+| creado_en | timestamptz | |
+| tema | text, def. 'azul' | azul, verde, fucsia, claro |
+| modo_cierre | text 'dia'/'turnos' | |
+| cajeros | text[] | |
+| configurado | bool | pasó por "Configura tu caja" |
+| modo_hoy, modo_hoy_fecha | text, date | cambio solo por hoy |
+| lector_visto | timestamptz | señal de vida (la pone el servidor) |
+
+### pagos
+| Columna | Tipo | Notas |
+|---|---|---|
+| id | uuid PK | |
+| negocio_id | uuid → negocios (cascade) | |
+| monto | numeric(10,2) > 0 | |
+| nombre, codigo | text | código = 3 dígitos de seguridad (formato A) |
+| formato | 'A' / 'B' | A: Yape a Yape con código; B: desde otra billetera |
+| recibido_en | timestamptz | hora del teléfono |
+| creado_en | timestamptz | hora del servidor (diferencia = retraso) |
+| huella | text, único con negocio_id | prefijos: `prueba-`, `manual-`; el resto, del lector |
+| texto_original | text | |
+| turno_id | uuid → turnos (set null) | |
+| manual, revisado, revisado_por | | |
+
+### turnos
+id, negocio_id, cajero, caja_inicial, abierto_en, cerrado_en, auto (cerrado a medianoche), salidas jsonb `[{motivo, monto, origen:'efectivo'|'yape', hora}]`.
+
+### cierres
+id, negocio_id, turno_id, cajero, desde, hasta, digital, pagos, caja_inicial, efectivo_contado, salidas, efectivo_vendido, total, notas jsonb, deshecho, creado_en.
+
+### eventos
+id, negocio_id, tipo (`lector` | `retraso` | `pantalla`), desde, hasta, pago_id → pagos (cascade), revisado, revisado_por, creado_en.
+
+### invitaciones
+codigo PK, nota, usado_por → auth.users, usado_en, creado_en. **Sin políticas**: solo se lee desde el SQL Editor.
+
+## Seguridad (RLS activado en todas)
+| Tabla | Política | Permiso |
+|---|---|---|
+| negocios | ver mi negocio | SELECT si `usuario_id = auth.uid()` |
+| negocios | cambiar mi negocio | UPDATE de tema, modo_cierre, cajeros, configurado, modo_hoy, modo_hoy_fecha |
+| pagos | ver / registrar mis pagos | SELECT, INSERT del propio negocio |
+| pagos | revisar mis pagos | UPDATE solo de revisado, revisado_por |
+| turnos, cierres, eventos | mis … | SELECT, INSERT, UPDATE del propio negocio (sin DELETE por permisos) |
+| invitaciones | — | nadie desde la app |
+
+## Funciones (todas `security definer`, `search_path = public`)
+| Función | Qué hace |
+|---|---|
+| `mi_negocio()` | id del negocio del usuario actual (usado por las políticas) |
+| `latido_lector()` | `negocios.lector_visto = now()` del usuario actual. La llama el lector |
+| `nuevo_negocio()` | Disparador `al_crear_usuario` en auth.users: valida el código de invitación de los metadatos, lo marca usado y crea el negocio. Sin código → no hace nada (cuentas creadas a mano) |
+| `rls_auto_enable()` | Función de Supabase (no la creamos nosotros) |
+
+## Tiempo real (publicación `supabase_realtime`)
+Tablas: pagos, turnos, cierres, eventos, **negocios**. La caja hoy solo escucha `pagos` (y lo que necesite de turnos/cierres/eventos); **negocios sobra** en la publicación desde el 12/12 → quitarla (deuda técnica).
+
+## Índices
+`pagos (negocio_id, huella)` único; `pagos_negocio_fecha (negocio_id, recibido_en desc)`; únicos de negocios.usuario_id y PK.
+
+## Ajustes de Auth (panel, no SQL)
+- Sign up permitido; **"Confirm email" apagado** (piloto; el correo gratuito de Supabase solo llega al equipo). Para vender: SMTP propio.
+- URL Configuration: Site URL y una sola Redirect URL exacta = `https://7entregas.github.io/Certo-caja/`. Cambiar ambas al pasar a `certo.7entregas.pe`.
+
+## Datos actuales (12/12)
+2 negocios de prueba, 45 pagos, 11 turnos, 11 cierres, 165 eventos, 1 de 6 invitaciones usada. **Limpiar antes del piloto.**

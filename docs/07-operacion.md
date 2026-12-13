@@ -1,0 +1,42 @@
+# 07 · Operación (cómo se hace cada cosa)
+
+## Publicar la caja web
+1. Editar `index.html`.
+2. Correr la prueba automática (abajo). Todo debe salir `OK`.
+3. Commit y push a `main`. GitHub Pages publica en 1–2 min.
+4. Comprobar en https://7entregas.github.io/Certo-caja/ (en el iPhone, recargar).
+
+## Publicar una versión del lector (APK)
+1. Editar archivos en `lector/`.
+2. Commit y push a `main` → Actions compila, firma y publica el release `lector-v<n>`.
+3. Verificar: `gh api repos/7entregas/Certo-caja/releases/latest --jq .tag_name` (la API GraphQL y la de Actions pueden estar bloqueadas por el proxy del agente; usar REST de releases).
+4. Al autor: abrir el enlace de descarga fija en el Android, instalar **encima** (misma firma), confirmar "Versión 1.0.<n>" en la app.
+
+## Cambios en la base de datos
+1. Revisar el estado actual (conector Supabase `execute_sql`, proyecto `tufpvltkahelkuqeavor`).
+2. Escribir el SQL como nueva migración: `supabase/migraciones/NNN-descripcion.sql`.
+3. Aplicarlo (conector Supabase o el autor en el SQL Editor, en líneas cortas).
+4. Actualizar `docs/03-base-de-datos.md`.
+
+## Prueba automática de la caja
+Requiere Python con Playwright y Chromium.
+```bash
+pip install playwright --break-system-packages && python -m playwright install chromium
+python tests/caja/prueba_caja.py
+```
+Levanta un servidor local con `index.html`, reemplaza supabase-js por `tests/caja/mock-supabase.js` (Supabase simulado: consultas, canales, `__insertPago`, `__killChannels`) y comprueba pagos reales, pruebas, cierre, reconexión y estados del lector.
+
+## Crear un negocio nuevo (piloto)
+1. Crear código: `insert into public.invitaciones (codigo, nota) values ('CERTO-XXXX','nombre del negocio');`
+2. El negocio entra a la caja → "Crear cuenta" → código + correo + contraseña + nombre del negocio. El disparador crea el negocio.
+3. En el Android: instalar el APK, ingresar con el mismo correo, dar permisos (ver `04-app-lector.md`), elegir modo.
+4. Ver códigos usados: `select codigo, nota, usado_en from public.invitaciones;`
+
+## Diagnóstico rápido
+Ver `supabase/consultas-utiles.sql`: última señal de cada lector, pagos de hoy, retrasos, eventos.
+
+## Pantalla en modo de prueba
+En la caja, "Herramientas de prueba" crea pagos con huella `prueba-` (no cuentan en totales).
+
+## Mantenimiento programado de Supabase
+15/12/2026, 09:15–10:15 (Lima): la caja y el lector pueden fallar; los pagos quedan en la cola del celular.

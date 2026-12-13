@@ -1,0 +1,30 @@
+# 10 · Registro de decisiones
+
+*Cada fila: fecha, decisión y motivo. Lo nuevo va arriba.*
+
+| Fecha | Decisión | Motivo |
+|---|---|---|
+| 12/12/2026 | Documentación de ingeniería en el repo (`CLAUDE.md` + `docs/`) para trabajar con un agente en Claude Code | Que el proyecto no dependa de la memoria de un chat |
+| 12/12 | Modos **Mostrador** y **Bolsillo** en el lector; Guardia + alarma de 60 s + señal con cada notificación | En el Redmi 13 la señal de vida se detenía con el teléfono bloqueado |
+| 12/12 | Caja: "Lector en reposo" (ámbar, sin sonido) de 90 s a 5 min; rojo con voz desde 5 min | Evitar alarmas falsas; los pagos llegan igual porque Yape despierta el teléfono |
+| 12/12 | Push (Firebase) queda para el modo chofer | Solo hace falta para un segundo celular lejano; agrega complejidad |
+| 12/12 | **La app es la base, la nube el extra** | Funcionar sin internet como la competencia (todo en el APK) y gastar poca batería |
+| 12/12 | Señal de vida por consulta (no por mensajes en vivo) | Los mensajes en vivo tienen tope; las consultas no |
+| 12/12 | Pagos de prueba marcados y fuera de totales | Una prueba se anunciaba como pago real |
+| 12/12 | Solo el paquete oficial de Yape | Evitar apps truchas con "yape" en el nombre |
+| 12/12 | Hora del pago = la del teléfono | Lo más simple (decisión del autor) |
+| 12/12 | Si Yape cambia sus textos, avisar a soporte | Corregir rápido |
+| 12/12 | Soporte: WhatsApp → llamada → visita | Clientes no técnicos |
+| 12/12 | Responsable de privacidad: "Certo" + certo.soporte@gmail.com, sin nombre del autor | Decisión del autor hasta formalizar |
+| 12/12 | Cuentas de prueba/piloto con correos del autor; él conoce sus contraseñas | Las maneja él durante el piloto |
+| 12/12 | Una sola Redirect URL exacta en Supabase, sin comodines | Seguridad |
+| 09/12 | Piloto con instalación directa por enlace; Play Store en paralelo con cuenta personal | Rapidez; empresa (EIRL + D-U-N-S) descartada por ahora |
+| 09/12 | Firma fija del APK guardada en secretos de GitHub | Actualizar sin desinstalar |
+| 08/12 | Cuentas nuevas con código de invitación (disparador) | Controlar quién entra en el piloto |
+| 08/12 | "Confirm email" apagado durante el piloto | El correo gratuito de Supabase no llega a terceros |
+| 08/12 | Diseño de la caja (ver `06-diseno.md`); letra Geologica; 4 temas | Verse profesional 8 h sin cansar |
+| 08/12 | Historial y cierre sin clave en los aparatos del negocio | Rapidez en el mostrador |
+| 08/12 | Cierre por día o por turnos, con eventos a revisar | Reemplazar el cuaderno |
+| 07/12 | Un negocio = un usuario de Supabase; RLS por negocio | Simple y seguro |
+| 07/12 | Solo Yape; lector Android; cualquier aparato como pantalla | Alcance de la versión 1 |
+| 07/12 | Ventana de datos de 2 meses; el dueño descarga CSV/Excel | Costo bajo y privacidad |

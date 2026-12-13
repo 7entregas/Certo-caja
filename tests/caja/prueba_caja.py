@@ -1,0 +1,110 @@
+import sys, time, threading, http.server, socketserver, functools, os
+from playwright.sync_api import sync_playwright
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+MOCK = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mock-supabase.js')).read()
+Handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=ROOT)
+Handler.log_message = lambda *a: None
+srv = socketserver.TCPServer(('127.0.0.1', 0), Handler)
+port = srv.server_address[1]
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+
+fallas = []
+def check(nombre, ok, extra=''):
+    print(('OK    ' if ok else 'FALLA ') + nombre + (('  -> ' + str(extra)) if extra and not ok else ''))
+    if not ok: fallas.append(nombre)
+
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    pg = b.new_page(viewport={'width': 390, 'height': 844})
+    errores = []
+    pg.on('pageerror', lambda e: errores.append(str(e)))
+    def ruta(route):
+        u = route.request.url
+        if 'supabase-js' in u: return route.fulfill(status=200, content_type='application/javascript', body=MOCK)
+        if u.startswith('http://127.0.0.1'): return route.continue_()
+        return route.abort()
+    pg.route('**/*', ruta)
+    pg.goto(f'http://127.0.0.1:{port}/index.html')
+    pg.wait_for_timeout(1200)
+    if pg.locator('#gOpen').is_visible(): pg.click('#gOpen')
+    pg.wait_for_timeout(500)
+
+    # 0. sin canal en vivo para negocios
+    tablas = pg.evaluate("window.__CH.filter(c=>c.state==='joined').flatMap(c=>c.hs.map(h=>h.table))")
+    check('El canal en vivo ya no escucha la tabla negocios', 'negocios' not in tablas, tablas)
+    check('El canal en vivo sigue escuchando pagos', 'pagos' in tablas, tablas)
+
+    # 1. pago real
+    pg.evaluate("__insertPago({monto:25,nombre:'Juan P*',codigo:'123',huella:'yape-a1'})")
+    pg.wait_for_timeout(600)
+    check('Pago real: se muestra como pago recibido', 'Pago recibido' in pg.inner_text('#pTag'), pg.inner_text('#pTag'))
+    check('Pago real: total 1 pago S/ 25.00', '1 pago, S/ 25.00' in pg.inner_text('#hSub'), pg.inner_text('#hSub'))
+
+    # 2. prueba
+    pg.evaluate("__insertPago({monto:35,nombre:'Ana R*',codigo:'456',huella:'prueba-x1'})")
+    pg.wait_for_timeout(600)
+    tag = pg.inner_text('#pTag')
+    check('Prueba: el aviso dice que no es un pago real', 'No es un pago real' in tag and 'Prueba' in tag, tag)
+    check('Prueba: la pantalla queda marcada', pg.evaluate("document.getElementById('pay').hasAttribute('data-prueba')"))
+    check('Prueba: no suma al total del día', '1 pago, S/ 25.00' in pg.inner_text('#hSub'), pg.inner_text('#hSub'))
+    check('Prueba: aparece marcada en Pagos de hoy', 'prueba' in pg.inner_text('#hl').lower(), pg.inner_text('#hl'))
+
+    # 3. cierre: el total digital no incluye la prueba
+    pg.evaluate("document.querySelector('.tabbar [data-tab=cierre]').click()")
+    pg.wait_for_timeout(800)
+    txt = pg.inner_text('#pCierre')
+    import re; check('Cierre: no aparece S/ 60.00 (25 + 35)', not re.search(r'S/\s?60\.00', txt))
+    check('Cierre: muestra S/ 25.00 y 1 pago', bool(re.search(r'S/\s?25\.00\s*Pagos\s*1', txt)), txt[:300])
+    pg.evaluate("document.querySelector('.tabbar [data-tab=caja]').click()")
+
+    # 4. el canal se cae y se reconecta solo
+    n0 = pg.evaluate('__LOG.channels')
+    pg.evaluate('__killChannels()')
+    pg.wait_for_timeout(7000)
+    n1 = pg.evaluate('__LOG.channels')
+    check('Canal caído: se reabre solo', n1 > n0, (n0, n1))
+    pg.evaluate("__insertPago({monto:10,nombre:'Luis M*',codigo:'789',huella:'yape-a2'})")
+    pg.wait_for_timeout(800)
+    check('Canal reabierto: el pago nuevo llega en vivo', '2 pagos, S/ 35.00' in pg.inner_text('#hSub'), pg.inner_text('#hSub'))
+
+    # 5. bloqueo del teléfono (canal muere en silencio) y vuelta a la pantalla
+    pg.evaluate("for(const c of __CH) if(c.state==='joined') c.state='closed'")  # sin aviso, como al congelarse
+    pg.evaluate("Object.defineProperty(document,'visibilityState',{configurable:true,get:()=> 'hidden'});document.dispatchEvent(new Event('visibilitychange'))")
+    pg.evaluate("__insertPago({monto:5,nombre:'Rosa T*',codigo:'321',huella:'yape-a3'})")  # llega mientras está bloqueado
+    pg.wait_for_timeout(11000)
+    n2 = pg.evaluate('__LOG.channels')
+    pg.evaluate("Object.defineProperty(document,'visibilityState',{configurable:true,get:()=> 'visible'});document.dispatchEvent(new Event('visibilitychange'))")
+    pg.wait_for_timeout(1200)
+    n3 = pg.evaluate('__LOG.channels')
+    check('Al desbloquear: reabre el canal en vivo', n3 > n2, (n2, n3))
+    check('Al desbloquear: recupera el pago que llegó bloqueado', '3 pagos, S/ 40.00' in pg.inner_text('#hSub'), pg.inner_text('#hSub'))
+    pg.evaluate("__insertPago({monto:2,nombre:'Pedro Q*',codigo:'654',huella:'yape-a4'})")
+    pg.wait_for_timeout(800)
+    check('Después de desbloquear: los pagos siguen llegando en vivo', '4 pagos, S/ 42.00' in pg.inner_text('#hSub'), pg.inner_text('#hSub'))
+
+    # 6. señal de vida por consulta
+    pg.evaluate("__DB.negocios[0].lector_visto=new Date(Date.now()-120000).toISOString()")
+    pg.wait_for_timeout(6500)
+    check('Lector 2 min sin señal: queda en reposo, sin alerta', not pg.evaluate("document.body.hasAttribute('data-alert')") and pg.inner_text('#s2')=='Lector en reposo', pg.inner_text('#s2'))
+    pg.evaluate("__DB.negocios[0].lector_visto=new Date(Date.now()-360000).toISOString()")
+    pg.wait_for_timeout(6500)
+    alerta = pg.evaluate("document.body.hasAttribute('data-alert')")
+    check('Lector 6 min sin señal: sale la alerta roja', alerta and 'no responde' in pg.inner_text('#pAlert'), pg.inner_text('#pAlert') if pg.locator('#pAlert').count() else '')
+    pg.evaluate("__DB.negocios[0].lector_visto=new Date().toISOString()")
+    pg.wait_for_timeout(6500)
+    check('Lector vuelve: la alerta se quita sola', not pg.evaluate("document.body.hasAttribute('data-alert')"))
+    q = pg.evaluate("__LOG.queries.filter(x=>x.startsWith('negocios:select')).slice(-6)")
+    check('La consulta frecuente pide solo la señal de vida', any(x.endswith(':lector_visto') for x in q), q)
+
+    # 7. ajustes desde otro aparato (cada 60 s)
+    pg.evaluate("__DB.negocios[0].tema='fucsia'")
+    pg.wait_for_timeout(62000)
+    check('Cambio de color desde otro aparato llega solo', pg.evaluate("document.body.dataset.tema") == 'fucsia', pg.evaluate("document.body.dataset.tema"))
+
+    pg.screenshot(path=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'caja.png'))
+    check('Sin errores de JavaScript en la página', not errores, errores)
+    b.close()
+
+print('\nRESULTADO:', 'TODO OK' if not fallas else f'{len(fallas)} fallas')
+sys.exit(1 if fallas else 0)
