@@ -4,6 +4,15 @@ Prototipo táctil (referencia oficial): https://claude.ai/artifact/UBTJdL5VRkc94
 
 **App Android (Certo Lector):** misma estructura y componentes; propuesta en https://claude.ai/artifact/371pkwrjZmEmvzM2JW5LeJ (13/12). Cambia solo: estado "Leyendo Yape" en vez de "Lector", hoja de estado de este teléfono, menú → Este celular y Permisos, "Cerrar sesión", y la pantalla que se enciende sola con cada pago.
 
+## Identidad: ticket (aprobada 13/12/2026)
+Se eligió entre tres direcciones (ticket, sello, visor de caja registradora): https://claude.ai/artifact/9VzFrUsebxo2e4AkPNdV4f. Ganó **ticket, sin sello**.
+- **Números** (hora, montos, código) en **Sofia Sans Extra Condensed** 800, como un ticket impreso. Textos siguen en Geologica.
+- **Cada pago sale como un ticket de papel** (#F1F3EE, borde inferior dentado) desde una ranura arriba; baja en 0,9 s. El fondo **no** cambia de color al pagar.
+- Ticket de Yape: "Yape recibido", hora, monto, nombre, línea punteada, "Código de seguridad" grande. Desde Plin: "Recibido desde Plin", nombre completo, "Sin código, revisa el nombre completo". Prueba: "Prueba, no es un pago real".
+- En reposo, bajo la hora: fecha y el negocio con la marca de Certo (círculo con check), pequeña.
+- Se descartó el sello "pago verificado": le quitaba protagonismo al panel de pagos.
+- Aplicado en el prototipo del Lector (versión 1797133305-42fe). **Pendiente** pasarlo a la caja web (`index.html`) y a la app Android.
+
 ## Principios
 - Lo único que debe llamar la atención es el **pago**. Nada decorativo compite con él.
 - Pensada para verse **8 horas sin estrés** y gastar poca energía: fondos oscuros con color (no gris, no negro puro), nada se mueve en reposo, sin efectos de vidrio ni animaciones repetidas, sonido suave de dos notas.
@@ -31,13 +40,25 @@ Historial y Cierre se ven en todos los aparatos del negocio, **sin clave** (ej.:
 
 ## Cierre de caja
 - Modo "Por día" o "Por turnos" (lista de cajeros; "¿Quién atiende?" y caja inicial). Sin cierre manual → cierre automático a medianoche.
-- Durante el día: pagos digitales, caja inicial, último pago, ventas por hora.
-- "Revisa estos eventos antes del cierre": lector sin señal ("Agregar pago" / "Revisado"), pago con retraso ("Ver detalle" / "Revisado").
+- Orden de la pantalla (13/12, propuesta: https://claude.ai/artifact/76wtDLaPeZBQWHQQcz2NaX):
+  1. **Avisos en una sola línea** con punto ámbar ("N avisos por revisar", "Ver"). Al tocar se abren: lector sin señal y Yape no leído ("Agregar pago" / "Revisado"), pago con retraso ("Ver detalle" / "Revisado").
+  2. **Ticket del turno**: total en grande, "N pagos digitales", Yape y Desde Plin con cantidad y monto, caja inicial; arriba "Hasta HH:MM" (último pago).
+  3. **Ventas por hora**: barras en tono apagado (no verde); la hora actual en claro.
+  4. Botón **Cerrar turno** / Cerrar caja del día.
+  5. **Cierres anteriores** en una sola línea ("Último: Sáb 12 dic, S/ X"). Al tocar sube una hoja desde abajo con los últimos 2 meses agrupados por día (total del día y debajo cada turno); cada turno abre su boleta, con "Volver a cierres anteriores".
 - **Cerrar** en máx. 3 pasos con "Atrás": (1) eventos pendientes; (2) "¿Cuánto efectivo hay en la caja?" como un solo total, con salidas y "Cerrar sin contar efectivo"; (3) boleta: digital, caja inicial, contado, salidas, efectivo vendido = contado − inicial + salidas, total vendido = digital + efectivo vendido; "El efectivo lo anotó X; Certo no lo verifica".
-- Al terminar: "Turno cerrado. Buen trabajo, X", enviar por WhatsApp, deshacer 10 min, abrir turno. Cierres anteriores con su boleta. Diferencias en tono neutro.
+- Al terminar: "Turno cerrado. Buen trabajo, X", enviar por WhatsApp, deshacer 10 min, abrir turno. Diferencias en tono neutro.
+- Pendiente: boleta de cierre en estilo ticket.
 
-## Menú
-Identidad del negocio, "Prueba gratis, quedan N días", y grupos: **Pantalla** (Apariencia, Sonido y voz), **Funcionamiento** (Lector, Conexión, Revisión de inicio, Cierre de caja), **Soporte** (Ayuda, Privacidad y términos), Salir (rojo, con confirmación). Subpantallas entran desde la derecha con "‹ Ajustes".
+## Menú (orden aprobado 13/12/2026)
+Arriba: identidad del negocio con una línea de estado (punto de color, "Leyendo Yape, en el mostrador"). Grupos:
+- **Cada día:** Revisión de inicio (caja) o Permisos (lector); Estado de Certo.
+- **Tu negocio:** Quién atiende la caja (por día / por turnos, cajeros); Descargar pagos; Este celular (solo lector).
+- **Pantalla:** Apariencia; Sonido y voz.
+- **Ayuda:** Ayuda por WhatsApp; Privacidad y términos.
+- **Cuenta:** Tu plan (prueba gratis, días que quedan); Cerrar sesión (rojo, con confirmación).
+- Luego la versión. "Simular estados" solo existe en el prototipo, al final.
+Subpantallas entran desde la derecha con "‹ Ajustes"; se vuelve también deslizando a la derecha.
 
 ## Temas
 | Tema | Fondo | Fondo al pagar | Separador |
