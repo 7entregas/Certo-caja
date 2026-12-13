@@ -202,29 +202,15 @@ body[data-last] #last{display:block}
 body[data-hist] #last{display:none}
 #last .ll{font-size:16px;color:var(--soft)}
 #last .lm{font:800 clamp(56px,17vw,110px)/.92 var(--cond);white-space:nowrap;margin:4px 0 2px}
-#last .lm small,.mm small{font-size:.42em;margin-right:.1em;letter-spacing:0}
+#last .lm small{font-size:.42em;margin-right:.1em;letter-spacing:0}
 #last .lw{font-size:22px;font-weight:500}
-#last em,.mn em{font-style:normal;font-size:.6em;border:1.5px solid currentColor;border-radius:6px;padding:0 6px;color:var(--soft);vertical-align:.2em}
+#last em{font-style:normal;font-size:.6em;border:1.5px solid currentColor;border-radius:6px;padding:0 6px;color:var(--soft);vertical-align:.2em}
 body[data-last] .clock{font-size:clamp(84px,24vw,150px)}
 body[data-huge] .clock{font-size:clamp(150px,46vw,320px)}
 body[data-huge][data-last] .clock{font-size:clamp(96px,28vw,180px)}
 body[data-huge] .amt{font-size:clamp(110px,33vw,230px)}
 body[data-huge] #last .lm{font-size:clamp(70px,21vw,140px)}
 body[data-huge] .hist .rw{font-size:20px}
-/* La llegada del Yape: el monto toma toda la pantalla 3 segundos (idea A) */
-#moment{position:fixed;inset:0;z-index:35;display:none;place-items:center;text-align:center;padding:24px;background:var(--ok);color:#0B2A1A;cursor:pointer;clip-path:inset(100% 0 0 0)}
-#moment[data-prueba]{background:var(--paper);color:var(--pink)}
-#moment.on,#moment.off{display:grid}
-#moment.on{animation:mIn 560ms var(--ease-drawer) forwards}
-#moment.off{clip-path:inset(0);animation:mOut 380ms ease forwards}
-@keyframes mIn{to{clip-path:inset(0)}}
-@keyframes mOut{to{opacity:0;transform:scale(1.02)}}
-.ml{font-size:clamp(20px,3.2vw,36px);font-weight:500}
-.mm{font:800 clamp(110px,26vw,400px)/.88 var(--cond);white-space:nowrap;margin:10px 0 6px;letter-spacing:-.01em}
-.mn{font-size:clamp(28px,4.6vw,64px);font-weight:500}
-#moment.on .mm{animation:mPop 700ms var(--ease-out) 140ms both}
-@keyframes mPop{from{opacity:0;transform:translateY(18px) scale(.96)}}
-@media (prefers-reduced-motion:reduce){#moment.on{clip-path:inset(0)}}
 
 .hist .rw.new{animation:rowinP 1200ms var(--ease-out)}
 @keyframes rowin{from{background:color-mix(in srgb,var(--ok) 22%,transparent)}}
@@ -571,7 +557,6 @@ body[data-newpay] .tabbar button[data-tab=caja]::after{transform:none;opacity:1}
 <div class="scrim" id="scrim2"></div>
 <div class="modal" id="modal" role="alertdialog" aria-modal="true" aria-labelledby="mT"><div class="card"><h2 id="mT"></h2><p id="mD"></p><div class="acts"><button type="button" id="mNo">Cancelar</button><button type="button" class="yes" id="mYes"></button></div></div></div>
 <div class="toast" id="toast" role="status"></div>
-<div id="moment" aria-hidden="true"><div class="mw"><span class="ml" id="mL">Yape recibido</span><div class="mm num" id="mM"></div><div class="mn" id="mN"></div></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -670,17 +655,11 @@ function showPay(p){$('pTag').textContent=p.prueba?'Prueba. No es un pago real':
  const c=$('pCod');if(p.codigo){$('pCodL').textContent='Código de seguridad';c.textContent=p.codigo;c.className='num'}else{$('pCodL').textContent='Sin código';c.textContent='Revisa el nombre completo';c.className='nc'}
  const v=$('pay');if(p.late)v.dataset.late='';else delete v.dataset.late;if(p.prueba)v.dataset.prueba='';else delete v.dataset.prueba;v.dataset.id=p.id;v.classList.remove('in');void v.offsetWidth;v.classList.add('in');
  B.dataset.view='pay';clearTimeout(payT);payT=setTimeout(()=>{B.dataset.view='rest'},20000)}
-let mT=null;
-function moment(p){if(B.dataset.tab!=='caja'||document.hidden||B.dataset.alert!==undefined)return;const m=$('moment');
- $('mL').textContent=p.prueba?'Prueba. No es un pago real':p.f==='B'?'Recibido desde Plin':'Yape recibido';$('mM').innerHTML='<small>S/</small>'+money(p.monto);$('mN').textContent=p.f==='B'&&p.nombre?titulo(p.nombre):p.corto;
- if(p.prueba)m.dataset.prueba='';else delete m.dataset.prueba;m.classList.remove('on','off');void m.offsetWidth;m.classList.add('on');clearTimeout(mT);mT=setTimeout(endMoment,3200)}
-function endMoment(){const m=$('moment');if(!m.classList.contains('on'))return;clearTimeout(mT);m.classList.replace('on','off');setTimeout(()=>m.classList.remove('off'),400)}
-$('moment').onclick=endMoment;
 function add(p,{announce,late}={}){if(!p||ids.has(p.id))return false;
  if(p.huella){const o=pagos.find(x=>x.huella===p.huella);if(o){if(o.local&&!p.local){ids.add(p.id);o.id=p.id;o.local=false;if($('pay').dataset.id==='local-'+p.huella)$('pay').dataset.id=p.id;renderHist()}return false}}ids.add(p.id);p.late=!!late;pagos.unshift(p);pagos.sort((a,b)=>b.at-a.at);renderHist(p.id);tick();
  if(Array.isArray(hist)&&!hist.some(x=>x.id===p.id)){hist.unshift(p);hist.sort((a,b)=>b.at-a.at)}
  if(B.dataset.tab==='hist')renderAll();if(B.dataset.tab==='cierre')renderCierre();
- if(announce&&(B.dataset.alert===undefined||p.local)){showPay(p);moment(p);if(p.prueba){if(B.dataset.tab!=='caja')toast('Prueba recibida: S/ '+money(p.monto)+'. No es un pago real');chime();setTimeout(()=>say('Esto es una prueba. No es un pago real.'),500);return true}if(modo==='turnos'&&!turno)setTimeout(()=>toast('Llegó un pago y no hay turno abierto'),1200);else if(modo==='dia'&&!turno)loadCierreSoon();if(B.dataset.tab!=='caja'){flag('newpay',true);toast('Pago recibido: S/ '+money(p.monto)+', '+p.corto)}chime();setTimeout(()=>say('Recibiste '+soles(p.monto)+' de '+p.corto.replace('.','')),500)}
+ if(announce&&(B.dataset.alert===undefined||p.local)){showPay(p);if(p.prueba){if(B.dataset.tab!=='caja')toast('Prueba recibida: S/ '+money(p.monto)+'. No es un pago real');chime();setTimeout(()=>say('Esto es una prueba. No es un pago real.'),500);return true}if(modo==='turnos'&&!turno)setTimeout(()=>toast('Llegó un pago y no hay turno abierto'),1200);else if(modo==='dia'&&!turno)loadCierreSoon();if(B.dataset.tab!=='caja'){flag('newpay',true);toast('Pago recibido: S/ '+money(p.monto)+', '+p.corto)}chime();setTimeout(()=>say('Recibiste '+soles(p.monto)+' de '+p.corto.replace('.','')),500)}
  return true}
 /* Yape leído en este mismo celular: entra al instante, aunque no haya internet. Cuando llega de Supabase se une por la huella. */
 window.certoLocal=o=>{if(!neg||!o||!o.huella)return;add({id:'local-'+o.huella,huella:o.huella,monto:Number(o.monto),nombre:o.nombre||'',corto:shortName(o.nombre),codigo:o.codigo||null,f:o.formato||'A',at:o.en||Date.now(),late:false,raw:'',manual:false,prueba:!!o.prueba,local:true},{announce:true})};
