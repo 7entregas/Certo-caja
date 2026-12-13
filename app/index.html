@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#13233A">
+<title>Descargar Certo Lector</title>
+<meta name="description" content="Descarga Certo Lector para Android: lee tus Yapes reales al instante y los dice en voz alta.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500&family=Sofia+Sans+Extra+Condensed:wght@800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#13233A;--ink:#EEF2F8;--soft:#A3B6D2;--line:#22385A;--paper:#F1F3EE;--pink:#13233A;--pmut:#4A586B;--mark:#93BBF0;--ok:#5CCB8A;--ease:cubic-bezier(.23,1,.32,1)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{min-height:100vh;min-height:100svh;background:radial-gradient(120% 60% at 50% 0%,#24426B 0%,var(--bg) 60%,#0C1829 100%);color:var(--ink);font:17px/1.5 Geologica,system-ui,sans-serif;display:grid;place-items:center;padding:calc(env(safe-area-inset-top) + 28px) 20px calc(env(safe-area-inset-bottom) + 28px)}
+main{width:100%;max-width:420px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:500;font-size:18px}
+.brand svg{width:28px;height:28px;color:var(--mark)}
+h1{font-size:clamp(34px,9vw,44px);line-height:1.05;letter-spacing:-.03em;font-weight:500;margin:26px 0 10px}
+.lead{color:var(--soft);margin:0 0 26px}
+.tk{background:var(--paper);color:var(--pink);border-radius:18px 18px 0 0;padding:22px 22px 32px;
+ -webkit-mask:linear-gradient(#000,#000) top/100% calc(100% - 10px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/18px 10px repeat-x;
+ mask:linear-gradient(#000,#000) top/100% calc(100% - 10px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/18px 10px repeat-x}
+.dl{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;border-radius:14px;background:var(--pink);color:var(--paper);font-weight:500;font-size:18px;text-decoration:none;transition:transform 160ms var(--ease)}
+.dl:active{transform:scale(.97)}
+.dl:focus-visible{outline:3px solid #2F5FB3;outline-offset:3px}
+.dl svg{width:22px;height:22px}
+.meta{text-align:center;color:var(--pmut);font-size:13.5px;margin-top:10px}
+hr{border:0;border-top:1.5px dashed #C4CBD3;margin:20px 0 16px}
+ol{margin:0;padding:0;list-style:none;counter-reset:p}
+li{counter-increment:p;display:grid;grid-template-columns:26px 1fr;gap:10px;padding:7px 0;font-size:15.5px;line-height:1.45}
+li::before{content:counter(p);width:24px;height:24px;border-radius:50%;background:var(--pink);color:var(--paper);font-size:13px;display:grid;place-items:center;margin-top:1px}
+li b{font-weight:500}
+.ios{display:none;background:#1C3A5E;border-radius:14px;padding:14px 16px;margin-bottom:16px;font-size:15px}
+.ios.on{display:block}
+.help{margin-top:22px;text-align:center;color:var(--soft);font-size:14.5px}
+.help a{color:var(--mark)}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M31 10.5A14 14 0 1 0 33 26"/><path d="M14 20.5l5 5L33 11"/></svg>Certo</div>
+  <h1>Descarga Certo Lector</h1>
+  <p class="lead">Va en el celular Android donde recibes tus Yapes. Lee cada Yape real al instante y lo dice en voz alta.</p>
+  <div class="ios" id="ios">Estás en un iPhone. Certo Lector funciona solo en Android: abre esta página en el celular Android del negocio.</div>
+  <div class="tk">
+    <a class="dl" href="https://github.com/7entregas/Certo-caja/releases/latest/download/certo-lector.apk" download>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Descargar para Android</a>
+    <div class="meta">Última versión · Android 8 o superior</div>
+    <hr>
+    <ol>
+      <li><span>Toca <b>Descargar para Android</b> y espera a que termine.</span></li>
+      <li><span>Abre el archivo <b>certo-lector.apk</b> y toca <b>Instalar</b>. Si ya tienes Certo, dirá <b>Actualizar</b>.</span></li>
+      <li><span>Si Android pregunta, permite <b>instalar desde Chrome</b> y vuelve atrás.</span></li>
+      <li><span>Abre <b>Certo Lector</b> y entra con el correo y la contraseña de tu caja.</span></li>
+    </ol>
+  </div>
+  <p class="help">¿Necesitas ayuda? Escríbenos a <a href="mailto:certo.soporte@gmail.com">certo.soporte@gmail.com</a></p>
+</main>
+<script>
+if(/iPhone|iPad|iPod/.test(navigator.userAgent))document.getElementById('ios').classList.add('on');
+</script>
+</body>
+</html>

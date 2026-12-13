@@ -13,6 +13,7 @@
 | Firma fija | ✅ Desde v3 |
 | Panel de soporte | ✅ Base lista (migración 009, 13/12) y página `soporte.html` probada con datos simulados. ⏳ Crear la cuenta certo.soporte en Supabase y darle acceso; la ficha del celular llega con la v7 |
 | Dirección propia | ✅ DNS listo: `certo.7entregas.pe` → GitHub (13/12). Caja movida a `/caja/`; la app v7 ya apunta ahí. ✅ Publicado (13/12), DNS comprobado por GitHub, URL de Supabase Auth cambiada. ⏳ GitHub emitiendo el certificado: luego marcar "Enforce HTTPS" y recién instalar la v7 en el Redmi |
+| Descarga de la app | ✅ https://certo.7entregas.pe/app (13/12): botón al último APK y pasos de instalación; en iPhone avisa que es solo para Android |
 | Documentación | ✅ Este repositorio (12/12) |
 
 ## Pruebas pendientes (siguiente sesión)

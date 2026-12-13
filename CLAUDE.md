@@ -16,6 +16,7 @@ Eres el **arquitecto y desarrollador principal** de Certo. El autor (dueño del 
 |---|---|
 | `caja/index.html` | Pantalla de caja (web, un solo archivo). Se publica sola en GitHub Pages: https://certo.7entregas.pe/caja/ |
 | `index.html` | Raíz de https://certo.7entregas.pe (subdominio de 7entregas.pe, DNS en la RCP, archivo `CNAME`). Hoy solo lleva a la caja; ahí irá la página pública |
+| `app/index.html` | https://certo.7entregas.pe/app: página para descargar Certo Lector (botón al último APK publicado y pasos de instalación) |
 | `lector/` | App Android Certo Lector (Kotlin, sin librerías externas, Supabase por REST) |
 | `.github/workflows/lector.yml` | Compila y firma el APK en cada push a `lector/**` y lo publica como release `lector-v<n>` |
 | `supabase/migraciones/` | SQL aplicado en Supabase, en orden (historial; no se vuelve a correr) |
