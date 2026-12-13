@@ -162,6 +162,8 @@ with sync_playwright() as p:
     tb = pl.locator('.tabbar').bounding_box()
     check('Laptop: el menú va en una columna a la izquierda', tb and tb['width'] < 160 and tb['height'] > 500, tb)
     check('Laptop: la lista de pagos se ve sin abrirla', pl.locator('#hl').is_visible() and '31.00' in pl.inner_text('#hl'), pl.inner_text('#hl'))
+    gap = pl.evaluate("(()=>{const l=document.getElementById('hl'),m=l.querySelector('.rw .m');if(!m)return -1;return Math.round(l.getBoundingClientRect().right-m.getBoundingClientRect().right)})()")
+    check('Laptop: los montos no quedan bajo la barra de deslizar', gap >= 14, gap)
     check('Laptop: la pantalla Caja no muestra el total', 'S/' not in pl.inner_text('#hSub'), pl.inner_text('#hSub'))
     pl.evaluate("document.querySelector('.tabbar button[data-tab=cierre]').click()")
     pl.wait_for_timeout(700)
