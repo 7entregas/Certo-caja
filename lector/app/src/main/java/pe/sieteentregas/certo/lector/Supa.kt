@@ -55,6 +55,21 @@ object Supa {
         return null
     }
 
+    /**
+     * Sesión aparte para la caja web dentro de la app. No se comparte la del lector: si la caja
+     * renovara el mismo token, el lector perdería su sesión. Se guarda hasta que la caja la tome.
+     */
+    fun sesionCaja(c: Context, email: String, pass: String) {
+        try {
+            val b = JSONObject().put("email", email).put("password", pass).toString()
+            val r = http("POST", "/auth/v1/token?grant_type=password", b, null)
+            if (r.code != 200) return
+            val j = JSONObject(r.body)
+            if (!j.has("expires_at")) j.put("expires_at", System.currentTimeMillis() / 1000 + j.optLong("expires_in", 3600))
+            Store.setStr(c, "webSesion", j.toString())
+        } catch (_: Exception) {}
+    }
+
     /** Token vigente; lo renueva si está por vencer. */
     @Synchronized
     fun token(c: Context): String? {

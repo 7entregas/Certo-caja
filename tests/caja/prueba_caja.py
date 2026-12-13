@@ -116,6 +116,31 @@ with sync_playwright() as p:
 
     pg.screenshot(path=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'caja.png'))
     check('Sin errores de JavaScript en la página', not errores, errores)
+
+    # 8. dentro de la app Certo Lector (?app=lector): voz y Yapes locales los pone la app
+    pa = b.new_page(viewport={'width': 390, 'height': 844})
+    err2 = []
+    pa.on('pageerror', lambda e: err2.append(str(e)))
+    pa.add_init_script("window.__DICHO=[];window.CertoApp={decir:x=>__DICHO.push(x),ajustes:()=>{},prueba:()=>{},salir:()=>{},lugar:()=>'bolsillo',version:()=>'1.0.7',abrir:()=>{}}")
+    pa.route('**/*', ruta)
+    pa.goto(f'http://127.0.0.1:{port}/index.html?app=lector')
+    pa.wait_for_timeout(1500)
+    for sel in ['#gPlay', '#gYes', '#gOk']:  # revisión de inicio, como lo haría el negocio
+        pa.wait_for_selector(sel, state='visible', timeout=8000); pa.click(sel); pa.wait_for_timeout(400)
+    pa.wait_for_timeout(1200); pa.locator('#gBody button:visible').first.click(); pa.wait_for_timeout(600)
+    check('App: la prueba de sonido usa la voz de la app', any('Caja lista' in x for x in pa.evaluate("__DICHO")), pa.evaluate("__DICHO"))
+    pa.evaluate("certoLocal({huella:'yape-loc1',monto:18.5,nombre:'Rosa Qui*',codigo:'741',formato:'A',en:Date.now(),prueba:false})")
+    pa.wait_for_timeout(900)
+    check('App: el Yape leído en el celular sale al instante', '18.50' in pa.inner_text('#pAmt') and 'Yape recibido' in pa.inner_text('#pTag'), pa.inner_text('#pAmt'))
+    check('App: la voz la dice la app', any('Recibiste' in x for x in pa.evaluate("__DICHO")), pa.evaluate("__DICHO"))
+    pa.evaluate("__insertPago({monto:18.5,nombre:'Rosa Qui*',codigo:'741',huella:'yape-loc1'})")
+    pa.wait_for_timeout(1200)
+    n = pa.inner_text('#hl').count('18.50')
+    check('App: al llegar de Supabase no se duplica', n == 1, pa.inner_text('#hl'))
+    check('App: queda con el id de Supabase', not pa.evaluate("document.getElementById('pay').dataset.id").startswith('local-'), pa.evaluate("document.getElementById('pay').dataset.id"))
+    check('App: una sola voz por pago', sum('Recibiste' in x for x in pa.evaluate("__DICHO")) == 1, pa.evaluate("__DICHO"))
+    check('App: el estado dice Leyendo Yape', pa.inner_text('#s2') == 'Leyendo Yape', pa.inner_text('#s2'))
+    check('App: sin errores de JavaScript', not err2, err2)
     b.close()
 
 print('\nRESULTADO:', 'TODO OK' if not fallas else f'{len(fallas)} fallas')

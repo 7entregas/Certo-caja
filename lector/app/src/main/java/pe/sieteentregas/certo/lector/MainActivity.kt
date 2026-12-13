@@ -2,9 +2,6 @@ package pe.sieteentregas.certo.lector
 
 import android.Manifest
 import android.app.Activity
-import android.app.Notification
-import android.app.NotificationChannel
-import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -27,7 +24,6 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import kotlin.random.Random
 
 /** Pantalla del lector: ingreso, permisos, estado y prueba. Colores de Certo (azul noche). */
 class MainActivity : Activity() {
@@ -57,8 +53,8 @@ class MainActivity : Activity() {
         sv.addView(root)
         setContentView(sv)
         mostrar()
-        if (Store.loggedIn(this) && Store.str(this, "modo") == "mostrador" && !intent.getBooleanExtra("ajustes", false)) {
-            startActivity(Intent(this, Mostrador::class.java)); finish()
+        if (Store.loggedIn(this) && !intent.getBooleanExtra("ajustes", false)) {
+            startActivity(Intent(this, Caja::class.java)); finish()
         }
     }
 
@@ -134,9 +130,10 @@ class MainActivity : Activity() {
             b.isEnabled = false; b.text = "Ingresando…"
             Thread {
                 val r = Supa.login(this, e, p)
+                if (r == null) Supa.sesionCaja(this, e, p)
                 ui.post {
                     b.isEnabled = true; b.text = "Ingresar"
-                    if (r != null) err.text = r else { mostrar(); reparar() }
+                    if (r != null) err.text = r else { reparar(); startActivity(Intent(this, Caja::class.java)); finish() }
                 }
             }.start()
         }
@@ -150,6 +147,7 @@ class MainActivity : Activity() {
     }
 
     private fun panel() {
+        root.addView(boton("Volver a la caja", true) { startActivity(Intent(this, Caja::class.java)); finish() })
         root.addView(texto(Store.str(this, "negNombre") ?: "", 22f, bold = true, top = 18))
         root.addView(texto(Store.str(this, "email") ?: "", 14f, soft))
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -159,9 +157,9 @@ class MainActivity : Activity() {
         root.addView(texto("¿Dónde está este celular?", 18f, bold = true, top = 22))
         val modo = Store.str(this, "modo") ?: "bolsillo"
         root.addView(boton((if (modo == "mostrador") "✓ " else "") + "En el mostrador, cargando", modo == "mostrador") {
-            Store.setStr(this, "modo", "mostrador"); startActivity(Intent(this, Mostrador::class.java)); finish()
+            Store.setStr(this, "modo", "mostrador"); mostrar()
         })
-        root.addView(texto("Muestra los pagos en grande encima del bloqueo y dice cada pago con voz. La pantalla queda prendida mientras carga.", 14f, soft, top = 4))
+        root.addView(texto("La caja se ve encima del bloqueo y dice cada pago con voz. La pantalla queda prendida mientras carga.", 14f, soft, top = 4))
         root.addView(boton((if (modo != "mostrador") "✓ " else "") + "En el bolsillo", modo != "mostrador") {
             Store.setStr(this, "modo", "bolsillo"); mostrar()
         })
@@ -176,7 +174,7 @@ class MainActivity : Activity() {
         root.addView(boton("Quitar el ahorro de batería para Certo", false) { quitarAhorro() })
         root.addView(boton("Enviar notificación de prueba", true) { prueba() })
         root.addView(texto("En Samsung: Ajustes → Batería → Límites de uso en segundo plano → Apps que nunca se suspenden → agrega Certo Lector.\n\nEn Xiaomi o Redmi: Ajustes → Aplicaciones → Autoencendido → activa Certo Lector; y en Certo Lector → Ahorro de batería → Sin restricciones.", 14f, soft, top = 18))
-        root.addView(boton("Cerrar sesión", false) { Guardia.detener(this); Store.logout(this); mostrar() })
+        root.addView(boton("Cerrar sesión", false) { Guardia.detener(this); Store.logout(this); android.webkit.WebStorage.getInstance().deleteAllData(); mostrar() })
         val ver = try { packageManager.getPackageInfo(packageName, 0).versionName } catch (_: Exception) { "" }
         root.addView(texto("Versión $ver", 12f, soft, top = 18).apply { gravity = Gravity.CENTER })
     }
@@ -243,26 +241,6 @@ class MainActivity : Activity() {
     }
 
     private fun prueba() {
-        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
-            return
-        }
-        val nm = getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel("prueba", "Pruebas de Certo", NotificationManager.IMPORTANCE_DEFAULT))
-        val montos = listOf("3.50", "12.50", "20", "35", "45.80")
-        val nombres = listOf("Maria Lop*", "Juan Men*", "Rosa Qui*")
-        val txt = if (Random.nextBoolean())
-            "${nombres.random()} te envió un pago por S/ ${montos.random()}. El cód. de seguridad es: ${Random.nextInt(100, 999)}"
-        else
-            "Yape! ANA ROJAS VARGAS te envió un pago por S/ ${montos.random()}"
-        val n = Notification.Builder(this, "prueba")
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setContentTitle("Prueba de Certo")
-            .setContentText(txt)
-            .setStyle(Notification.BigTextStyle().bigText(txt))
-            .addExtras(Bundle().apply { putBoolean("certo_prueba", true) })
-            .setAutoCancel(true)
-            .build()
-        nm.notify(Random.nextInt(1000, 99999), n)
+        if (!Prueba.enviar(this) && Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
     }
 }

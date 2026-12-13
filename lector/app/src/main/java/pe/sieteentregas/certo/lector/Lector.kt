@@ -94,7 +94,7 @@ class Lector : NotificationListenerService() {
             .put("texto_original", usado)
         Store.enqueue(this, o)
         Store.setStr(this, "ultimoPago", (if (prueba) "Prueba: " else "") + "S/ " + String.format("%.2f", pago.monto) + " de " + pago.nombre + ", " + Store.hora(sbn.postTime))
-        Store.guardarUltimo(this, huella, pago.monto, pago.nombre, pago.codigo, sbn.postTime, prueba)
+        Store.guardarUltimo(this, huella, pago.monto, pago.nombre, pago.codigo, sbn.postTime, prueba, pago.formato)
         val app = applicationContext
         Thread { try { Trabajo.subirCola(app) } catch (_: Exception) {} }.start()
     }

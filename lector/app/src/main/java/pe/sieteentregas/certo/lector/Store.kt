@@ -22,8 +22,8 @@ object Store {
     fun logout(c: Context) = p(c).edit().clear().apply()
 
     /** Último pago leído, para la pantalla del modo mostrador. */
-    fun guardarUltimo(c: Context, huella: String, monto: Double, nombre: String, codigo: String?, en: Long, prueba: Boolean) {
-        p(c).edit()
+    fun guardarUltimo(c: Context, huella: String, monto: Double, nombre: String, codigo: String?, en: Long, prueba: Boolean, formato: String = "A") {
+        p(c).edit().putString("uFormato", formato)
             .putString("uHuella", huella).putFloat("uMonto", monto.toFloat()).putString("uNombre", nombre)
             .putString("uCodigo", codigo).putLong("uEn", en).putBoolean("uPrueba", prueba).apply()
     }

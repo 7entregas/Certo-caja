@@ -23,6 +23,11 @@
             </intent-filter>
         </activity>
         <activity
+            android:name=".Caja"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode" />
+        <activity
             android:name=".Mostrador"
             android:exported="false"
             android:launchMode="singleTask"

@@ -464,10 +464,12 @@ const flag=(k,on)=>{if(on)B.dataset[k]='';else delete B.dataset[k]};
 const cap=w=>w?w.charAt(0).toUpperCase()+w.slice(1).toLowerCase():'';
 const shortName=n=>{const w=String(n||'').replace(/\*/g,'').trim().split(/\s+/).filter(Boolean);if(!w.length)return'Sin nombre';return w.length>1?cap(w[0])+' '+w[1].charAt(0).toUpperCase()+'.':cap(w[0])};
 const norm=x=>String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\*/g,'').toLowerCase();
-const mapP=(r,late)=>({id:r.id,monto:Number(r.monto),nombre:r.nombre||'',corto:shortName(r.nombre),codigo:r.codigo,f:r.formato,at:new Date(r.recibido_en).getTime(),late:!!late,raw:r.texto_original||'',manual:!!r.manual,prueba:/^prueba-/.test(r.huella||'')});
+const mapP=(r,late)=>({id:r.id,huella:r.huella||'',monto:Number(r.monto),nombre:r.nombre||'',corto:shortName(r.nombre),codigo:r.codigo,f:r.formato,at:new Date(r.recibido_en).getTime(),late:!!late,raw:r.texto_original||'',manual:!!r.manual,prueba:/^prueba-/.test(r.huella||'')});
 const reales=l=>l.filter(p=>!p.prueba);
 const todayStart=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
 
+/* Dentro de la app Certo Lector: la voz y lo propio del celular los pone la app (puente CertoApp). */
+const APP=new URLSearchParams(location.search).get('app')==='lector'&&!!window.CertoApp;
 let sb=null;try{sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true}})}catch(e){}
 let tema=store.get('tema','azul'),soundPref=store.get('sound','1')==='1',sound=false,big=store.get('big','0')==='1';
 B.dataset.tema=tema;flag('big',big);
@@ -477,7 +479,7 @@ let conn='ok',lastCheck=Date.now(),downSince=null;
 /* sonido y voz */
 let AC=null;
 function tone(seq){if(!sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();let t=AC.currentTime;for(const[f,d,ty,v]of seq){const o=AC.createOscillator(),g=AC.createGain();o.type=ty||'sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v||.18,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.05);t+=d*.8}}catch(e){}}
-function say(x){if(!sound||!('speechSynthesis'in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x);u.lang='es-PE';const v=speechSynthesis.getVoices().find(v=>/^es/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function say(x){if(!sound)return;if(APP){try{CertoApp.decir(x)}catch(e){}return}if(!('speechSynthesis'in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x);u.lang='es-PE';const v=speechSynthesis.getVoices().find(v=>/^es/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 const chime=()=>tone([[784,.22],[1175,.42]]);
 const soles=n=>{const e=Math.floor(n),c=Math.round((n-e)*100);return e+(e===1?' sol':' soles')+(c?' con '+c:'')};
 const hace=ms=>{const m=Math.floor(ms/60000);return m<1?'hace un momento':m===1?'hace 1 minuto':'hace '+m+' minutos'};
@@ -502,7 +504,7 @@ function revisarLector(){const n=lectorAhora();if(n===lectorEst)return;const ant
  else if(antes==='bad'&&n==='ok'){clearInterval(alarmT);toast('El lector de pagos volvió');tone([[660,.18],[990,.3]]);say('El lector de pagos volvió.');loadCierreSoon()}}
 function paint(){B.dataset.conn=conn;flag('alert',conn==='red'||lectorEst==='bad');
  $('d1').className='dot '+(conn==='ok'?'':conn==='amb'?'amb':'bad');$('s1').textContent=conn==='ok'?'En línea':conn==='amb'?'Verificando':'Sin conexión';
- $('d2').className='dot '+(lectorEst==='none'?'off':lectorEst==='ok'?'':lectorEst==='rest'?'amb':'bad');$('s2').textContent=lectorEst==='bad'?'Lector sin señal':lectorEst==='rest'?'Lector en reposo':'Lector';
+ $('d2').className='dot '+(lectorEst==='none'?'off':lectorEst==='ok'?'':lectorEst==='rest'?'amb':'bad');$('s2').textContent=lectorEst==='bad'?(APP?'Sin leer Yape':'Lector sin señal'):lectorEst==='rest'?'Lector en reposo':(APP?'Leyendo Yape':'Lector');
  if(conn==='red'){$('aH').textContent='Sin conexión';$('aS').textContent='Los pagos no se muestran aquí hasta que vuelva la conexión. Te avisaremos cuando vuelva.'}
  else{$('aH').textContent='El lector de pagos no responde';$('aS').textContent='Revisa que el teléfono lector esté prendido, con batería e internet, y que Certo Lector siga activo. Te avisaremos cuando vuelva.'}
  tick()}
@@ -541,11 +543,14 @@ function showPay(p){$('pTag').textContent=p.prueba?'Prueba. No es un pago real':
  const c=$('pCod');if(p.codigo){$('pCodL').textContent='Código de seguridad';c.textContent=p.codigo;c.className='num'}else{$('pCodL').textContent='Sin código';c.textContent='Revisa el nombre completo';c.className='nc'}
  const v=$('pay');if(p.late)v.dataset.late='';else delete v.dataset.late;if(p.prueba)v.dataset.prueba='';else delete v.dataset.prueba;v.dataset.id=p.id;v.classList.remove('in');void v.offsetWidth;v.classList.add('in');
  B.dataset.view='pay';clearTimeout(payT);payT=setTimeout(()=>{B.dataset.view='rest'},20000)}
-function add(p,{announce,late}={}){if(!p||ids.has(p.id))return false;ids.add(p.id);p.late=!!late;pagos.unshift(p);pagos.sort((a,b)=>b.at-a.at);renderHist(p.id);tick();
+function add(p,{announce,late}={}){if(!p||ids.has(p.id))return false;
+ if(p.huella){const o=pagos.find(x=>x.huella===p.huella);if(o){if(o.local&&!p.local){ids.add(p.id);o.id=p.id;o.local=false;if($('pay').dataset.id==='local-'+p.huella)$('pay').dataset.id=p.id;renderHist()}return false}}ids.add(p.id);p.late=!!late;pagos.unshift(p);pagos.sort((a,b)=>b.at-a.at);renderHist(p.id);tick();
  if(Array.isArray(hist)&&!hist.some(x=>x.id===p.id)){hist.unshift(p);hist.sort((a,b)=>b.at-a.at)}
  if(B.dataset.tab==='hist')renderAll();if(B.dataset.tab==='cierre')renderCierre();
- if(announce&&B.dataset.alert===undefined){showPay(p);if(p.prueba){if(B.dataset.tab!=='caja')toast('Prueba recibida: S/ '+money(p.monto)+'. No es un pago real');chime();setTimeout(()=>say('Esto es una prueba. No es un pago real.'),500);return true}if(modo==='turnos'&&!turno)setTimeout(()=>toast('Llegó un pago y no hay turno abierto'),1200);else if(modo==='dia'&&!turno)loadCierreSoon();if(B.dataset.tab!=='caja'){flag('newpay',true);toast('Pago recibido: S/ '+money(p.monto)+', '+p.corto)}chime();setTimeout(()=>say('Recibiste '+soles(p.monto)+' de '+p.corto.replace('.','')),500)}
+ if(announce&&(B.dataset.alert===undefined||p.local)){showPay(p);if(p.prueba){if(B.dataset.tab!=='caja')toast('Prueba recibida: S/ '+money(p.monto)+'. No es un pago real');chime();setTimeout(()=>say('Esto es una prueba. No es un pago real.'),500);return true}if(modo==='turnos'&&!turno)setTimeout(()=>toast('Llegó un pago y no hay turno abierto'),1200);else if(modo==='dia'&&!turno)loadCierreSoon();if(B.dataset.tab!=='caja'){flag('newpay',true);toast('Pago recibido: S/ '+money(p.monto)+', '+p.corto)}chime();setTimeout(()=>say('Recibiste '+soles(p.monto)+' de '+p.corto.replace('.','')),500)}
  return true}
+/* Yape leído en este mismo celular: entra al instante, aunque no haya internet. Cuando llega de Supabase se une por la huella. */
+window.certoLocal=o=>{if(!neg||!o||!o.huella)return;add({id:'local-'+o.huella,huella:o.huella,monto:Number(o.monto),nombre:o.nombre||'',corto:shortName(o.nombre),codigo:o.codigo||null,f:o.formato||'A',at:o.en||Date.now(),late:false,raw:'',manual:false,prueba:!!o.prueba,local:true},{announce:true})};
 $('pay').onclick=()=>openDetail($('pay').dataset.id);
 $('pay').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openDetail($('pay').dataset.id)}};
 
@@ -862,11 +867,13 @@ const temaN=()=>temas.find(t=>t[0]===tema)[1];
 const initials=n=>String(n||'C').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('');
 function mainHTML(){const ok=conn==='ok'&&lectorEst==='ok',est=lectorEst==='none'?'Lector sin instalar':ok?'Todo bien':conn!=='ok'?(conn==='amb'?'Verificando':'Sin conexión'):'Lector sin señal';
  return '<div class="idn"><div class="av">'+esc(initials(neg&&neg.nombre))+'</div><div><b>'+esc(neg?neg.nombre:'Certo')+'</b><span class="ist"><span class="dot'+(ok?'':conn==='red'||lectorEst==='bad'?' bad':' amb')+'"></span>Pantalla de caja, '+(ok?'todo bien':est.toLowerCase())+'</span></div></div>'+
- '<div class="grp"><h3>Cada día</h3><div class="list">'+row('revision','chk','Revisión de inicio','')+row('estado','wifi','Estado de Certo',est)+row('pruebas','test','Pagos de prueba','')+'</div></div>'+
- '<div class="grp"><h3>Tu negocio</h3><div class="list">'+row('cierrecfg','ppl','Quién atiende la caja',modoNombre(modo)+(modoTemp?', hoy':''))+row('descargar','dl','Descargar pagos','Excel o CSV')+'</div></div>'+
+ '<div class="grp"><h3>Cada día</h3><div class="list">'+row('revision','chk','Revisión de inicio','')+(APP?row('permisos','chk','Permisos',''):'')+row('estado','wifi','Estado de Certo',est)+(APP?row('appPrueba','test','Enviar un pago de prueba',''):row('pruebas','test','Pagos de prueba',''))+'</div></div>'+
+ '<div class="grp"><h3>Tu negocio</h3><div class="list">'+row('cierrecfg','ppl','Quién atiende la caja',modoNombre(modo)+(modoTemp?', hoy':''))+(APP?row('celular','phone','Este celular',appLugar()):row('descargar','dl','Descargar pagos','Excel o CSV'))+'</div></div>'+
  '<div class="grp"><h3>Pantalla</h3><div class="list">'+row('apar','pal','Apariencia',temaN())+row('sonido','snd','Sonido y voz',sound?'Activado':'Apagado')+'</div></div>'+
  '<div class="grp"><h3>Ayuda</h3><div class="list">'+row('ayuda','help','Ayuda por WhatsApp','')+row('legal','doc','Privacidad y términos','')+'</div></div>'+
- '<div class="grp"><h3>Cuenta</h3><div class="list">'+row('salir','out','Salir de la caja','','out')+'</div></div><p class="foot">Certo 1.0</p>'}
+ '<div class="grp"><h3>Cuenta</h3><div class="list">'+row('salir','out',APP?'Cerrar sesión':'Salir de la caja','','out')+'</div></div><p class="foot">'+(APP?'Certo Lector '+appVer():'Certo 1.0')+'</p>'}
+const appLugar=()=>{try{return CertoApp.lugar()==='mostrador'?'En el mostrador':'En el bolsillo'}catch(e){return ''}};
+const appVer=()=>{try{return CertoApp.version()}catch(e){return ''}};
 const backB='<button class="back" type="button" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Ajustes</button>';
 const subs={
  cierrecfg:()=>'<h2>Quién atiende la caja</h2><p class="lead">'+(modoTemp?'Hoy está en <b>'+modoNombre(modo)+'</b>. Mañana vuelve a '+modoNombre(modoBase)+'.':'Está configurada como <b>'+modoNombre(modo)+'</b>.')+'</p>'+modoHTML(false)+'<button class="pbtn" type="button" data-savemodo>Guardar</button><p class="note">Si cambias a turnos con la caja del día abierta, ciérrala primero y luego abre el turno de quien te ayuda.</p>',
@@ -895,7 +902,9 @@ $('dBody').addEventListener('click',e=>{
  const se=e.target.closest('[data-simev]');if(se){simEvento(se.dataset.simev,se);return}
  const m=e.target.closest('[data-go]');if(!m)return;const k=m.dataset.go;
  if(k==='descargar'){closeLayer(true);setTimeout(openDescarga,150);return}
- if(k==='salir'){closeLayer();setTimeout(()=>ask('¿Salir de la caja?','La pantalla dejará de mostrar y anunciar los pagos hasta que vuelvas a ingresar con la cuenta del negocio.','Salir',async()=>{if(chan)sb.removeChannel(chan);await sb.auth.signOut();location.reload()}),200)}
+ if(APP&&(k==='permisos'||k==='celular')){closeLayer(true);CertoApp.ajustes();return}
+ if(APP&&k==='appPrueba'){closeLayer();CertoApp.prueba();toast('Prueba enviada. Llegará como un Yape');return}
+ if(k==='salir'){closeLayer();setTimeout(()=>ask(APP?'¿Cerrar sesión?':'¿Salir de la caja?',APP?'Este celular dejará de leer los Yapes hasta que vuelvas a ingresar con la cuenta del negocio.':'La pantalla dejará de mostrar y anunciar los pagos hasta que vuelvas a ingresar con la cuenta del negocio.',APP?'Cerrar sesión':'Salir',async()=>{if(chan)sb.removeChannel(chan);await sb.auth.signOut();if(APP){CertoApp.salir();return}location.reload()}),200)}
  else if(k==='revision'){closeLayer();setTimeout(openGate,250)}
  else if(subs[k]){if(k==='cierrecfg')cajTmp=cajeros.slice();goSub(k)}});
 
