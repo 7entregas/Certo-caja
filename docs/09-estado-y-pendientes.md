@@ -1,6 +1,6 @@
 # 09 · Estado y pendientes
 
-*Corte: 13/12/2026 (Lima).*
+*Corte: 12/12/2026 (Lima).*
 
 ## Avance
 | Área | Estado |
@@ -21,8 +21,8 @@
 4. Medir huecos entre señales y batería consumida. Repetir con **"En el mostrador, cargando"**.
 5. Con los datos, calibrar los umbrales 90 s / 5 min de la caja.
 
-**Medición 1 (13/12, 20:43–20:53, Redmi 13 bloqueado, modo Bolsillo, cargando):** señal cada ~61 s, intervalo máximo ≤ 109 s, 0 cortes > 150 s. Ojo: cargando, Android no entra en sueño profundo (Doze), así que esto vale para el caso "mostrador cargando", no para el bolsillo real.
-**Medición 2 (noche 13→14/12, mismo estado, cargando):** revisar cortes en `eventos` (tipo `lector`) a la mañana.
+**Medición 1 (12/12, 20:43–20:53, Redmi 13 bloqueado, modo Bolsillo, cargando):** señal cada ~61 s, intervalo máximo ≤ 109 s, 0 cortes > 150 s. Ojo: cargando, Android no entra en sueño profundo (Doze), así que esto vale para el caso "mostrador cargando", no para el bolsillo real.
+**Medición 2 (noche 12→13/12, mismo estado, cargando):** desde las 22:53 un registro temporal (`latidos_log`, migración 007) anota cada señal. A las 22:45–22:50 la señal llegaba cada 61 s. Revisar en la mañana el hueco más largo y luego **borrar el registro** (instrucciones al final de la migración 007).
 **Falta:** bolsillo real = desenchufado 1–2 h quieto (ahí aparece Doze y puede espaciar las alarmas hasta ~9 min).
 
 Luego: **Yape real con v5** en el primer negocio piloto (el Redmi no tiene Yape).
@@ -31,8 +31,8 @@ Luego: **Yape real con v5** en el primer negocio piloto (el Redmi no tiene Yape)
 | # | Tarea | Prioridad |
 |---|---|---|
 | 1 | Prueba de bloqueo en el Redmi (arriba) | Alta |
-| 2 | Pantalla que se enciende con cada pago (tipo llamada) + diseño del Mostrador con el sistema de `06-diseno.md` (identidad ticket, menú y Cierre aprobados el 13/12; falta llevarlos a la caja web y al APK, y la boleta en estilo ticket) | Alta |
-| 3 | Aviso cuando llegue un Yape que no se pudo leer: ✅ evento `no_leido` en Supabase + caja (13/12, app por instalar). ⏳ Correo a certo.soporte@gmail.com (falta servicio de envío) | Alta, antes del piloto |
+| 2 | Pantalla que se enciende con cada pago (tipo llamada) + diseño del Mostrador con el sistema de `06-diseno.md` (identidad ticket, menú y Cierre aprobados el 12/12; falta llevarlos a la caja web y al APK, y la boleta en estilo ticket) | Alta |
+| 3 | Aviso cuando llegue un Yape que no se pudo leer: ✅ evento `no_leido` en Supabase + caja (12/12, app por instalar). ⏳ Correo a certo.soporte@gmail.com (falta servicio de envío) | Alta, antes del piloto |
 | 4 | Aviso "Hay una versión nueva" en la app | Media |
 | 5 | Guía del piloto: "Permitir ajustes restringidos" y ajustes Xiaomi/Samsung | Antes del piloto |
 | 6 | Limpiar datos de prueba | Antes del piloto |
@@ -47,12 +47,12 @@ Luego: **Yape real con v5** en el primer negocio piloto (el Redmi no tiene Yape)
 ## Deuda técnica (revisión del arquitecto, 12/12)
 | Tema | Riesgo | Propuesta |
 |---|---|---|
-| ~~`negocios` en la publicación de tiempo real~~ | — | ✅ 13/12, migración 006 |
+| ~~`negocios` en la publicación de tiempo real~~ | — | ✅ 12/12, migración 006 |
 | Lector y pantallas comparten la misma cuenta | Medio: alguien con la sesión de una pantalla podría insertar un pago por REST | Rol/llave separada para el lector o marcar en el servidor el origen del pago |
 | `index.html` de ~940 líneas en un archivo | Mantenimiento | Separar en módulos cuando se rediseñe |
-| ~~Sin pruebas automáticas del lector (Parser)~~ | — | ✅ 13/12: `tests/lector/` (18 casos, formatos A y B reales del 06/12) y `pruebas-lector.yml` en Actions |
-| ~~`lector.yml` publicaba el APK con cualquier push a `lector/**` en cualquier rama~~ | — | ✅ 13/12: solo desde `main`, solo si cambia `lector/**` y solo si pasa la prueba de lectura |
-| Avisos no reconocidos solo en el celular | — | ✅ Se suben como evento (13/12); falta el correo |
-| Nombres reales en los pagos simulados de la caja (historial de git) | Bajo: ya no están en el archivo actual (13/12), siguen en commits viejos | Aceptado; reescribir el historial no vale el riesgo |
+| ~~Sin pruebas automáticas del lector (Parser)~~ | — | ✅ 12/12: `tests/lector/` (18 casos, formatos A y B reales del 06/12) y `pruebas-lector.yml` en Actions |
+| ~~`lector.yml` publicaba el APK con cualquier push a `lector/**` en cualquier rama~~ | — | ✅ 12/12: solo desde `main`, solo si cambia `lector/**` y solo si pasa la prueba de lectura |
+| Avisos no reconocidos solo en el celular | — | ✅ Se suben como evento (12/12); falta el correo |
+| Nombres reales en los pagos simulados de la caja (historial de git) | Bajo: ya no están en el archivo actual (12/12), siguen en commits viejos | Aceptado; reescribir el historial no vale el riesgo |
 | Confirmación de correo apagada | Cuentas con correos falsos | SMTP propio antes de vender |
 | Sin copias de seguridad (plan gratis) | Pérdida de datos | Plan Pro con ventas; mientras, el dueño descarga CSV |

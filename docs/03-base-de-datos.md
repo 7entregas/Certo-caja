@@ -78,7 +78,7 @@ codigo PK, nota, usado_por → auth.users, usado_en, creado_en. **Sin políticas
 | `rls_auto_enable()` | Función de Supabase (no la creamos nosotros) |
 
 ## Tiempo real (publicación `supabase_realtime`)
-Tablas: pagos, turnos, cierres, eventos. `negocios` se quitó el 13/12 (migración 006): la señal del lector va por consulta y nadie escuchaba esos mensajes.
+Tablas: pagos, turnos, cierres, eventos. `negocios` se quitó el 12/12 (migración 006): la señal del lector va por consulta y nadie escuchaba esos mensajes.
 
 ## Índices
 `pagos (negocio_id, huella)` único; `pagos_negocio_fecha (negocio_id, recibido_en desc)`; únicos de negocios.usuario_id y PK.
@@ -89,3 +89,6 @@ Tablas: pagos, turnos, cierres, eventos. `negocios` se quitó el 13/12 (migraci�
 
 ## Datos actuales (12/12)
 2 negocios de prueba, 45 pagos, 11 turnos, 11 cierres, 165 eventos, 1 de 6 invitaciones usada. **Limpiar antes del piloto.**
+
+
+**Temporal (12/12/2026):** tabla `latidos_log` + disparador `anotar_latido` en `negocios` (migración 007) para medir la noche del Redmi. Se borra después de la medición.

@@ -2,9 +2,9 @@
 
 Prototipo táctil (referencia oficial): https://claude.ai/artifact/UBTJdL5VRkc94Aa29EZmCM — versión 14. Al construir la pantalla dentro de la app Android se usan los mismos principios y componentes.
 
-**App Android (Certo Lector):** misma estructura y componentes; propuesta en https://claude.ai/artifact/371pkwrjZmEmvzM2JW5LeJ (13/12). Cambia solo: estado "Leyendo Yape" en vez de "Lector", hoja de estado de este teléfono, menú → Este celular y Permisos, "Cerrar sesión", y la pantalla que se enciende sola con cada pago.
+**App Android (Certo Lector):** misma estructura y componentes; propuesta en https://claude.ai/artifact/371pkwrjZmEmvzM2JW5LeJ (12/12). Cambia solo: estado "Leyendo Yape" en vez de "Lector", hoja de estado de este teléfono, menú → Este celular y Permisos, "Cerrar sesión", y la pantalla que se enciende sola con cada pago.
 
-## Identidad: ticket (aprobada 13/12/2026)
+## Identidad: ticket (aprobada 12/12/2026)
 Se eligió entre tres direcciones (ticket, sello, visor de caja registradora): https://claude.ai/artifact/9VzFrUsebxo2e4AkPNdV4f. Ganó **ticket, sin sello**.
 - **Números** (hora, montos, código) en **Sofia Sans Extra Condensed** 800, como un ticket impreso. Textos siguen en Geologica.
 - **Cada pago sale como un ticket de papel** (#F1F3EE, borde inferior dentado) desde una ranura arriba; baja en 0,9 s. El fondo **no** cambia de color al pagar.
@@ -40,7 +40,7 @@ Historial y Cierre se ven en todos los aparatos del negocio, **sin clave** (ej.:
 
 ## Cierre de caja
 - Modo "Por día" o "Por turnos" (lista de cajeros; "¿Quién atiende?" y caja inicial). Sin cierre manual → cierre automático a medianoche.
-- Orden de la pantalla (13/12, propuesta: https://claude.ai/artifact/76wtDLaPeZBQWHQQcz2NaX):
+- Orden de la pantalla (12/12, propuesta: https://claude.ai/artifact/76wtDLaPeZBQWHQQcz2NaX):
   1. **Avisos en una sola línea** con punto ámbar ("N avisos por revisar", "Ver"). Al tocar se abren: lector sin señal y Yape no leído ("Agregar pago" / "Revisado"), pago con retraso ("Ver detalle" / "Revisado").
   2. **Ticket del turno**: total en grande, "N pagos digitales", Yape y Desde Plin con cantidad y monto, caja inicial; arriba "Hasta HH:MM" (último pago).
   3. **Ventas por hora**: barras en tono apagado (no verde); la hora actual en claro.
@@ -50,7 +50,7 @@ Historial y Cierre se ven en todos los aparatos del negocio, **sin clave** (ej.:
 - Al terminar: "Turno cerrado. Buen trabajo, X", enviar por WhatsApp, deshacer 10 min, abrir turno. Diferencias en tono neutro.
 - Pendiente: boleta de cierre en estilo ticket.
 
-## Menú (orden aprobado 13/12/2026)
+## Menú (orden aprobado 12/12/2026)
 Arriba: identidad del negocio con una línea de estado (punto de color, "Leyendo Yape, en el mostrador"). Grupos:
 - **Cada día:** Revisión de inicio (caja) o Permisos (lector); Estado de Certo.
 - **Tu negocio:** Quién atiende la caja (por día / por turnos, cajeros); Descargar pagos; Este celular (solo lector).
