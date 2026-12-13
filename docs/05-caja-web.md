@@ -34,3 +34,12 @@ Huella `prueba-`: aviso ámbar "Prueba a las HH:MM. No es un pago real", voz "Es
 - Pasar al diseño completo de `06-diseno.md` donde aún no coincida.
 - Menú → Privacidad y términos; línea de aceptación al crear cuenta.
 - Aviso mensual para descargar respaldo.
+
+
+## Dentro de la app Certo Lector (`?app=lector`)
+Solo si la URL trae `?app=lector` **y** existe el puente `window.CertoApp` (la app lo pone):
+- La voz va por `CertoApp.decir` (la app usa su TTS).
+- `window.certoLocal({huella, monto, nombre, codigo, formato, en, prueba})`: la app pasa cada Yape leído en el celular; se muestra al instante (aunque haya alerta de conexión). Cuando el mismo pago llega de Supabase se une por la **huella** (sin duplicar, sin segunda voz).
+- Estado: "Leyendo Yape" / "Sin leer Yape" en vez de "Lector".
+- Menú: Permisos y Este celular abren el panel de la app; "Enviar un pago de prueba" manda una notificación real de prueba; no hay "Descargar pagos" (se hace desde la caja en otro aparato); "Cerrar sesión" cierra también el lector.
+- Prueba automática: sección 8 de `tests/caja/prueba_caja.py`.

@@ -14,8 +14,13 @@
 | `Store.kt` | objeto | SharedPreferences `certo`: sesión, negocio, cola, último pago, modo |
 | `Guardia.kt` | Foreground service (specialUse) | Aviso fijo "Certo está protegiendo tus pagos". START_STICKY |
 | `Despertador.kt` | BroadcastReceiver | Alarma cada 60 s (exacta si hay permiso "Alarmas y recordatorios"; si no, inexacta). Wakelock 25 s. También arranca con BOOT_COMPLETED y MY_PACKAGE_REPLACED |
-| `Mostrador.kt` | Activity | Encima del bloqueo (`showWhenLocked`, `turnScreenOn`), pantalla prendida mientras carga. Nombre del negocio y hora; al llegar pago, monto grande 20 s + voz (TTS es-PE); pruebas en ámbar |
-| `MainActivity.kt` | Activity | Ingreso ("Correo registrado", "Regístrate" abre la caja web), estado de permisos, selector de modo, botón de alarmas, instrucciones Samsung/Xiaomi, autorreparación en `onResume` (si > 60 s sin señal, reactiva el componente y pide rebind) |
+| `Caja.kt` | Activity (WebView) | **Pantalla principal** desde la v7: abre la caja web `…/Certo-caja/?app=lector` (Historial, Caja, Cierre). Cada medio segundo revisa si el lector leyó un Yape y se lo pasa a la caja con `certoLocal(...)` (sale al instante, sin esperar a Supabase). Puente `CertoApp`: `decir` (voz con TTS de la app), `ajustes`, `prueba`, `salir`, `lugar`, `version`. En modo mostrador: encima del bloqueo y prendida mientras carga. Si la caja no carga (sin internet) abre el Mostrador. Atrás = minimizar |
+| `Mostrador.kt` | Activity | Pantalla nativa en **estilo ticket** (hora condensada; el pago sale como ticket de papel con borde dentado) + voz. Desde la v7 se usa **sin internet**: dice "Sin internet. Certo sigue leyendo tus Yapes" y cada 30 s prueba volver a la caja |
+| `Prueba.kt` | objeto | Notificación de prueba (mismo camino que un Yape real, marcada como prueba). La usan el panel y el menú de la caja |
+| `MainActivity.kt` | Activity | Con sesión abre la caja (`Caja`); con `ajustes` muestra el panel ("Volver a la caja", permisos, Este celular). Ingreso ("Correo registrado", "Regístrate" abre la caja web), estado de permisos, selector de modo, botón de alarmas, instrucciones Samsung/Xiaomi, autorreparación en `onResume` (si > 60 s sin señal, reactiva el componente y pide rebind) |
+
+## Sesión de la caja dentro de la app
+Al ingresar, la app pide **dos sesiones** con el mismo correo: una para el lector (REST) y otra para la caja web, que se guarda en `webSesion` y se pone en el `localStorage` de la caja la primera vez. No se comparte la del lector: si la caja renovara el mismo token, Supabase anularía la sesión del lector. Quien ya tenía sesión de una versión anterior ingresa una vez en la caja dentro de la app.
 
 ## Huella del pago
 Identificador único por negocio para no duplicar. Las notificaciones de prueba propias usan prefijo `prueba-`.
@@ -46,6 +51,8 @@ Identificador único por negocio para no duplicar. Las notificaciones de prueba 
 | v3 | 09/12 | Firma fija verificada |
 | v4 | 12/12 | Solo Yape oficial; montos con punto de miles |
 | v5 | 12/12 | Guardia, Despertador, señal con cada notificación, autorreparación, Mostrador, modos, "Correo registrado" + "Regístrate" |
+| v6 | 13/12 | Avisos de Yape no leídos → evento `no_leido` |
+| v7 (por publicar) | 13/12 | La caja completa dentro de la app (Historial, Caja, Cierre); Yape al instante a la caja; voz de la app; Mostrador en estilo ticket para cuando no hay internet |
 
 ## Limitaciones conocidas
 - Avisos de Yape no reconocidos (desde la versión siguiente a la v5): se guardan en una cola (`avisos`) y se suben como evento `no_leido` con el texto; la caja los muestra en "Revisa estos eventos". **Falta el correo automático a soporte** (requiere un servicio de envío).
