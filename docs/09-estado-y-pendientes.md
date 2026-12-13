@@ -23,7 +23,7 @@
 
 **Medición 1 (12/12, 20:43–20:53, Redmi 13 bloqueado, modo Bolsillo, cargando):** señal cada ~61 s, intervalo máximo ≤ 109 s, 0 cortes > 150 s. Ojo: cargando, Android no entra en sueño profundo (Doze), así que esto vale para el caso "mostrador cargando", no para el bolsillo real.
 **Medición 2 (noche 12→13/12, 22:53 a 08:50, Redmi 13 bloqueado, modo Bolsillo, Certo detrás de Facebook, SIN cargador):** 955 señales en casi 10 h; **intervalo máximo 63 s**, 0 huecos > 90 s. Es el caso difícil (Doze con el teléfono quieto y desconectado) y pasó: el bolsillo real funciona en el Redmi 13. Registro temporal (migración 007) borrado con la 008. Falta: medir cuánta batería gasta Certo en una noche.
-**Hecho:** el bolsillo real (desenchufado y quieto toda la noche) pasó en la medición 2; en la mañana el teléfono tenía 85 % de batería (no sabemos con cuánto empezó). Samsung: se probará en campo con los pilotos (decisión del autor, 13/12).
+**Hecho:** el bolsillo real (desenchufado y quieto toda la noche) pasó en la medición 2; batería: 90 % al dormir (~22:45) → 70 % al despertar (~08:00), o sea ~20 % en ~9 h (~2,2 %/h para TODO el teléfono, Facebook incluido); falta ver cuánto de eso es Certo en Ajustes → Batería. Samsung: se probará en campo con los pilotos (decisión del autor, 13/12).
 
 Luego: **Yape real con v5** en el primer negocio piloto (el Redmi no tiene Yape).
 
