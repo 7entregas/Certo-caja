@@ -11,7 +11,8 @@ Se eligió entre tres direcciones (ticket, sello, visor de caja registradora): h
 - Ticket de Yape: "Yape recibido", hora, monto, nombre, línea punteada, "Código de seguridad" grande. Desde Plin: "Recibido desde Plin", nombre completo, "Sin código, revisa el nombre completo". Prueba: "Prueba, no es un pago real".
 - En reposo, bajo la hora: fecha y el negocio con la marca de Certo (círculo con check), pequeña.
 - Se descartó el sello "pago verificado": le quitaba protagonismo al panel de pagos.
-- Aplicado en el prototipo del Lector (versión 1797133305-42fe). **Pendiente** pasarlo a la caja web (`index.html`) y a la app Android.
+- Aplicado en el prototipo del Lector y en la caja web (`index.html`, en la rama de trabajo, 13/12; copia de revisión con datos simulados: https://claude.ai/artifact/S2zGb5TJrfRixngfaw5og5). **Pendiente** la app Android.
+- En la caja web el menú no tiene "Tu plan" (aún no hay cobro) ni "Este celular"; "Pagos de prueba" va en Cada día y "Estado de Certo" junta conexión y lector.
 
 ## Principios
 - Lo único que debe llamar la atención es el **pago**. Nada decorativo compite con él.

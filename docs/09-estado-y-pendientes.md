@@ -31,7 +31,7 @@ Luego: **Yape real con v5** en el primer negocio piloto (el Redmi no tiene Yape)
 | # | Tarea | Prioridad |
 |---|---|---|
 | 1 | Prueba de bloqueo en el Redmi (arriba) | Alta |
-| 2 | Pantalla que se enciende con cada pago (tipo llamada) + diseño del Mostrador con el sistema de `06-diseno.md` (identidad ticket, menú y Cierre aprobados el 12/12; falta llevarlos a la caja web y al APK, y la boleta en estilo ticket) | Alta |
+| 2 | Pantalla que se enciende con cada pago (tipo llamada) + diseño del Mostrador con el sistema de `06-diseno.md` (identidad ticket, menú y Cierre aprobados el 12/12; ya en la caja web en la rama, esperando revisión del autor antes de publicar; falta el APK y la boleta en estilo ticket) | Alta |
 | 3 | Aviso cuando llegue un Yape que no se pudo leer: ✅ evento `no_leido` en Supabase + caja (12/12, app por instalar). ⏳ Correo a certo.soporte@gmail.com (falta servicio de envío) | Alta, antes del piloto |
 | 4 | Aviso "Hay una versión nueva" en la app | Media |
 | 5 | Guía del piloto: "Permitir ajustes restringidos" y ajustes Xiaomi/Samsung | Antes del piloto |

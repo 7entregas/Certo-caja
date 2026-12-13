@@ -38,7 +38,7 @@ with sync_playwright() as p:
     # 1. pago real
     pg.evaluate("__insertPago({monto:25,nombre:'Juan P*',codigo:'123',huella:'yape-a1'})")
     pg.wait_for_timeout(600)
-    check('Pago real: se muestra como pago recibido', 'Pago recibido' in pg.inner_text('#pTag'), pg.inner_text('#pTag'))
+    check('Pago real: se muestra como Yape recibido', 'Yape recibido' in pg.inner_text('#pTag'), pg.inner_text('#pTag'))
     check('Pago real: total 1 pago S/ 25.00', '1 pago, S/ 25.00' in pg.inner_text('#hSub'), pg.inner_text('#hSub'))
 
     # 2. prueba
@@ -55,16 +55,19 @@ with sync_playwright() as p:
     pg.wait_for_timeout(800)
     txt = pg.inner_text('#pCierre')
     import re; check('Cierre: no aparece S/ 60.00 (25 + 35)', not re.search(r'S/\s?60\.00', txt))
-    check('Cierre: muestra S/ 25.00 y 1 pago', bool(re.search(r'S/\s?25\.00\s*Pagos\s*1', txt)), txt[:300])
+    check('Cierre: muestra S/ 25.00 y 1 pago', bool(re.search(r'S/\s?25\.00\s*1 pago digital', txt)), txt[:300])
 
     # 3b. aviso de Yape que el lector no pudo leer: aparece para revisar en el cierre
     pg.evaluate("(()=>{const d=new Date(Date.now()-120000).toISOString();__insertEvento({tipo:'no_leido',desde:d,hasta:d,detalle:'Yape! Recibiste S/ 15 (texto que Certo no reconoce)'})})()")  # como lo sube el lector
     pg.wait_for_timeout(1500)
+    txt0 = pg.inner_text('#pCierre')
+    check('Avisos: una sola línea con la cantidad; el detalle se abre al tocar', '1 aviso por revisar' in txt0 and pg.evaluate("document.querySelector('#pCierre .rev').hidden"), txt0[:300])
+    pg.evaluate("document.querySelector('#pCierre [data-cf=verav]').click()"); pg.wait_for_timeout(300)
     txt = pg.inner_text('#pCierre')
     check('Yape no leído: aparece en Revisa estos eventos', 'Certo no pudo leer' in txt, txt[:400])
     check('Yape no leído: muestra el texto del aviso', 'texto que Certo no reconoce' in txt, txt[:400])
     check('Yape no leído: ofrece Agregar pago', pg.locator('#pCierre [data-cf=manual]').count() >= 1)
-    check('Yape no leído: no cambia el total del cierre', bool(re.search(r'S/\s?25\.00\s*Pagos\s*1', txt)), txt[:300])
+    check('Yape no leído: no cambia el total del cierre', bool(re.search(r'S/\s?25\.00\s*1 pago digital', txt)), txt[:300])
     pg.evaluate("document.querySelector('.tabbar [data-tab=caja]').click()")
 
     # 4. el canal se cae y se reconecta solo

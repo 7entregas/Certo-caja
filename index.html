@@ -6,14 +6,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Certo · Caja</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;700&family=Sofia+Sans+Extra+Condensed:wght@600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: sereno y seguro, como un reloj de mostrador que solo habla cuando entra dinero.
    IDEA: una sola superficie de color que respira: en reposo, la hora; cuando entra un pago, el monto ocupa ese lugar sin tapar la lista.
    PICTURE: la hora o el monto, enormes y sin cajas.
-   COLOUR and TYPE: tres temas a elección del negocio; verde, ámbar y rojo solo para estado. Geologica en todo.
+   COLOUR and TYPE: tres temas a elección del negocio; verde, ámbar y rojo solo para estado. Geologica para textos; números en Sofia Sans Extra Condensed, como un ticket impreso.
+   TICKET: cada pago sale como un ticket de papel desde una ranura; el resumen del cierre usa el mismo ticket.
    LAYOUT: estado arriba a la derecha, contenido al centro, pagos de hoy plegables, tab bar Historial · Caja · Cierre, ajustes en el menú lateral. */
-:root{--ease-out:cubic-bezier(.23,1,.32,1);--ease-drawer:cubic-bezier(.32,.72,0,1);--tab:66px}
+:root{--paper:#F1F3EE;--pink:#13233A;--pmut:#4A586B;--cond:"Sofia Sans Extra Condensed",Geologica,sans-serif;--ease-out:cubic-bezier(.23,1,.32,1);--ease-drawer:cubic-bezier(.32,.72,0,1);--tab:66px}
 body[data-tema=azul]{--bg:#13233A;--bg-pay:#1C3A5E;--bg-red:#4A1620;--ink:#EEF2F8;--soft:#A3B6D2;--line:#22385A;--ok:#5CCB8A;--amb:#F2B33D;--bad:#FF7B7B;--sheet:#192D49;--sheet2:#21385A;--pay:#8AE6B1;--sheet-pay:#244771;--bar:#0C1829;--mark:#93BBF0;--bar-off:#B9C7DC;color-scheme:dark}
 body[data-tema=verde]{--bg:#14302A;--bg-pay:#1B4536;--bg-red:#4A1A1C;--ink:#F1F6EF;--soft:#A8CABD;--line:#26493F;--ok:#7EE0A6;--amb:#F2B33D;--bad:#FF8A80;--sheet:#1A3B33;--sheet2:#234B41;--pay:#B5F2CD;--sheet-pay:#245846;--bar:#0C221D;--mark:#9CD4E2;--bar-off:#BCD7CC;color-scheme:dark}
 body[data-tema=fucsia]{--bg:#4A1335;--bg-pay:#5F1A45;--bg-red:#5C1010;--ink:#FCEFF6;--soft:#E2B6CD;--line:#6B2350;--ok:#6EE0A0;--amb:#F7BE4A;--bad:#FF8E8E;--sheet:#5A1A42;--sheet2:#6C224F;--pay:#8EEDB8;--sheet-pay:#702153;--bar:#2E0A20;--mark:#F4AACD;--bar-off:#E8C4D7;color-scheme:dark}
@@ -46,7 +47,7 @@ button:focus-visible{outline:3px solid var(--ok);outline-offset:3px;border-radiu
 .steps{display:flex;gap:6px;margin-bottom:22px}
 .steps i{flex:1;height:4px;border-radius:2px;background:var(--line);font-style:normal;transition:background-color 300ms ease}
 .steps i.on{background:var(--ok)}
-.demoAmt{font-size:clamp(64px,18vw,104px);font-weight:700;line-height:1;margin:6px 0 4px;letter-spacing:-.03em}
+.demoAmt{font-family:var(--cond);font-size:clamp(72px,21vw,120px);font-weight:800;line-height:1;margin:6px 0 4px;letter-spacing:-.005em}
 .demoAmt small{font-size:.38em;font-weight:500;color:var(--pay);margin-right:.14em}
 .chk{list-style:none;padding:0;margin:0 0 6px}
 .chk li{display:flex;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
@@ -119,30 +120,40 @@ body[data-alert] #pAlert{display:flex!important}
 <style>
 .top{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;padding-bottom:12px}
 #rest{transition:transform 2s ease}
-.clock{font-size:clamp(92px,28vw,200px);font-weight:500;line-height:.95;letter-spacing:-.045em;transition:font-size 420ms var(--ease-drawer)}
+.clock{font-family:var(--cond);font-size:clamp(120px,36vw,250px);font-weight:800;line-height:.9;letter-spacing:-.01em;transition:font-size 420ms var(--ease-drawer)}
 .date{font-size:20px;color:var(--soft);margin-top:10px}
-.biz{font-size:17px;color:var(--soft);margin-top:4px}
-body[data-hist] .clock{font-size:clamp(66px,19vw,150px)}
-body[data-big] .clock{font-size:clamp(110px,33vw,240px)}
-body[data-big][data-hist] .clock{font-size:clamp(78px,23vw,170px)}
+.biz{font-size:17px;color:var(--soft);margin-top:4px;display:flex;align-items:center;gap:8px}
+.biz svg{width:20px;height:20px;flex:none}
+body[data-hist] .clock{font-size:clamp(86px,25vw,190px)}
+body[data-big] .clock{font-size:clamp(140px,42vw,290px)}
+body[data-big][data-hist] .clock{font-size:clamp(100px,29vw,210px)}
 #pay,#rest{display:none}
 body[data-view=rest] #rest,body[data-view=pay] #pay{display:block}
-body[data-view=pay][data-tab=caja]:not([data-alert]){background:var(--bg-pay)}
-#pay{cursor:pointer}
-.ptag{font-size:19px;color:var(--pay);font-weight:500}
-.amt{font-size:clamp(76px,22vw,180px);font-weight:700;line-height:.95;margin:10px 0 14px;white-space:nowrap;transition:font-size 420ms var(--ease-drawer)}
-body[data-hist] .amt{font-size:clamp(60px,17vw,140px)}
-body[data-big] .amt{font-size:clamp(90px,26vw,210px)}
-.amt small{font-size:.38em;font-weight:500;margin-right:.14em;color:var(--pay);letter-spacing:0}
-.who{font-size:clamp(28px,7.5vw,46px);font-weight:500;line-height:1.1}
-.pm{display:flex;gap:26px;flex-wrap:wrap;margin-top:14px;font-size:17px;color:var(--soft)}
-.pm b{color:var(--ink);font-weight:500;font-size:22px;display:block}
-.late{margin-top:12px;color:var(--amb);font-size:16px;display:none}
+/* ticket del pago: sale de la ranura */
+#pay{position:relative;overflow:hidden;padding-top:9px;width:100%;max-width:560px;align-self:center;cursor:pointer}
+.slot{position:absolute;left:0;right:0;top:2px;height:7px;border-radius:4px;background:var(--bar);box-shadow:inset 0 1px 3px rgba(0,0,0,.55);z-index:1}
+body[data-tema=claro] .slot{background:#C9D2DD}
+.tk{position:relative;background:var(--paper);color:var(--pink);margin:0 8px;padding:16px 18px 28px;
+ -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 10px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/16px 10px repeat-x;
+ mask:linear-gradient(#000 0 0) top/100% calc(100% - 10px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/16px 10px repeat-x}
+body[data-tema=claro] .tk{background:#FFFFFF}
+.th{display:flex;justify-content:space-between;gap:10px;font:600 19px var(--cond);color:var(--pmut)}
+.amt{font-family:var(--cond);font-size:clamp(84px,25vw,180px);font-weight:800;line-height:.92;margin:8px 0 4px;white-space:nowrap;letter-spacing:-.005em;transition:font-size 420ms var(--ease-drawer)}
+body[data-hist] .amt{font-size:clamp(66px,19vw,140px)}
+body[data-big] .amt{font-size:clamp(100px,30vw,210px)}
+.amt small{font-size:.42em;margin-right:.1em;letter-spacing:0}
+.who{font-size:clamp(22px,6vw,36px);font-weight:500;line-height:1.15}
+.tk hr{border:0;border-top:2px dashed #B9C2CC;margin:14px 0 8px}
+.cod{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:15px;color:var(--pmut)}
+.cod span{white-space:nowrap}
+#pCod{font:800 44px var(--cond);color:var(--pink);letter-spacing:.06em}
+#pCod.nc{font:500 15px Geologica,sans-serif;letter-spacing:0;text-align:right;white-space:normal}
+.late{margin-top:10px;color:#8A5A00;font-size:15px;font-weight:500;display:none}
 #pay[data-late] .late{display:block}
-#pay[data-prueba] .ptag{color:var(--amb)}
+#pay[data-prueba] .th{color:#8A5A00}
 #pay[data-prueba] .amt{opacity:.55}
-#pay.in .ptag,#pay.in .amt,#pay.in .who,#pay.in .pm{animation:rise 560ms var(--ease-out) both}
-#pay.in .amt{animation-delay:40ms}#pay.in .who{animation-delay:110ms}#pay.in .pm{animation-delay:170ms}
+#pay.in .tk{animation:print 900ms var(--ease-out) both}
+@keyframes print{from{transform:translateY(-104%)}}
 @keyframes rise{from{opacity:0;transform:translateY(16px);filter:blur(6px)}}
 .hist{transition:background-color 700ms ease;margin:0 calc(-1 * max(20px,env(safe-area-inset-right))) 0 calc(-1 * max(20px,env(safe-area-inset-left)));background:var(--sheet);border-radius:24px 24px 0 0;padding:0 20px}
 .hh{width:100%;display:flex;align-items:center;justify-content:space-between;gap:14px;text-align:left;min-height:74px;padding-top:6px;touch-action:none}
@@ -153,7 +164,6 @@ body[data-big] .amt{font-size:clamp(90px,26vw,210px)}
 body[data-hist] .hh svg{transform:rotate(180deg)}
 .hb{display:grid;grid-template-rows:0fr;transition:grid-template-rows 420ms var(--ease-drawer)}
 body[data-hist] .hb{grid-template-rows:1fr}
-body[data-view=pay][data-tab=caja]:not([data-alert]) .hist{background:var(--sheet-pay)}
 .hb>div{overflow:hidden}
 .hl{max-height:34dvh;overflow-y:auto;overscroll-behavior:contain;padding-bottom:8px}
 .rw{display:grid;grid-template-columns:3.4em minmax(0,1fr) auto;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line);text-align:left;width:100%}
@@ -169,14 +179,18 @@ body[data-view=pay][data-tab=caja]:not([data-alert]) .hist{background:var(--shee
 <div id="rest">
 <div class="clock num" id="clock">12:41</div>
 <div class="date" id="date">martes 8 de diciembre</div>
-<div class="biz" id="bizName"></div>
+<div class="biz"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M31 10.5A14 14 0 1 0 33 26"/><path d="M14 20.5l5 5L33 11"/></svg><span id="bizName"></span></div>
 </div>
 <div id="pay" aria-live="assertive" tabindex="0" aria-label="Pago recibido, toca para ver el detalle">
-<div class="ptag" id="pTag">Pago recibido</div>
+<span class="slot" aria-hidden="true"></span>
+<div class="tk">
+<div class="th"><span id="pTag">Yape recibido</span><span class="num" id="pHr">12:41</span></div>
 <div class="amt num" id="pAmt"><small>S/</small>45.00</div>
 <div class="who" id="pWho">María L.</div>
-<div class="pm"><span>Código<b class="num" id="pCod">482</b></span><span>Desde<b id="pOri">Yape</b></span></div>
+<hr>
+<div class="cod"><span id="pCodL">Código de seguridad</span><b class="num" id="pCod">482</b></div>
 <div class="late">Llegó con retraso, mientras no había conexión.</div>
+</div>
 </div>
 </div>
 <section class="hist" aria-label="Pagos de hoy">
@@ -238,18 +252,35 @@ body[data-view=pay][data-tab=caja]:not([data-alert]) .hist{background:var(--shee
 .top{position:relative}
 .mopts{display:grid;gap:10px;margin:8px 0 6px}.mopt{display:block;text-align:left;width:100%;border-radius:16px;padding:14px 16px;background:var(--sheet);border:2px solid transparent}.mopt b{display:block;font-weight:500;font-size:17px}.mopt span{display:block;color:var(--soft);font-size:14px;margin-top:2px}.mopt[aria-checked=true]{border-color:var(--ok)}
 .mstate{background:var(--sheet);border-radius:16px;padding:14px 16px;margin:16px 0 4px}.mstate b{font-weight:500}.mstate span{display:block;color:var(--soft);font-size:14px;margin-top:2px}
-.tot{font-size:clamp(58px,17vw,110px);font-weight:700;line-height:1;margin:6px 0 4px;white-space:nowrap}
-.tot small{font-size:.38em;font-weight:500;color:var(--pay);margin-right:.14em}
-.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;border-top:1px solid var(--line);margin-top:20px}
-.kv div{padding:13px 0;border-bottom:1px solid var(--line)}
-.kv div:nth-child(odd){color:var(--soft)}.kv div:nth-child(even){text-align:right;font-weight:500;white-space:nowrap}
-.hrs{margin-top:26px}
-.hrs h2{font-size:17px;font-weight:500;margin:0 0 12px}
-.hr{display:grid;grid-template-columns:3.2em minmax(0,1fr) 5.6em;gap:10px;align-items:center;font-size:15px;margin:7px 0}
-.hr .b{height:12px;border-radius:6px;background:var(--ok);opacity:.85;min-width:4px}
-.hr span:first-child{color:var(--soft)}.hr span:last-child{text-align:right;white-space:nowrap}
+/* cierre: el resumen es un ticket */
+.ctk{margin:4px 2px 24px;padding:16px 18px 30px}
+.ctk .tot{font:800 clamp(72px,21vw,120px)/.95 var(--cond);margin:6px 0 0;white-space:nowrap}
+.ctk .tot small{font-size:.4em;margin-right:4px}
+.ctk .cnt{font-size:15px;color:var(--pmut)}
+.ctk .r{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:3px 0;font-size:16px}
+.ctk .r .num{font:800 26px var(--cond)}
+.ctk .r em{font-style:normal;color:var(--pmut);font-size:14px;margin-left:6px}
+.ctk .link{color:var(--pmut);text-decoration:underline;min-height:0;font-size:14px;margin-left:6px}
+.hrs{margin:24px 0 4px}
+.hrs h2,.prevh2{display:flex;justify-content:space-between;align-items:baseline;font-size:17px;font-weight:500;margin:0 0 10px}
+.hrs h2 em,.prevh2 em{font-style:normal;color:var(--soft);font-weight:400;font-size:14px}
+.hr{display:grid;grid-template-columns:3.2em minmax(0,1fr) 4.6em;gap:10px;align-items:center;font-size:15px;min-height:28px}
+.hr .b{height:10px;border-radius:2px;background:color-mix(in srgb,var(--soft) 45%,transparent);min-width:4px}
+.hr.now .b{background:var(--ink)}
+.hr span:first-child{color:var(--soft)}.hr.now span:first-child{color:var(--ink)}
+.hr span:last-child{text-align:right;white-space:nowrap;font:800 21px var(--cond)}
+.avi{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--sheet);border-radius:14px;padding:13px 14px;margin:4px 0 16px}
+.avi .dot{background:var(--amb)}
+.avi .tx{flex:1}.avi .tx b{display:block;font-weight:500}.avi .tx span{display:block;color:var(--soft);font-size:14px}
+.avi>i{font-style:normal;color:var(--soft);font-size:15px}
+.avi+.rev{margin-top:-8px}
+.dayg{border-top:1px solid var(--line);padding:12px 0 8px}
+.dayg .d{display:flex;justify-content:space-between;align-items:baseline;font-weight:500}
+.dayg .d .num{font:800 26px var(--cond)}
+.dayg .t{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;color:var(--soft);font-size:14px;min-height:36px}
+.dayg .t .num{font:800 19px var(--cond)}
 .btn{width:100%;min-height:56px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:500;font-size:17px;margin-top:26px}
-.rev{background:var(--sheet);border:1px solid color-mix(in srgb,var(--amb) 55%,transparent);border-radius:18px;overflow:hidden;margin:8px 0 14px}
+.rev{background:var(--sheet);border-radius:14px;overflow:hidden;margin:0 0 16px}
 .revtop{background:color-mix(in srgb,var(--amb) 22%,var(--sheet));padding:14px}
 .revh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.revh b{font-weight:500;font-size:17px}.revh span{color:var(--amb);font-weight:500;font-size:14px;white-space:nowrap}
 .revp{color:var(--ink);font-size:14px;margin:4px 0 0}.revp strong{font-weight:500}
@@ -265,6 +296,7 @@ body[data-view=pay][data-tab=caja]:not([data-alert]) .hist{background:var(--shee
 .aviso .sbtn{background:color-mix(in srgb,var(--ink) 12%,transparent)}
 .donec{background:var(--sheet);border-radius:16px;padding:14px;margin:6px 0 14px}.donec b{display:block;font-weight:500;margin-bottom:10px}
 .prevh{font-size:17px;font-weight:500;margin:34px 0 6px}
+.prevb{margin:28px 0 8px}
 .pc{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 0;border-bottom:1px solid var(--line)}
 .pc b{display:block;font-weight:500}.pc i{display:block;font-style:normal;color:var(--soft);font-size:14px}.pc>span:last-child{font-weight:500;white-space:nowrap}
 .note{color:var(--soft);font-size:14px;margin:10px 2px 0}
@@ -363,6 +395,8 @@ body[data-newpay] .tabbar button[data-tab=caja]::after{transform:none;opacity:1}
 .av{width:52px;height:52px;border-radius:16px;background:var(--ink);color:var(--sheet);display:grid;place-items:center;font-weight:700;font-size:19px;flex:none}
 .idn b{display:block;font-size:19px;font-weight:500;line-height:1.2}
 .idn span{display:block;color:var(--soft);font-size:14px}
+.idn .ist{display:flex;align-items:center;gap:7px}
+.idn .ist .dot{width:9px;height:9px}
 .trial{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;background:var(--sheet2);border-radius:16px;padding:12px 14px;text-align:left;margin-bottom:14px}
 .trial b{font-weight:500;display:block}.trial span{color:var(--soft);font-size:14px}
 .trial i{font-style:normal;color:var(--ok);font-weight:500;white-space:nowrap;font-size:15px}
@@ -503,7 +537,9 @@ $('bHist').onclick=()=>{if(!dragged)setHist(B.dataset.hist===undefined)};
  h.addEventListener('touchstart',e=>{if(e.touches.length>1)return;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});
  h.addEventListener('touchend',e=>{if(y0===null)return;const dy=e.changedTouches[0].clientY-y0,v=Math.abs(dy)/Math.max(1,Date.now()-t0);if(Math.abs(dy)>60||(Math.abs(dy)>16&&v>.11)){dragged=true;setHist(dy<0);setTimeout(()=>dragged=false,350)}y0=null},{passive:true})}
 document.addEventListener('click',e=>{const r=e.target.closest('[data-row]');if(r)openDetail(r.dataset.row)});
-function showPay(p){$('pTag').textContent=p.prueba?'Prueba a las '+hm(p.at)+'. No es un pago real':'Pago recibido a las '+hm(p.at);$('pAmt').innerHTML='<small>S/</small>'+money(p.monto);$('pWho').textContent=p.corto;$('pCod').textContent=p.codigo||'Sin código';$('pOri').textContent=p.f==='A'?'Yape':'Plin';
+const titulo=x=>String(x).toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase());
+function showPay(p){$('pTag').textContent=p.prueba?'Prueba. No es un pago real':p.f==='A'?'Yape recibido':'Recibido desde Plin';$('pHr').textContent=hm(p.at);$('pAmt').innerHTML='<small>S/</small>'+money(p.monto);$('pWho').textContent=p.f==='B'&&p.nombre?titulo(p.nombre):p.corto;
+ const c=$('pCod');if(p.codigo){$('pCodL').textContent='Código de seguridad';c.textContent=p.codigo;c.className='num'}else{$('pCodL').textContent='Sin código';c.textContent='Revisa el nombre completo';c.className='nc'}
  const v=$('pay');if(p.late)v.dataset.late='';else delete v.dataset.late;if(p.prueba)v.dataset.prueba='';else delete v.dataset.prueba;v.dataset.id=p.id;v.classList.remove('in');void v.offsetWidth;v.classList.add('in');
  B.dataset.view='pay';clearTimeout(payT);payT=setTimeout(()=>{B.dataset.view='rest'},20000)}
 function add(p,{announce,late}={}){if(!p||ids.has(p.id))return false;ids.add(p.id);p.late=!!late;pagos.unshift(p);pagos.sort((a,b)=>b.at-a.at);renderHist(p.id);tick();
@@ -596,10 +632,15 @@ async function registrarCaida(){const d=Number(store.get('caida',''));if(!d||!ne
  const {data}=await sb.from('pagos').select('*').eq('negocio_id',neg.id).gte('recibido_en',iso(d)).lte('recibido_en',iso(hasta));
  const lst=(data||[]).map(r=>{let p=pagos.find(x=>x.id===r.id);if(!p){p=mapP(r,true);add(p,{late:true})}p.late=true;return p});renderHist();const lr=reales(lst);if(lr.length)marcarRetrasos(lr);else loadCierreSoon()}
 async function marcarRetrasos(list){for(const p of list){const {data}=await sb.from('eventos').select('id').eq('pago_id',p.id).limit(1);if(!data||!data.length)await sb.from('eventos').insert({negocio_id:neg.id,tipo:'retraso',desde:iso(p.at),pago_id:p.id})}loadCierreSoon()}
+let avOpen=false;
 function reviewHTML(){const ev=pendEv().sort((a,b)=>(a.tipo==='retraso')-(b.tipo==='retraso')||ts(a.desde)-ts(b.desde)),n=ev.length;if(!n)return '';const mins=e=>Math.max(1,Math.round(((e.hasta?ts(e.hasta):Date.now())-ts(e.desde))/6e4));
- return '<div class="rev"><div class="revtop"><div class="revh"><b>Revisa estos eventos antes del cierre</b></div><p class="revp"><strong class="num">'+n+(n===1?' evento por revisar.':' eventos por revisar.')+'</strong> Compáralos con los movimientos de la app de Yape.</p></div>'+
+ return '<button class="avi" type="button" data-cf="verav" aria-expanded="'+avOpen+'"><span class="dot"></span><span class="tx"><b>'+n+(n===1?' aviso por revisar':' avisos por revisar')+'</b><span>Compáralos con la app de Yape antes de cerrar</span></span><i>'+(avOpen?'Ocultar':'Ver')+'</i></button>'+(avOpen?'<div class="rev">':'<div class="rev" hidden>')+
  ev.map(e=>{if(e.tipo==='pantalla')return '<div class="rl"><div class="rt"><b>Pantalla sin conexión</b><span class="num">'+hm(e.desde)+' a '+(e.hasta?hm(e.hasta):'ahora')+', '+mins(e)+' min</span></div><p>En ese rato los pagos no se mostraron ni se anunciaron aquí. Si alguno entró, aparece abajo como pago con retraso.</p><div class="acts2"><button class="sbtn" type="button" data-cf="revisado" data-ev="'+e.id+'">Revisado</button></div></div>';if(e.tipo==='lector')return '<div class="rl"><div class="rt"><b>Lector sin señal</b><span class="num">'+hm(e.desde)+' a '+(e.hasta?hm(e.hasta):'ahora')+', '+mins(e)+' min</span></div><p>Puede faltar algún pago de ese rato.</p><div class="acts2"><button class="sbtn" type="button" data-cf="manual" data-ev="'+e.id+'">Agregar pago</button><button class="sbtn" type="button" data-cf="revisado" data-ev="'+e.id+'">Revisado</button></div></div>';if(e.tipo==='no_leido')return '<div class="rl"><div class="rt"><b>Aviso de Yape que Certo no pudo leer</b><span class="num">'+hm(e.desde)+'</span></div><p>'+(e.detalle?'«'+esc(e.detalle)+'». ':'')+'Revisa en Yape si fue un pago. Si lo fue, agrégalo a mano. Soporte de Certo también lo verá.</p><div class="acts2"><button class="sbtn" type="button" data-cf="manual" data-ev="'+e.id+'">Agregar pago</button><button class="sbtn" type="button" data-cf="revisado" data-ev="'+e.id+'">Revisado</button></div></div>';
   const p=pagos.find(x=>x.id===e.pago_id);if(!p)return '';return '<div class="rl"><div class="rt"><b>Pago con retraso</b><span class="num">'+hm(p.at)+'</span></div><p class="num">S/ '+money(p.monto)+', '+esc(p.corto)+(p.codigo?', código '+esc(p.codigo):'')+'. Confírmalo en Yape.</p><div class="acts2"><button class="sbtn" type="button" data-row="'+esc(p.id)+'">Ver detalle</button><button class="sbtn" type="button" data-cf="revisado" data-ev="'+e.id+'">Revisado</button></div></div>'}).join('')+'</div>'}
+const dCorta=t=>{const d=new Date(t);return ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'][d.getDay()]+' '+d.getDate()+' '+['ene','feb','mar','abr','may','jun','jul','ago','set','oct','nov','dic'][d.getMonth()]};
+function prevsHTML(){const g=new Map();for(const c of cierres){const k=new Date(c.desde).toDateString();if(!g.has(k))g.set(k,[]);g.get(k).push(c)}
+ return '<h2 class="prevh2">Cierres anteriores <em>últimos 2 meses</em></h2>'+[...g.values()].map(cs=>'<div class="dayg"><div class="d"><span>'+dCorta(cs[0].desde)+'</span><span class="num">'+money(cs.reduce((a,c)=>a+Number(c.total),0))+'</span></div>'+
+ cs.slice().sort((a,b)=>ts(a.desde)-ts(b.desde)).map(c=>'<button class="t" type="button" data-boleta="'+c.id+'" data-from="prevs"><span>'+(c.cajero?esc(c.cajero)+', ':'Caja, ')+hm(c.desde)+' a '+hm(c.hasta)+'</span><span class="num">'+money(c.total)+'</span></button>').join('')+'</div>').join('')+'<button class="close" type="button" data-close>Cerrar</button>'}
 function boletaHTML(c){const L=(a,b,cls)=>'<div class="bl'+(cls?' '+cls:'')+'"><span>'+a+'</span><span class="num">'+b+'</span></div>';const no=c.notas||{},sal=c.salidas||[],n=c.pagos||0;
  const sEf=sal.filter(x=>x.origen!=='yape'),sYp=sal.filter(x=>x.origen==='yape'),sum=a=>a.reduce((t,x)=>t+Number(x.monto),0);const ev=c.efectivo_vendido,menos=v=>'− S/ '+money(v);
  const ini=Number(c.caja_inicial||0),deb=ini-sum(sEf);
@@ -620,12 +661,16 @@ function renderCierre(){setLabels();const ps=turnoPagos(),st=sinTurno(),stTot=st
  if(!turno){h+='<p class="empty" style="padding-top:8px">'+(modo==='turnos'?'Abre un turno para que los pagos se cuenten a nombre de quien atiende.':'Abre la caja para empezar a contar los pagos y anotar con cuánto sencillo empiezas.')+'</p><button class="btn" type="button" data-cf="abrir" style="margin-top:6px">'+(modo==='turnos'?'Abrir turno':'Abrir caja')+'</button>'+(st.length?'<h2 class="prevh">Pagos sin turno asignado</h2><p class="note" style="margin:0 0 4px">Llegaron mientras la caja estaba cerrada: '+st.length+(st.length===1?' pago, S/ ':' pagos, S/ ')+money(stTot)+'. No se suman a ningún cierre.</p>'+st.map(p=>rowHTML(p)).join(''):'')}
  else{h+=reviewHTML();
   const tot=ps.reduce((a,p)=>a+p.monto,0),ya=ps.filter(p=>p.f==='A'),pl=ps.filter(p=>p.f==='B'),s=a=>a.reduce((x,p)=>x+p.monto,0);
-  h+='<div style="color:var(--soft);margin-top:6px">Pagos digitales '+(turno.cajero?'del turno':'desde que abriste la caja')+'</div><div class="tot num"><small>S/</small>'+money(tot)+'</div>'+
-  '<div class="kv"><div>Pagos</div><div class="num">'+ps.length+'</div><div>Por Yape</div><div class="num">'+ya.length+', S/ '+money(s(ya))+'</div><div>Desde Plin</div><div class="num">'+pl.length+', S/ '+money(s(pl))+'</div>'+'<div>Caja inicial'+(turno.cajero?'':' <button class="link" type="button" data-cf="corregir" style="min-height:0;font-size:14px">Corregir</button>')+'</div><div class="num">S/ '+money(turno.caja_inicial)+'</div>'+(st.length?'<div>Sin turno asignado</div><div class="num">'+st.length+', S/ '+money(stTot)+'</div>':'')+'<div>Último pago</div><div class="num">'+(ps[0]?hm(ps[0].at):'Aún no hay')+'</div></div>'+salidasHTML(true);
-  if(ps.length){const hrs=new Map();for(const p of ps){const k=new Date(p.at).getHours();hrs.set(k,(hrs.get(k)||0)+p.monto)}const hmax=Math.max(...hrs.values());
-   h+='<div class="hrs"><h2>Ventas por hora</h2>'+[...hrs].sort((a,b)=>a[0]-b[0]).map(([k,v])=>'<div class="hr"><span class="num">'+String(k).padStart(2,'0')+':00</span><span><span class="b" style="display:block;width:'+Math.round(v/hmax*100)+'%"></span></span><span class="num">S/ '+money(v)+'</span></div>').join('')+'</div>'}
+  const yN=n=>n===1?'1 pago':n+' pagos';
+  h+='<div class="tk ctk"><div class="th"><span>Pagos '+(turno.cajero?'del turno':'de la caja')+'</span><span>'+(ps[0]?'Hasta '+hm(ps[0].at):'Aún no hay pagos')+'</span></div><div class="tot num"><small>S/</small>'+money(tot)+'</div><div class="cnt">'+(ps.length===1?'1 pago digital':ps.length+' pagos digitales')+'</div><hr>'+
+  '<div class="r"><span>Yape<em>'+yN(ya.length)+'</em></span><span class="num">'+money(s(ya))+'</span></div><div class="r"><span>Desde Plin<em>'+yN(pl.length)+'</em></span><span class="num">'+money(s(pl))+'</span></div><hr>'+
+  '<div class="r"><span>Caja inicial'+(turno.cajero?'':'<button class="link" type="button" data-cf="corregir">Corregir</button>')+'</span><span class="num">'+money(turno.caja_inicial)+'</span></div>'+
+  (st.length?'<div class="r"><span>Sin turno asignado<em>'+yN(st.length)+'</em></span><span class="num">'+money(stTot)+'</span></div>':'')+'</div>'+salidasHTML(true);
+  if(ps.length){const hrs=new Map();for(const p of ps){const k=new Date(p.at).getHours();hrs.set(k,(hrs.get(k)||0)+p.monto)}const hmax=Math.max(...hrs.values()),hNow=new Date().getHours();
+   h+='<div class="hrs"><h2>Ventas por hora <em>en soles</em></h2>'+[...hrs].sort((a,b)=>a[0]-b[0]).map(([k,v])=>'<div class="hr'+(k===hNow?' now':'')+'"><span class="num">'+String(k).padStart(2,'0')+':00</span><span><span class="b" style="display:block;width:'+Math.round(v/hmax*100)+'%"></span></span><span class="num">'+money(v)+'</span></div>').join('')+'</div>'}
   h+='<button class="btn" type="button" data-cf="start">'+(turno&&turno.cajero?'Cerrar turno':'Cerrar caja')+'</button><p class="note" style="text-align:center">Toma menos de un minuto.</p>'}
- h+='<h2 class="prevh">Cierres anteriores</h2>'+(cierres.length?cierres.map(c=>'<button class="pc" type="button" data-boleta="'+c.id+'"><span><b>'+new Date(c.desde).toLocaleDateString('es-PE',{weekday:'short',day:'numeric',month:'short'})+'</b><i>'+(c.cajero?esc(c.cajero)+', ':'')+hm(c.desde)+' a '+hm(c.hasta)+'</i></span><span class="num">S/ '+money(c.total)+'</span></button>').join(''):'<p class="empty">Aún no hay cierres.</p>');
+ if(cierres.length){const c=cierres[0];h+='<button class="avi prevb" type="button" data-cf="prevs"><span class="tx"><b>Cierres anteriores</b><span>Último: '+dCorta(c.desde)+', S/ '+money(c.total)+'</span></span><i>Ver</i></button>'}
+ else h+='<p class="note" style="margin-top:24px">Aún no hay cierres anteriores.</p>';
  $('cBody').innerHTML=h;flag('aviso',!!turno&&pendEv().length>0)}
 function cfSteps(){if(cf&&cf.steps)return cf.steps;return (pendEv().length?['avisos']:[]).concat(['salidas','efectivo','resumen'])}
 const num=v=>{const x=parseFloat(String(v||'').replace(',','.'));return isNaN(x)?null:Math.round(x*100)/100};
@@ -668,10 +713,14 @@ async function abrirCaja(scope){let cajero='';if(modo==='turnos'){const sel=scop
  if(error){scope.querySelector('#oErr').textContent='No se pudo abrir la caja. Revisa la conexión e intenta otra vez.';return false}
  turno=data;lastClose=null;renderCierre();return true}
 function openTurno(){openLayer('sheet','<h2>'+(modo==='turnos'?'Abrir turno':'Abrir caja')+'</h2><p class="sub">'+(modo==='turnos'?'Los pagos se contarán a nombre de quien atiende.':'Anota con cuánto sencillo empiezas. Se usará al cerrar.')+'</p>'+abrirHTML()+'<button class="pbtn" type="button" data-cf="doabrir">'+(modo==='turnos'?'Abrir turno':'Abrir caja')+'</button>')}
-$('cBody').addEventListener('click',e=>{const b=e.target.closest('[data-boleta]');if(b){const c=cierres.find(x=>x.id===b.dataset.boleta)||lastClose;if(c)openLayer('sheet','<h2>Boleta de cierre</h2><p class="sub">'+(c.cajero?'Turno de '+esc(c.cajero):'Cierre del día')+'</p>'+boletaHTML(c)+'<button class="close" type="button" data-close>Cerrar</button>');return}
+function openBoleta(id,from){const c=cierres.find(x=>x.id===id)||lastClose;if(!c)return;const h='<h2>Boleta de cierre</h2><p class="sub">'+(c.cajero?'Turno de '+esc(c.cajero):'Cierre del día')+'</p>'+boletaHTML(c)+(from?'<button class="close" type="button" data-cf="prevs">Volver a cierres anteriores</button>':'<button class="close" type="button" data-close>Cerrar</button>');
+ if(from){$('sBody').innerHTML=h;$('sheet').scrollTop=0}else openLayer('sheet',h)}
+$('cBody').addEventListener('click',e=>{const b=e.target.closest('[data-boleta]');if(b){openBoleta(b.dataset.boleta);return}
  const a=e.target.closest('[data-cf]');if(a)cfAct(a.dataset.cf,a)});
-$('sBody').addEventListener('click',e=>{const a=e.target.closest('[data-cf]');if(a)cfAct(a.dataset.cf,a)});
+$('sBody').addEventListener('click',e=>{const b=e.target.closest('[data-boleta]');if(b){openBoleta(b.dataset.boleta,b.dataset.from);return}const a=e.target.closest('[data-cf]');if(a)cfAct(a.dataset.cf,a)});
 async function cfAct(k,el){
+ if(k==='verav'){avOpen=!avOpen;const y=$('cBody').scrollTop;renderCierre();$('cBody').scrollTop=y;return}
+ if(k==='prevs'){if(layer==='sheet'&&$('sheet').classList.contains('open')){$('sBody').innerHTML=prevsHTML();$('sheet').scrollTop=0}else openLayer('sheet',prevsHTML());return}
  if(k==='start')return startClose();
  if(k==='abrir')return openTurno();
  if(k==='inc'){el.parentNode.querySelectorAll('[data-cf=inc]').forEach(x=>x.setAttribute('aria-pressed',x===el));return}
@@ -801,6 +850,8 @@ const I={pal:'<path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.9 1.4-2l-.3-.9c-.4-1.1.4-
  phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
  chk:'<path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/>',
  wifi:'<path d="M2 8.5a15 15 0 0 1 20 0M5 12a10.5 10.5 0 0 1 14 0M8.5 15.5a5.5 5.5 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/>',
+ dl:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+ ppl:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>',
  test:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/>',
  help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/>',
  doc:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
@@ -810,11 +861,13 @@ const chev='<svg class="ch" viewBox="0 0 24 24" fill="none" stroke="currentColor
 const row=(k,ic,l,v,cls)=>'<button class="row'+(cls?' '+cls:'')+'" type="button" data-go="'+k+'">'+ico(ic)+'<span class="l">'+l+'</span><span class="v">'+(v||'')+'</span>'+(cls==='out'?'<span></span>':chev)+'</button>';
 const temaN=()=>temas.find(t=>t[0]===tema)[1];
 const initials=n=>String(n||'C').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('');
-function mainHTML(){return '<div class="idn"><div class="av">'+esc(initials(neg&&neg.nombre))+'</div><div><b>'+esc(neg?neg.nombre:'Certo')+'</b><span>Pantalla de caja</span></div></div>'+
+function mainHTML(){const ok=conn==='ok'&&lectorEst==='ok',est=lectorEst==='none'?'Lector sin instalar':ok?'Todo bien':conn!=='ok'?(conn==='amb'?'Verificando':'Sin conexión'):'Lector sin señal';
+ return '<div class="idn"><div class="av">'+esc(initials(neg&&neg.nombre))+'</div><div><b>'+esc(neg?neg.nombre:'Certo')+'</b><span class="ist"><span class="dot'+(ok?'':conn==='red'||lectorEst==='bad'?' bad':' amb')+'"></span>Pantalla de caja, '+(ok?'todo bien':est.toLowerCase())+'</span></div></div>'+
+ '<div class="grp"><h3>Cada día</h3><div class="list">'+row('revision','chk','Revisión de inicio','')+row('estado','wifi','Estado de Certo',est)+row('pruebas','test','Pagos de prueba','')+'</div></div>'+
+ '<div class="grp"><h3>Tu negocio</h3><div class="list">'+row('cierrecfg','ppl','Quién atiende la caja',modoNombre(modo)+(modoTemp?', hoy':''))+row('descargar','dl','Descargar pagos','Excel o CSV')+'</div></div>'+
  '<div class="grp"><h3>Pantalla</h3><div class="list">'+row('apar','pal','Apariencia',temaN())+row('sonido','snd','Sonido y voz',sound?'Activado':'Apagado')+'</div></div>'+
- '<div class="grp"><h3>Funcionamiento</h3><div class="list">'+row('lector','phone','Lector de pagos',lectorEst==='none'?'Sin instalar':lectorEst==='ok'?'Activo':'Sin señal')+row('estado','wifi','Conexión',conn==='ok'?'En línea':conn==='amb'?'Verificando':'Sin conexión')+row('revision','chk','Revisión de inicio','')+row('cierrecfg','doc','Quién atiende la caja',modoNombre(modo)+(modoTemp?', hoy':''))+row('descargar','doc','Descargar pagos','Excel o CSV')+row('pruebas','test','Pagos de prueba','')+'</div></div>'+
- '<div class="grp"><h3>Soporte</h3><div class="list">'+row('ayuda','help','Ayuda','')+row('legal','doc','Privacidad y términos','')+'</div></div>'+
- '<div class="grp"><div class="list">'+row('salir','out','Salir de la caja','','out')+'</div></div><p class="foot">Certo 1.0</p>'}
+ '<div class="grp"><h3>Ayuda</h3><div class="list">'+row('ayuda','help','Ayuda por WhatsApp','')+row('legal','doc','Privacidad y términos','')+'</div></div>'+
+ '<div class="grp"><h3>Cuenta</h3><div class="list">'+row('salir','out','Salir de la caja','','out')+'</div></div><p class="foot">Certo 1.0</p>'}
 const backB='<button class="back" type="button" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Ajustes</button>';
 const subs={
  cierrecfg:()=>'<h2>Quién atiende la caja</h2><p class="lead">'+(modoTemp?'Hoy está en <b>'+modoNombre(modo)+'</b>. Mañana vuelve a '+modoNombre(modoBase)+'.':'Está configurada como <b>'+modoNombre(modo)+'</b>.')+'</p>'+modoHTML(false)+'<button class="pbtn" type="button" data-savemodo>Guardar</button><p class="note">Si cambias a turnos con la caja del día abierta, ciérrala primero y luego abre el turno de quien te ayuda.</p>',
@@ -823,9 +876,9 @@ const subs={
   '<p class="lab">Tamaño del texto</p><p class="labp">Grande, para leer desde más lejos.</p><div class="opts"><button type="button" data-big="0" aria-pressed="'+!big+'">Normal</button><button type="button" data-big="1" aria-pressed="'+big+'">Grande</button></div>',
  sonido:()=>'<h2>Sonido y voz</h2><p class="lead">Cada pago suena con dos notas suaves y se anuncia en voz alta.</p><div class="opts"><button type="button" data-snd="1" aria-pressed="'+sound+'">Activado</button><button type="button" data-snd="0" aria-pressed="'+!sound+'">Apagado</button></div><button class="pbtn" type="button" data-test>Probar sonido</button><p class="note">Las alertas de conexión también usan este sonido. Revisa que el aparato no esté en silencio.</p>',
  lector:()=>'<h2>Lector de pagos</h2><p class="lead">Es el teléfono Android con Yape que lee cada notificación y la envía a esta pantalla.</p><div class="kvs"><div><span>Estado</span><span>'+(lectorEst==='none'?'Aún no instalado':lectorEst==='ok'?'Activo':'Sin señal')+'</span></div></div><p class="note">'+lectorTxt()+'</p><p class="note">Descarga la app desde github.com/7entregas/Certo-caja/releases e ingresa con esta misma cuenta.</p>',
- estado:()=>'<h2>Conexión</h2><p class="lead">Así sabes que todo está vivo.</p><div class="kvs"><div><span>Esta pantalla</span><span>'+(conn==='ok'?'En línea':conn==='amb'?'Verificando':'Sin conexión')+'</span></div><div><span>Revisión</span><span>cada 5 segundos</span></div></div><p class="note">Verde: todo funciona. Ámbar: se detectó una falla; si sigue 10 segundos pasa a rojo. Rojo: revisa los pagos directamente en Yape.</p>',
+ estado:()=>'<h2>Estado de Certo</h2><p class="lead">Así sabes que todo está vivo.</p><div class="kvs"><div><span>Esta pantalla</span><span>'+(conn==='ok'?'En línea':conn==='amb'?'Verificando':'Sin conexión')+'</span></div><div><span>Lector de pagos</span><span>'+(lectorEst==='none'?'Aún no instalado':lectorEst==='ok'?'Activo':'Sin señal')+'</span></div><div><span>Revisión</span><span>cada 5 segundos</span></div></div><p class="note">Verde: todo funciona. Ámbar: se detectó una falla; si sigue 10 segundos pasa a rojo. Rojo: revisa los pagos directamente en Yape.</p><p class="note">'+lectorTxt()+'</p><p class="note">La app del lector se descarga desde github.com/7entregas/Certo-caja/releases y se ingresa con esta misma cuenta.</p>',
  pruebas:()=>'<h2>Pagos de prueba</h2><p class="lead">Guardan un pago real en tu base de datos, como si lo hubiera leído el teléfono lector. Todas las pantallas del negocio lo reciben.</p><button class="pbtn" type="button" data-sim="A">Simular pago por Yape</button><button class="close" type="button" data-sim="B">Simular pago desde Plin</button><p class="lab" style="margin-top:26px">Eventos para el cierre</p><p class="labp">Crean un evento de prueba en la pestaña Cierre.</p><button class="close" type="button" data-simev="lector">Simular lector sin señal</button><button class="close" type="button" data-simev="retraso">Simular pago con retraso</button><button class="close" type="button" data-simev="no_leido">Simular Yape no leído</button>',
- ayuda:()=>'<h2>Ayuda</h2><p class="lead">Te respondemos por WhatsApp de lunes a sábado.</p><div class="kvs"><div><span>WhatsApp</span><span>Número por definir</span></div><div><span>Horario</span><span>8:00 a 20:00</span></div></div>',
+ ayuda:()=>'<h2>Ayuda por WhatsApp</h2><p class="lead">Te respondemos por WhatsApp de lunes a sábado.</p><div class="kvs"><div><span>WhatsApp</span><span>Número por definir</span></div><div><span>Horario</span><span>8:00 a 20:00</span></div></div>',
  legal:()=>'<h2>Privacidad y términos</h2><p class="lead">Certo guarda el monto, el nombre y la hora de cada pago para mostrarlos en tu caja.</p><div class="kvs"><div><span>Datos guardados</span><span>2 meses</span></div><div><span>Quién los ve</span><span>Solo tu negocio</span></div></div><p class="note">Tratamos los datos según la Ley 29733 de protección de datos personales. El texto completo estará aquí antes del lanzamiento.</p>'};
 function openMenu(){openLayer('drawer','<div class="dv" id="dMain">'+mainHTML()+'</div><div class="dv" id="dSub"></div>');$('drawer').classList.remove('deep')}
 function goSub(k){$('dSub').innerHTML=backB+subs[k]();$('dSub').scrollTop=0;$('drawer').classList.add('deep')}
