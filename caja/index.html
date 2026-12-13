@@ -54,6 +54,10 @@ button:focus-visible{outline:3px solid var(--ok);outline-offset:3px;border-radiu
 .chk li .dot{width:12px;height:12px}
 .tips{padding-left:20px;margin:0 0 6px;line-height:1.6}
 .box .sk{height:50px;border-radius:12px;background:var(--sheet);margin:10px 0}
+.pw{position:relative;display:block}.pw input{padding-right:54px}
+.ojo{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:46px;height:46px;border:0;background:none;color:var(--soft);display:grid;place-items:center;border-radius:12px;cursor:pointer;padding:0}
+.ojo:active{transform:translateY(-50%) scale(.94)}.ojo:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.ojo svg{width:22px;height:22px}.ojo .no{display:none}.ojo[aria-pressed="true"] .si{display:none}.ojo[aria-pressed="true"] .no{display:block}
 </style>
 <section class="center" id="vLogin" hidden>
 <form class="box" id="fLogin" novalidate>
@@ -79,6 +83,19 @@ button:focus-visible{outline:3px solid var(--ok);outline-offset:3px;border-radiu
 <p class="swap">¿Ya tienes cuenta? <button class="link" type="button" id="bToLogin">Ingresar</button></p>
 </form>
 </section>
+<script>
+/* Ojo para ver la contraseña que se escribe */
+document.querySelectorAll('input[type=password]').forEach(function(i){
+  var w=document.createElement('span');w.className='pw';i.parentNode.insertBefore(w,i);w.appendChild(i);
+  var b=document.createElement('button');b.type='button';b.className='ojo';b.setAttribute('aria-pressed','false');b.setAttribute('aria-label','Mostrar contraseña');
+  b.innerHTML='<svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7c1.9 0 3.5-.5 4.9-1.3"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+  b.addEventListener('click',function(e){e.preventDefault();var ver=i.type==='password';i.type=ver?'text':'password';b.setAttribute('aria-pressed',ver);b.setAttribute('aria-label',ver?'Ocultar contraseña':'Mostrar contraseña');i.focus({preventScroll:true})});
+  w.appendChild(b);
+});
+/* Al enviar, vuelve a ocultarla */
+document.addEventListener('submit',function(){document.querySelectorAll('.pw input').forEach(function(i){i.type='password'});document.querySelectorAll('.ojo').forEach(function(b){b.setAttribute('aria-pressed','false');b.setAttribute('aria-label','Mostrar contraseña')})},true);
+</script>
+
 <section class="center" id="vGate" hidden>
 <div class="box" role="dialog" aria-modal="true" aria-labelledby="gT">
 <div class="steps" aria-hidden="true"><i id="g1"></i><i id="g2"></i><i id="g3"></i></div>

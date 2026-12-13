@@ -14,7 +14,8 @@
 | Panel de soporte | ✅ Base lista (migración 009, 13/12) y página `soporte.html` probada con datos simulados. ⏳ Crear la cuenta certo.soporte en Supabase y darle acceso; la ficha del celular llega con la v7 |
 | Dirección propia | ✅ DNS listo: `certo.7entregas.pe` → GitHub (13/12). Caja movida a `/caja/`; la app v7 ya apunta ahí. ✅ Publicado (13/12), DNS comprobado por GitHub, URL de Supabase Auth cambiada. ⏳ GitHub emitiendo el certificado: luego marcar "Enforce HTTPS" y recién instalar la v7 en el Redmi |
 | Descarga de la app | ✅ https://certo.7entregas.pe/app (13/12): botón al último APK y pasos de instalación; en iPhone avisa que es solo para Android |
-| Caja en pantalla grande | ⏳ Hecho en la rama (13/12), por aprobar: menú a la izquierda, lista de pagos al lado (sin total), Historial con búsqueda y tabla, Caja del día en dos columnas. La pantalla Caja ya no muestra totales en ningún tamaño |
+| Caja en pantalla grande | ✅ Publicado (13/12): menú a la izquierda, lista de pagos al lado (sin total), Historial con búsqueda y tabla, Caja del día en dos columnas. La pantalla Caja ya no muestra totales en ningún tamaño |
+| Ojo en la contraseña | ✅ 13/12: ingresar y crear cuenta tienen un ojo para ver lo que se escribe; al enviar se vuelve a ocultar |
 | Interruptores del dueño | ⏳ Por construir: "Mostrar Historial / Caja del día en otras pantallas" (Sí/No) desde la app; en su celular el dueño ve todo. Solo caja web + base de datos, sin otra versión de la app |
 | Documentación | ✅ Este repositorio (12/12) |
 
