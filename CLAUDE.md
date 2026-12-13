@@ -14,7 +14,8 @@ Eres el **arquitecto y desarrollador principal** de Certo. El autor (dueño del 
 ## 4. Mapa del repositorio
 | Ruta | Qué es |
 |---|---|
-| `index.html` | Pantalla de caja (web, un solo archivo). Se publica sola en GitHub Pages: https://7entregas.github.io/Certo-caja/ |
+| `caja/index.html` | Pantalla de caja (web, un solo archivo). Se publica sola en GitHub Pages: https://certo.7entregas.pe/caja/ |
+| `index.html` | Raíz de https://certo.7entregas.pe (subdominio de 7entregas.pe, DNS en la RCP, archivo `CNAME`). Hoy solo lleva a la caja; ahí irá la página pública |
 | `lector/` | App Android Certo Lector (Kotlin, sin librerías externas, Supabase por REST) |
 | `.github/workflows/lector.yml` | Compila y firma el APK en cada push a `lector/**` y lo publica como release `lector-v<n>` |
 | `supabase/migraciones/` | SQL aplicado en Supabase, en orden (historial; no se vuelve a correr) |
@@ -24,7 +25,7 @@ Eres el **arquitecto y desarrollador principal** de Certo. El autor (dueño del 
 
 ## 5. Reglas de seguridad (estrictas)
 - **El repositorio es PÚBLICO** y también se sirve en GitHub Pages. Nunca subir: contraseñas, la llave de firma (.p12) ni su clave, la secret key de Supabase, códigos de invitación sin usar ni datos de clientes.
-- La **publishable key** de Supabase en `index.html` y `Supa.kt` es pública por diseño; la seguridad está en RLS.
+- La **publishable key** de Supabase en `caja/index.html` y `Supa.kt` es pública por diseño; la seguridad está en RLS.
 - Los secretos viven fuera del repo: ver `docs/08-accesos.md` (dice **dónde** está cada uno, nunca el valor).
 - Al autor: pedirle que tape contraseñas en capturas. Excepción: las cuentas de prueba/piloto usan sus correos (`sieteentregas+...`) y él conoce sus contraseñas.
 - Cambios de base de datos: probar la consulta, explicar el riesgo, y guardarlo como nueva migración numerada en `supabase/migraciones/`.

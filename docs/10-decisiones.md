@@ -4,6 +4,7 @@
 
 | Fecha | Decisión | Motivo |
 |---|---|---|
+| 13/12/2026 | Dirección **certo.7entregas.pe** (subdominio del dominio que el autor ya tenía, DNS de la RCP). Página pública en la raíz; caja en `/caja/` | Verse serio sin comprar otro dominio; cambiarlo antes de publicar la v7 evita otra versión de la app |
 | 13/12/2026 | **Panel de soporte** propio (`soporte.html`) con acceso por la tabla `soporte`. La app manda una **ficha abierta** (JSON) con la señal de vida, para que el panel pueda crecer sin publicar otra versión de la app | Controlar a todos los clientes desde el iPhone sin doble trabajo (condición del autor); solo conteos y fechas, nunca datos de quien paga |
 | 13/12/2026 | La app muestra **la caja web dentro** (WebView) en vez de rehacer las pantallas en Android; el Yape leído pasa a la caja al instante por un puente y la voz la pone la app; sin internet, Mostrador nativo | Una sola caja que mejora en todos lados a la vez; días en vez de semanas; lo que no necesita internet sigue en la app |
 | 13/12/2026 | Precio **S/ 14.90 al mes, precio final**. El autor factura en el **Nuevo RUS**: boleta electrónica "Operación no afecta a IGV", sin IGV. Tope Nuevo RUS: S/ 8,000 al mes ≈ 536 suscripciones | Ingresos pequeños al inicio (asesoría del autor); S/ 14.90 contra S/ 19.90 de la competencia se entiende solo |

@@ -12,6 +12,7 @@
 | Pruebas reales | ✅ Yape real en Galaxy A51 (8–9/12, versiones anteriores). ⏳ v5 en Redmi 13 sin probar a fondo |
 | Firma fija | ✅ Desde v3 |
 | Panel de soporte | ✅ Base lista (migración 009, 13/12) y página `soporte.html` probada con datos simulados. ⏳ Crear la cuenta certo.soporte en Supabase y darle acceso; la ficha del celular llega con la v7 |
+| Dirección propia | ✅ DNS listo: `certo.7entregas.pe` → GitHub (13/12). Caja movida a `/caja/`; la app v7 ya apunta ahí. ⏳ Publicar, activar HTTPS en GitHub y cambiar la URL en Supabase Auth |
 | Documentación | ✅ Este repositorio (12/12) |
 
 ## Pruebas pendientes (siguiente sesión)
@@ -43,7 +44,7 @@ Luego: **Yape real con v5** en el primer negocio piloto (el Redmi no tiene Yape)
 | 10 | Play Store: cuenta de desarrollador y prueba cerrada (12 testers × 14 días) | Paralelo |
 | 11 | Modo chofer / pantalla remota con push (Firebase) | Después del piloto |
 | 12 | Reglas de lectura descargables desde Supabase | Después |
-| 13 | Supabase Pro, SMTP propio, `certo.7entregas.pe`, formalizar | Con ventas |
+| 13 | Supabase Pro, SMTP propio, formalizar | Con ventas |
 
 ## Deuda técnica (revisión del arquitecto, 12/12)
 | Tema | Riesgo | Propuesta |

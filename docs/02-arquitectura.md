@@ -26,7 +26,7 @@ flowchart LR
 | Componente | Tecnología | Dónde vive |
 |---|---|---|
 | Certo Lector | Kotlin, sin librerías, `NotificationListenerService` | APK en GitHub Releases |
-| Pantalla de caja | HTML+JS en un archivo, supabase-js 2.45.4 (CDN) | GitHub Pages `7entregas.github.io/Certo-caja/` |
+| Pantalla de caja | HTML+JS en un archivo, supabase-js 2.45.4 (CDN) | GitHub Pages `certo.7entregas.pe/caja/` (antes `7entregas.github.io/Certo-caja/`, que ahora redirige) |
 | Backend | Supabase (Postgres, Auth, Realtime, RLS) | Proyecto `tufpvltkahelkuqeavor`, São Paulo, plan gratis |
 | Compilación | GitHub Actions + firma fija | `.github/workflows/lector.yml` |
 

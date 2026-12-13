@@ -6,7 +6,7 @@ Certo Lector (app Android) lee las notificaciones reales de Yape del celular del
 
 | | |
 |---|---|
-| Pantalla de caja | https://7entregas.github.io/Certo-caja/ |
+| Pantalla de caja | https://certo.7entregas.pe/caja/ |
 | App Android | https://github.com/7entregas/Certo-caja/releases/latest/download/certo-lector.apk |
 | Documentación | [`docs/`](docs/README.md) |
 | Instrucciones para el agente | [`CLAUDE.md`](CLAUDE.md) |

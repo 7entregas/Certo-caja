@@ -25,7 +25,7 @@ with sync_playwright() as p:
         if u.startswith('http://127.0.0.1'): return route.continue_()
         return route.abort()
     pg.route('**/*', ruta)
-    pg.goto(f'http://127.0.0.1:{port}/index.html')
+    pg.goto(f'http://127.0.0.1:{port}/caja/index.html')
     pg.wait_for_timeout(1200)
     if pg.locator('#gOpen').is_visible(): pg.click('#gOpen')
     pg.wait_for_timeout(500)
@@ -123,7 +123,7 @@ with sync_playwright() as p:
     pa.on('pageerror', lambda e: err2.append(str(e)))
     pa.add_init_script("window.__DICHO=[];window.CertoApp={decir:x=>__DICHO.push(x),ajustes:()=>{},prueba:()=>{},salir:()=>{},lugar:()=>'bolsillo',version:()=>'1.0.7',abrir:()=>{}}")
     pa.route('**/*', ruta)
-    pa.goto(f'http://127.0.0.1:{port}/index.html?app=lector')
+    pa.goto(f'http://127.0.0.1:{port}/caja/index.html?app=lector')
     pa.wait_for_timeout(1500)
     for sel in ['#gPlay', '#gYes', '#gOk']:  # revisión de inicio, como lo haría el negocio
         pa.wait_for_selector(sel, state='visible', timeout=8000); pa.click(sel); pa.wait_for_timeout(400)

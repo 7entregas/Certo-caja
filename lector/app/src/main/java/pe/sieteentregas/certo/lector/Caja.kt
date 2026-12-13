@@ -30,7 +30,8 @@ import java.util.Locale
  */
 class Caja : Activity(), TextToSpeech.OnInitListener {
     companion object {
-        const val URL_CAJA = "https://7entregas.github.io/Certo-caja/?app=lector"
+        const val BASE = "https://certo.7entregas.pe/caja/"
+        const val URL_CAJA = BASE + "?app=lector"
         const val CLAVE_SESION = "sb-tufpvltkahelkuqeavor-auth-token"
     }
 
@@ -73,12 +74,12 @@ class Caja : Activity(), TextToSpeech.OnInitListener {
         web.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, req: WebResourceRequest): Boolean {
                 val u = req.url
-                if (u.host == "7entregas.github.io") return false
+                if (u.host == "certo.7entregas.pe" || u.host == "7entregas.github.io") return false
                 try { startActivity(Intent(Intent.ACTION_VIEW, u)) } catch (_: Exception) {}
                 return true
             }
             override fun onPageFinished(view: WebView, url: String) {
-                if (url.startsWith("https://7entregas.github.io/Certo-caja/") && !fallo) cargada = true
+                if (url.startsWith(BASE) && !fallo) cargada = true
             }
             override fun onReceivedError(view: WebView, req: WebResourceRequest, err: WebResourceError) {
                 if (req.isForMainFrame) sinInternet()
@@ -97,7 +98,7 @@ class Caja : Activity(), TextToSpeech.OnInitListener {
             Store.setStr(this, "webSesion", null)
             val js = "try{localStorage.setItem(" + JSONObject.quote(CLAVE_SESION) + "," + JSONObject.quote(ses) + ")}catch(e){}" +
                 "location.replace(" + JSONObject.quote(URL_CAJA) + ")"
-            web.loadDataWithBaseURL("https://7entregas.github.io/Certo-caja/", "<!DOCTYPE html><html><body style=\"background:#13233A\"><script>$js</script></body></html>", "text/html", "utf-8", null)
+            web.loadDataWithBaseURL(BASE, "<!DOCTYPE html><html><body style=\"background:#13233A\"><script>$js</script></body></html>", "text/html", "utf-8", null)
         } else web.loadUrl(URL_CAJA)
     }
 

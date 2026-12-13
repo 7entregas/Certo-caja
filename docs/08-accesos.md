@@ -7,7 +7,8 @@
 |---|---|---|---|
 | GitHub | usuario `7entregas` (sieteentregas@gmail.com), 2 pasos activado | Autor | Autor; el agente vía conexión GitHub de Claude |
 | Repositorio | `github.com/7entregas/Certo-caja` (público) | — | — |
-| GitHub Pages | `https://7entregas.github.io/Certo-caja/` | — | Público |
+| GitHub Pages | `https://certo.7entregas.pe` (caja en `/caja/`) | — | Público |
+| Dominio 7entregas.pe | Panel de la RCP (punto.pe): DNS de la RCP, registro `certo` CNAME → `7entregas.github.io` (13/12/2026). Vence el 29/11/2027 | Autor | Autor |
 | Supabase | Organización "7 entregas" (gratis), proyecto "Certo", ref `tufpvltkahelkuqeavor`, São Paulo | Autor (inicio de sesión de Supabase) | Autor; el agente vía conector Supabase de Claude |
 | Correo de Certo | certo.soporte@gmail.com | Autor | Autor |
 | Correo base | sieteentregas@gmail.com (alias `+prueba`, `+prueba2`, `+prod1..5`) | Autor | Autor |
@@ -17,7 +18,7 @@
 ## Llaves y secretos
 | Secreto | Para qué | Dónde vive | En el repo |
 |---|---|---|---|
-| Publishable key de Supabase | Cliente web y app | `index.html`, `Supa.kt` | Sí (**pública por diseño**, protegida por RLS) |
+| Publishable key de Supabase | Cliente web y app | `caja/index.html`, `Supa.kt` | Sí (**pública por diseño**, protegida por RLS) |
 | Secret key / service_role de Supabase | Acceso total a la base | Panel de Supabase → API Keys | **Nunca** (no se usa en Certo) |
 | Llave de firma del APK (.p12) | Firmar actualizaciones | Secreto de GitHub `LECTOR_FIRMA` (base64) + respaldo PDF en OneDrive del autor | **Nunca** |
 | Clave de la llave de firma | Abrir el .p12 | Secreto de GitHub `LECTOR_CLAVE` + respaldo del autor | **Nunca** |

@@ -1,6 +1,6 @@
 # 05 · Pantalla de caja (web)
 
-- **Archivo:** `index.html` (todo en uno: HTML, CSS, JS). Publicado por GitHub Pages en https://7entregas.github.io/Certo-caja/ (se actualiza solo al hacer push a `main`).
+- **Archivo:** `caja/index.html` (todo en uno: HTML, CSS, JS). Publicado por GitHub Pages en https://certo.7entregas.pe/caja/ (se actualiza solo al hacer push a `main`). La raíz `certo.7entregas.pe` es para la página pública; mientras no exista, lleva a la caja conservando `?app=lector`.
 - **Dependencia:** supabase-js 2.45.4 desde CDN. Constantes `SUPABASE_URL` y `SUPABASE_KEY` (publishable) al inicio del script.
 - **Sesión:** persistente con renovación automática; la sesión es del negocio.
 

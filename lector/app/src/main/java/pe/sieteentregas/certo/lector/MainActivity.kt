@@ -141,7 +141,7 @@ class MainActivity : Activity() {
         root.addView(err)
         root.addView(texto("¿Aún no tienes cuenta?", 15f, soft, top = 26).apply { gravity = Gravity.CENTER })
         root.addView(boton("Regístrate", false) {
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://7entregas.github.io/Certo-caja/")))
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Caja.BASE)))
         })
         root.addView(texto("Necesitas el código de invitación que te dio Certo.", 13f, soft, top = 6).apply { gravity = Gravity.CENTER })
     }

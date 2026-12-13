@@ -1,10 +1,10 @@
 # 07 · Operación (cómo se hace cada cosa)
 
 ## Publicar la caja web
-1. Editar `index.html`.
+1. Editar `caja/index.html`.
 2. Correr la prueba automática (abajo). Todo debe salir `OK`.
 3. Commit y push a `main`. GitHub Pages publica en 1–2 min.
-4. Comprobar en https://7entregas.github.io/Certo-caja/ (en el iPhone, recargar).
+4. Comprobar en https://certo.7entregas.pe/caja/ (en el iPhone, recargar).
 
 ## Publicar una versión del lector (APK)
 1. Editar archivos en `lector/`.
@@ -26,7 +26,7 @@ python tests/caja/prueba_caja.py
 # en la nube del agente (Chromium ya instalado, otra versión):
 CERTO_CHROMIUM=/opt/pw-browsers/chromium python3 tests/caja/prueba_caja.py
 ```
-Levanta un servidor local con `index.html`, reemplaza supabase-js por `tests/caja/mock-supabase.js` (Supabase simulado: consultas, canales, `__insertPago`, `__killChannels`) y comprueba pagos reales, pruebas, cierre, reconexión y estados del lector.
+Levanta un servidor local con `caja/index.html`, reemplaza supabase-js por `tests/caja/mock-supabase.js` (Supabase simulado: consultas, canales, `__insertPago`, `__killChannels`) y comprueba pagos reales, pruebas, cierre, reconexión y estados del lector.
 
 ## Prueba automática de la lectura de Yape (lector)
 `bash tests/lector/correr.sh` (necesita Java y `kotlinc` 1.9.24). Compila `Parser.kt` con `tests/lector/PruebaParser.kt` y comprueba montos, nombres, códigos y avisos que no son pagos. En GitHub corre sola (`pruebas-lector.yml`) al cambiar `Parser.kt` o la prueba; **no** publica APK. Si Yape cambia sus textos: agregar el texto nuevo como caso (con nombre inventado) antes de tocar `Parser.kt`.
@@ -38,7 +38,7 @@ Levanta un servidor local con `index.html`, reemplaza supabase-js por `tests/caj
 4. Ver códigos usados: `select codigo, nota, usado_en from public.invitaciones;`
 
 ## Panel de soporte
-https://7entregas.github.io/Certo-caja/soporte.html (no aparece en buscadores). Entra solo una cuenta que esté en la tabla `soporte`; cualquier otra ve "Esta cuenta no tiene acceso". Tiene su propia sesión: abrirlo no cierra la caja del mismo navegador.
+https://certo.7entregas.pe/soporte.html (no aparece en buscadores). Entra solo una cuenta que esté en la tabla `soporte`; cualquier otra ve "Esta cuenta no tiene acceso". Tiene su propia sesión: abrirlo no cierra la caja del mismo navegador.
 - Muestra cada negocio ordenado por urgencia (rojo: sin señal > 2 h, nunca conectado, sin permiso de lectura o sin Yape; ámbar: sin señal 3 min–2 h, ahorro de batería, app desactualizada, Yapes no leídos, pagos en cola, caja sin configurar) y al tocarlo, **qué hacer** en palabras simples.
 - Solo conteos y fechas: nunca nombres de quien paga ni montos (Ley 29733).
 - Dar acceso a una cuenta (SQL Editor): `insert into public.soporte (usuario_id, nota) select id, 'Certo soporte' from auth.users where email = '...';`
