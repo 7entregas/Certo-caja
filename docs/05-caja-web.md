@@ -10,7 +10,7 @@
 - **Caja:** hora en reposo; al llegar un pago, monto grande 20 s, sonido de dos notas y voz.
 - **Pagos de hoy**, **Historial** (2 meses, búsqueda por nombre y monto, rangos).
 - **Cierre:** modos "Una sola persona" (día) y "Por turnos"; caja inicial, salidas, efectivo contado, boleta, WhatsApp al dueño, deshacer 10 min, cierres anteriores, pagos sin turno, cierre automático a medianoche.
-- **Eventos por revisar:** lector sin señal, pagos con retraso, caídas de la pantalla; "Agregar pago" manual.
+- **Eventos por revisar:** lector sin señal, pagos con retraso, caídas de la pantalla, **avisos de Yape que Certo no pudo leer** (con su texto); "Agregar pago" manual. Herramientas de prueba: "Simular Yape no leído".
 - **Descargar pagos** (Excel/CSV, con columna "Prueba").
 - 4 temas. Herramientas de prueba (pagos con huella `prueba-`).
 

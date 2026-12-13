@@ -79,6 +79,15 @@ object Supa {
         return http("POST", "/rest/v1/rpc/latido_lector", "{}", t).code in 200..299
     }
 
+    /** Aviso de Yape que no se pudo leer: queda como evento para revisar en la caja y para soporte. */
+    fun eventoNoLeido(c: Context, o: JSONObject): Boolean {
+        val t = token(c) ?: return false
+        val e = JSONObject().put("negocio_id", Store.str(c, "negId")).put("tipo", "no_leido")
+            .put("desde", o.getString("desde")).put("hasta", o.getString("desde"))
+            .put("detalle", o.getString("detalle"))
+        return http("POST", "/rest/v1/eventos", e.toString(), t, "return=minimal").code == 201
+    }
+
     fun eventoLector(c: Context, desde: Long, hasta: Long): Boolean {
         val t = token(c) ?: return false
         val o = JSONObject().put("negocio_id", Store.str(c, "negId")).put("tipo", "lector")

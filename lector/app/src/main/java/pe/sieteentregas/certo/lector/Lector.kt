@@ -66,7 +66,19 @@ class Lector : NotificationListenerService() {
         var usado = ""
         for (cand in candidatos) { pago = Parser.parse(cand); if (pago != null) { usado = cand; break } }
         if (pago == null) {
-            if (text.contains("S/") || big.contains("S/")) Store.setStr(this, "aviso", "Notificación de Yape no reconocida: " + (big.ifBlank { text }).take(120))
+            if (text.contains("S/") || big.contains("S/")) {
+                val txt = big.ifBlank { text }
+                Store.setStr(this, "aviso", "Notificación de Yape no reconocida: " + txt.take(120))
+                if (!prueba) {
+                    // Se guarda en el celular y se sube como evento: la caja lo muestra para revisar y soporte lo ve.
+                    Store.agregarAviso(this, JSONObject()
+                        .put("clave", sha("$pkg|$txt|${sbn.postTime / 60000}"))
+                        .put("desde", Store.iso(sbn.postTime))
+                        .put("detalle", ((if (title.isNotBlank()) "$title: " else "") + txt).take(500)))
+                    val app = applicationContext
+                    Thread { try { Trabajo.subirAvisos(app) } catch (_: Exception) {} }.start()
+                }
+            }
             return
         }
         val base = "$pkg|${sbn.id}|${sbn.tag}|$usado|${sbn.postTime / 60000}"

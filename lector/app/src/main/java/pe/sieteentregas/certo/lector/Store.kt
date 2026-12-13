@@ -49,6 +49,29 @@ object Store {
         setStr(c, "queue", n.toString())
     }
 
+    /** Avisos de Yape que no se pudieron leer, por subir como evento "no_leido". Máx. 50. */
+    @Synchronized
+    fun avisos(c: Context): JSONArray = JSONArray(str(c, "avisos") ?: "[]")
+
+    @Synchronized
+    fun agregarAviso(c: Context, o: JSONObject) {
+        val q = avisos(c)
+        for (i in 0 until q.length()) if (q.getJSONObject(i).optString("clave") == o.optString("clave")) return
+        val n = JSONArray()
+        for (i in maxOf(0, q.length() - 49) until q.length()) n.put(q.getJSONObject(i))
+        n.put(o)
+        setStr(c, "avisos", n.toString())
+        setLong(c, "noLeidos", long(c, "noLeidos") + 1)
+    }
+
+    @Synchronized
+    fun quitarAviso(c: Context, clave: String) {
+        val q = avisos(c)
+        val n = JSONArray()
+        for (i in 0 until q.length()) if (q.getJSONObject(i).optString("clave") != clave) n.put(q.getJSONObject(i))
+        setStr(c, "avisos", n.toString())
+    }
+
     fun iso(t: Long): String {
         val f = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US)
         f.timeZone = TimeZone.getTimeZone("UTC")

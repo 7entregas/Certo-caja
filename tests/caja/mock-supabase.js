@@ -53,6 +53,7 @@
     for (const ch of channels) if (ch.state === 'joined') for (const h of ch.hs) if (h.table === t && (h.event === 'INSERT' || h.event === '*')) setTimeout(() => h.cb({ new: r }), 5);
   }
   window.__insertPago = (o) => insertRow('pagos', { id: uid(), negocio_id: NEG, recibido_en: now(), creado_en: now(), formato: 'A', manual: false, ...o });
+  window.__insertEvento = (o) => insertRow('eventos', { id: uid(), negocio_id: NEG, revisado: false, creado_en: now(), ...o });
   window.__killChannels = () => { for (const ch of channels) if (ch.state === 'joined') { ch.state = 'closed'; ch.cb && ch.cb('CLOSED'); } };
 
   function Ch(name) { this.name = name; this.hs = []; this.state = 'init'; LOG.channels++; channels.push(this); }

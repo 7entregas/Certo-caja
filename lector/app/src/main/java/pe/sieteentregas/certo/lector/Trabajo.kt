@@ -39,5 +39,16 @@ object Trabajo {
             val ok = try { Supa.subirPago(c, o) } catch (_: Exception) { false }
             if (ok) Store.dequeue(c, o.getString("huella")) else return
         }
+        subirAvisos(c)
+    }
+
+    @Synchronized
+    fun subirAvisos(c: Context) {
+        val q = Store.avisos(c)
+        for (i in 0 until q.length()) {
+            val o = q.getJSONObject(i)
+            val ok = try { Supa.eventoNoLeido(c, o) } catch (_: Exception) { false }
+            if (ok) Store.quitarAviso(c, o.getString("clave")) else return
+        }
     }
 }

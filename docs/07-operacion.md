@@ -8,7 +8,7 @@
 
 ## Publicar una versión del lector (APK)
 1. Editar archivos en `lector/`.
-2. Commit y push a `main` → Actions corre la prueba de lectura de Yape y, si pasa, compila, firma y publica el release `lector-v<n>`. Si la prueba falla, **no** se publica. Desde otras ramas nunca se publica.
+2. Commit y push a `main` → Actions corre la prueba de lectura de Yape y, si pasa, compila, firma y publica el release `lector-v<n>`. Si la prueba falla, **no** se publica. Desde otras ramas nunca se publica: ahí corre `revision-lector.yml`, que compila sin firmar para detectar errores.
 3. Verificar: `gh api repos/7entregas/Certo-caja/releases/latest --jq .tag_name` (la API GraphQL y la de Actions pueden estar bloqueadas por el proxy del agente; usar REST de releases).
 4. Al autor: abrir el enlace de descarga fija en el Android, instalar **encima** (misma firma), confirmar "Versión 1.0.<n>" en la app.
 
@@ -23,6 +23,8 @@ Requiere Python con Playwright y Chromium.
 ```bash
 pip install playwright --break-system-packages && python -m playwright install chromium
 python tests/caja/prueba_caja.py
+# en la nube del agente (Chromium ya instalado, otra versión):
+CERTO_CHROMIUM=/opt/pw-browsers/chromium python3 tests/caja/prueba_caja.py
 ```
 Levanta un servidor local con `index.html`, reemplaza supabase-js por `tests/caja/mock-supabase.js` (Supabase simulado: consultas, canales, `__insertPago`, `__killChannels`) y comprueba pagos reales, pruebas, cierre, reconexión y estados del lector.
 

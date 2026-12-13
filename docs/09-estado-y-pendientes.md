@@ -32,7 +32,7 @@ Luego: **Yape real con v5** en el primer negocio piloto (el Redmi no tiene Yape)
 |---|---|---|
 | 1 | Prueba de bloqueo en el Redmi (arriba) | Alta |
 | 2 | Pantalla que se enciende con cada pago (tipo llamada) + diseño del Mostrador con el sistema de `06-diseno.md` | Alta |
-| 3 | Aviso a soporte cuando llegue un Yape que no se pudo leer (registrar en Supabase + correo a certo.soporte@gmail.com) | Alta, antes del piloto |
+| 3 | Aviso cuando llegue un Yape que no se pudo leer: ✅ evento `no_leido` en Supabase + caja (13/12, app por instalar). ⏳ Correo a certo.soporte@gmail.com (falta servicio de envío) | Alta, antes del piloto |
 | 4 | Aviso "Hay una versión nueva" en la app | Media |
 | 5 | Guía del piloto: "Permitir ajustes restringidos" y ajustes Xiaomi/Samsung | Antes del piloto |
 | 6 | Limpiar datos de prueba | Antes del piloto |
@@ -47,11 +47,12 @@ Luego: **Yape real con v5** en el primer negocio piloto (el Redmi no tiene Yape)
 ## Deuda técnica (revisión del arquitecto, 12/12)
 | Tema | Riesgo | Propuesta |
 |---|---|---|
-| `negocios` sigue en la publicación de tiempo real aunque la caja ya no la escucha | Bajo (trabajo inútil en el servidor por cada latido) | Quitarla de `supabase_realtime` |
+| ~~`negocios` en la publicación de tiempo real~~ | — | ✅ 13/12, migración 006 |
 | Lector y pantallas comparten la misma cuenta | Medio: alguien con la sesión de una pantalla podría insertar un pago por REST | Rol/llave separada para el lector o marcar en el servidor el origen del pago |
 | `index.html` de ~940 líneas en un archivo | Mantenimiento | Separar en módulos cuando se rediseñe |
 | ~~Sin pruebas automáticas del lector (Parser)~~ | — | ✅ 13/12: `tests/lector/` (18 casos, formatos A y B reales del 06/12) y `pruebas-lector.yml` en Actions |
 | ~~`lector.yml` publicaba el APK con cualquier push a `lector/**` en cualquier rama~~ | — | ✅ 13/12: solo desde `main`, solo si cambia `lector/**` y solo si pasa la prueba de lectura |
-| Avisos no reconocidos solo en el celular | Pagos perdidos sin que soporte se entere | Tarea 3 de la hoja de ruta |
+| Avisos no reconocidos solo en el celular | — | ✅ Se suben como evento (13/12); falta el correo |
+| Nombres reales en los pagos simulados de la caja (historial de git) | Bajo: ya no están en el archivo actual (13/12), siguen en commits viejos | Aceptado; reescribir el historial no vale el riesgo |
 | Confirmación de correo apagada | Cuentas con correos falsos | SMTP propio antes de vender |
 | Sin copias de seguridad (plan gratis) | Pérdida de datos | Plan Pro con ventas; mientras, el dueño descarga CSV |

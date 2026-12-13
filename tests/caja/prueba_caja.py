@@ -15,7 +15,7 @@ def check(nombre, ok, extra=''):
     if not ok: fallas.append(nombre)
 
 with sync_playwright() as p:
-    b = p.chromium.launch()
+    b = p.chromium.launch(executable_path=os.environ.get('CERTO_CHROMIUM') or None)  # opcional: ruta a un Chromium ya instalado
     pg = b.new_page(viewport={'width': 390, 'height': 844})
     errores = []
     pg.on('pageerror', lambda e: errores.append(str(e)))
@@ -56,6 +56,15 @@ with sync_playwright() as p:
     txt = pg.inner_text('#pCierre')
     import re; check('Cierre: no aparece S/ 60.00 (25 + 35)', not re.search(r'S/\s?60\.00', txt))
     check('Cierre: muestra S/ 25.00 y 1 pago', bool(re.search(r'S/\s?25\.00\s*Pagos\s*1', txt)), txt[:300])
+
+    # 3b. aviso de Yape que el lector no pudo leer: aparece para revisar en el cierre
+    pg.evaluate("(()=>{const d=new Date(Date.now()-120000).toISOString();__insertEvento({tipo:'no_leido',desde:d,hasta:d,detalle:'Yape! Recibiste S/ 15 (texto que Certo no reconoce)'})})()")  # como lo sube el lector
+    pg.wait_for_timeout(1500)
+    txt = pg.inner_text('#pCierre')
+    check('Yape no leído: aparece en Revisa estos eventos', 'Certo no pudo leer' in txt, txt[:400])
+    check('Yape no leído: muestra el texto del aviso', 'texto que Certo no reconoce' in txt, txt[:400])
+    check('Yape no leído: ofrece Agregar pago', pg.locator('#pCierre [data-cf=manual]').count() >= 1)
+    check('Yape no leído: no cambia el total del cierre', bool(re.search(r'S/\s?25\.00\s*Pagos\s*1', txt)), txt[:300])
     pg.evaluate("document.querySelector('.tabbar [data-tab=caja]').click()")
 
     # 4. el canal se cae y se reconecta solo

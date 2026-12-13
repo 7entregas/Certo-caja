@@ -48,7 +48,7 @@ Identificador único por negocio para no duplicar. Las notificaciones de prueba 
 | v5 | 12/12 | Guardia, Despertador, señal con cada notificación, autorreparación, Mostrador, modos, "Correo registrado" + "Regístrate" |
 
 ## Limitaciones conocidas
-- Avisos de Yape no reconocidos se guardan solo en el celular (`aviso`): **falta enviarlos a soporte**.
+- Avisos de Yape no reconocidos (desde la versión siguiente a la v5): se guardan en una cola (`avisos`) y se suben como evento `no_leido` con el texto; la caja los muestra en "Revisa estos eventos". **Falta el correo automático a soporte** (requiere un servicio de envío).
 - Sin aviso "Hay una versión nueva".
 - Ícono genérico de Android.
 - Si el refresh token vence, hay que volver a ingresar.

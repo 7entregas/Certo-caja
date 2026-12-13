@@ -54,7 +54,7 @@ id, negocio_id, cajero, caja_inicial, abierto_en, cerrado_en, auto (cerrado a me
 id, negocio_id, turno_id, cajero, desde, hasta, digital, pagos, caja_inicial, efectivo_contado, salidas, efectivo_vendido, total, notas jsonb, deshecho, creado_en.
 
 ### eventos
-id, negocio_id, tipo (`lector` | `retraso` | `pantalla`), desde, hasta, pago_id → pagos (cascade), revisado, revisado_por, creado_en.
+id, negocio_id, tipo (`lector` | `retraso` | `pantalla` | `no_leido`), desde, hasta, pago_id → pagos (cascade), detalle (texto del aviso no leído, ≤ 500), revisado, revisado_por, creado_en. `no_leido`: aviso del Yape oficial con "S/" que el lector no pudo leer (migración 005).
 
 ### invitaciones
 codigo PK, nota, usado_por → auth.users, usado_en, creado_en. **Sin políticas**: solo se lee desde el SQL Editor.
@@ -78,7 +78,7 @@ codigo PK, nota, usado_por → auth.users, usado_en, creado_en. **Sin políticas
 | `rls_auto_enable()` | Función de Supabase (no la creamos nosotros) |
 
 ## Tiempo real (publicación `supabase_realtime`)
-Tablas: pagos, turnos, cierres, eventos, **negocios**. La caja hoy solo escucha `pagos` (y lo que necesite de turnos/cierres/eventos); **negocios sobra** en la publicación desde el 12/12 → quitarla (deuda técnica).
+Tablas: pagos, turnos, cierres, eventos. `negocios` se quitó el 13/12 (migración 006): la señal del lector va por consulta y nadie escuchaba esos mensajes.
 
 ## Índices
 `pagos (negocio_id, huella)` único; `pagos_negocio_fecha (negocio_id, recibido_en desc)`; únicos de negocios.usuario_id y PK.
