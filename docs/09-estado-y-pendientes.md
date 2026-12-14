@@ -22,7 +22,7 @@
 | Códigos de invitación para cada piloto (no se suben al repositorio) | ✅ El autor ya tiene 5 sin usar; no vencen |
 | Guía de instalación y permisos | ✅ 14/12 en certo.7entregas.pe/app, sin nombres de marcas. ⏳ La app todavía nombra Samsung y Xiaomi en un aviso de batería: quitarlo en la próxima versión |
 | Ayuda | ✅ 14/12: WhatsApp 976 050 590 (del autor, pedido por él) y certo.soporte@gmail.com, en la caja y en /app |
-| Texto de privacidad y términos (Ley 29733); hoy dice "estará aquí antes del lanzamiento" | ⏳ |
+| Privacidad y términos (Ley 29733 y reglamento D.S. 016-2024-JUS) | ⏳ 14/12: resumen y borrador listos. Decide el autor: quién figura como responsable (persona natural con RUC o empresa), inscribir el banco de datos ante la Autoridad, revisión de un abogado. Luego: texto en la caja, casilla "Acepto" al crear cuenta, términos con el encargo de datos de quien paga |
 
 ## Siguiente construcción
 | Tarea | Notas |
