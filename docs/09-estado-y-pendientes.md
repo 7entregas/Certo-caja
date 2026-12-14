@@ -18,10 +18,10 @@
 ## Antes de entregar a los pilotos
 | Tarea | Estado |
 |---|---|
-| Limpiar los pagos y eventos de prueba de "Bodega de prueba" (o dejarla solo para pruebas) | ⏳ |
-| Códigos de invitación para cada piloto (no se suben al repositorio) | ⏳ |
-| Guía corta del piloto: instalar desde /app, "Permitir ajustes restringidos", ajustes Xiaomi/Samsung | ⏳ |
-| Número de WhatsApp de ayuda (hoy dice "Número por definir") | ⏳ |
+| Limpiar datos de prueba | ✅ 14/12: borrados pagos (63), eventos (169), cierres (12) y turnos (12) de Tienda de prueba y Bodega de prueba; las cuentas siguen para pruebas |
+| Códigos de invitación para cada piloto (no se suben al repositorio) | ✅ El autor ya tiene 5 sin usar; no vencen |
+| Guía de instalación y permisos | ✅ 14/12 en certo.7entregas.pe/app, sin nombres de marcas. ⏳ La app todavía nombra Samsung y Xiaomi en un aviso de batería: quitarlo en la próxima versión |
+| Ayuda | ✅ 14/12: WhatsApp 976 050 590 (del autor, pedido por él) y certo.soporte@gmail.com, en la caja y en /app |
 | Texto de privacidad y términos (Ley 29733); hoy dice "estará aquí antes del lanzamiento" | ⏳ |
 
 ## Siguiente construcción
