@@ -10,6 +10,23 @@
 5. Primer piloto: Yape real con la v9.
 6. **Plan gratis** (después del piloto): ver `01-producto.md`, "Plan gratis". Proponer con diagrama antes de construir.
 
+## Plan de lanzamiento (acordado el 15/12)
+**Etapa 1: piloto (ahora, unas 2 semanas).** Redmi a la v9 → migración 013 (cierre de la llave; sin esto no se sale al público) → 5 negocios piloto con Yapes reales.
+
+**Etapa 2: Play Store (en paralelo al piloto).**
+| Qué | Quién |
+|---|---|
+| Cuenta de desarrollador **personal** (USD 25, una vez, con verificación de identidad). Nombre visible: **Certo**. Correo público: certo.soporte@gmail.com. Solo Perú | Autor |
+| Antes de aceptar: revisar si Google mostrará el nombre legal o la dirección al público | Autor y agente |
+| Prueba cerrada: **12 personas durante 14 días** (regla de Google para cuentas personales) | Autor consigue a las 12 |
+| Adaptar la app: paquete AAB (hoy solo APK), aviso claro de que lee notificaciones, ficha de seguridad de datos, versión de Android que pida Google | Agente |
+| Fotos y texto de la ficha de la tienda | Agente prepara, autor aprueba |
+| Sin botón de pago dentro de la app: el plan de pago se vende en la web | Agente, al diseñar el plan gratis |
+
+**Etapa 3: para empezar a cobrar.** Correo propio de Certo (SMTP) y confirmación de correo encendida · Supabase Pro (copias de seguridad) · borrado automático de pagos de más de 2 meses (pg_cron) · página pública en la raíz · revisión de un abogado de los términos.
+
+**Más adelante:** formalizar una empresa (RUC 20, por ejemplo EIRL) y pasar la app a una cuenta de empresa de Google, para que no figure el nombre del autor. El RUC 10 es de persona natural: SUNAT y Google lo asocian a su nombre.
+
 ## Basura por borrar (cuando toque)
 | Qué | Cuándo |
 |---|---|

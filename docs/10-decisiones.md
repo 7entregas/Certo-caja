@@ -4,6 +4,9 @@
 
 | Fecha | Decisión | Motivo |
 |---|---|---|
+| 15/12/2026 | **Plan de lanzamiento** en 3 etapas (piloto → Play Store en paralelo → lo necesario para cobrar). Play Store con **cuenta personal**, nombre visible **Certo**, solo Perú; empresa (RUC 20) cuando haya ventas. El plan de pago se vende **en la web**, no dentro de la app | Empezar rápido y barato. El RUC 10 no oculta el nombre del autor; solo una empresa lo hace. Google exige su propio cobro para pagos dentro de la app |
+| 15/12/2026 | La marca es **Certo** en todo (tienda, textos, cobros). "7entregas" solo aparece en el dominio | Decisión del autor |
+| 15/12/2026 | Idea de **plan gratis** (solo voz, registro abierto, lo de pago oculto y con candado en la base), a construir después del piloto. Ver `01-producto.md` | Enganchar negocios sin costo de servidor y venderles el plan de pago |
 | 15/12/2026 | **Un solo lector por cuenta**: cada celular con Yape es una caja aparte; un negocio con dos Yapes usa dos cuentas. Cambiar de celular = quitar el lector en la caja y activar el nuevo. Los demás celulares solo ven la caja, y más adelante verán solo lo que el lector (el dueño) permita | Cada cierre cuadra con un solo Yape; nadie le quita el lector al dueño por accidente |
 | 15/12/2026 | **Cada lector con su llave**. Al ingresar a la app se pregunta "¿Este celular recibe los Yapes?": Sí = lector con llave; No = solo pantalla. Varios lectores por negocio (máx. 5), aviso de lector nuevo y botón Quitar en la caja | Que una pantalla abierta no pueda meter Yapes falsos, sin que otro celular (familiar, cajero) le quite el lector al dueño. Se descartó validar por número de teléfono (SMS con costo y no prueba que el celular tenga el Yape del negocio) |
 | 15/12/2026 | Textos con la **letra del teléfono** (como WhatsApp) en vez de Geologica; montos, hora y tickets siguen en Sofia Sans Extra Condensed | Se siente conocida y carga más rápido; los números mantienen la cara propia de Certo |

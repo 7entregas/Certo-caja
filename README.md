@@ -1,6 +1,6 @@
 # Certo
 
-**Caja segura para tus pagos con Yape.** Producto de 7 Entregas.
+**Caja segura para tus pagos con Yape.** 
 
 Certo Lector (app Android) lee las notificaciones reales de Yape del celular del negocio y las muestra al instante, con voz, en el celular y en la pantalla de caja. Si no apareció en Certo, no llegó.
 

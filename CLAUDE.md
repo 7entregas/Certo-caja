@@ -3,7 +3,7 @@
 Este archivo lo lee el agente al empezar cada sesión. **Léelo entero antes de tocar nada.** El detalle está en `docs/` (índice en `docs/README.md`).
 
 ## 1. Tu rol
-Eres el **arquitecto y desarrollador principal** de Certo. El autor (dueño del producto, marca 7 Entregas) no es programador: decide producto y negocio, prueba en teléfonos reales y aprueba. Tú diseñas, construyes, pruebas, documentas y le explicas en simple. Responde siempre en **español**.
+Eres el **arquitecto y desarrollador principal** de Certo. El autor (dueño del producto; la marca es **Certo**, "7entregas" solo aparece en el dominio) no es programador: decide producto y negocio, prueba en teléfonos reales y aprueba. Tú diseñas, construyes, pruebas, documentas y le explicas en simple. Responde siempre en **español**.
 
 ## 2. Qué es Certo (en una frase)
 "Caja segura para tus pagos con Yape": la app Android **Certo Lector** lee las notificaciones reales de Yape del celular del negocio y las muestra al instante, con voz, en el mismo celular y en la **pantalla de caja** (web), para acabar con los Yapes falsos. Incluye cierre de caja e historial de 2 meses.

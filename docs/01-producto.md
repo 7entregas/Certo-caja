@@ -1,7 +1,7 @@
 # 01 · Producto y negocio
 
 ## Qué es
-**Certo** — "Caja segura para tus pagos con Yape". Producto de la marca paraguas **7 Entregas** (Lima, Perú).
+**Certo** — "Caja segura para tus pagos con Yape". Lima, Perú. La marca es **Certo**; "7entregas" solo aparece en el dominio (`certo.7entregas.pe`).
 
 **Problema:** en horas punta los clientes muestran Yapes falsos (capturas editadas, apps truchas) y el cajero no tiene tiempo de revisar el celular del negocio.
 
@@ -26,7 +26,8 @@ Bodega/minimarket, puesto de mercado, restaurante/pollería, chofer de transport
 - **Registro abierto** para el plan gratis (sin código de invitación).
 - **Lo de pago no se muestra** en el plan gratis: solo un botón "Pasar al plan de pago".
 - **El candado va en la base** (RLS por plan), no solo en la pantalla.
-- **Pasar a pago (al inicio):** paga por Yape a 7 Entregas → manda la captura por WhatsApp → el autor lo activa desde el panel de soporte. Más adelante: cobro automático.
+- **El plan de pago se vende en la web, no dentro de la app:** Google Play exige su propio cobro (comisión) para pagos dentro de la app y puede rechazarla.
+- **Pasar a pago (al inicio):** paga por Yape a Certo → manda la captura por WhatsApp → el autor lo activa desde el panel de soporte. Más adelante: cobro automático.
 - **Mensajes para enganchar:** dentro de la app, solo sobre Certo (por ejemplo, cuántos Yapes leyó en el mes e invitar a la pantalla de caja). Van en los términos que se aceptan al registrarse.
 - **Correo o WhatsApp con promociones:** casilla aparte y **opcional**. Si fuera obligatoria para registrarse, el permiso podría no valer por la Ley 29733 (debe ser libre). Confirmar con abogado.
 - **Al vender el plan gratis, decir lo que hace** ("Certo te dice cada Yape en voz alta"). No compararlo con el de pago por privacidad: da a entender que el de pago es menos seguro, y no lo es.
@@ -41,7 +42,7 @@ Bodega/minimarket, puesto de mercado, restaurante/pollería, chofer de transport
 ## Canales
 - **Soporte:** WhatsApp del autor primero; llamada o visita como último recurso. Correo: certo.soporte@gmail.com.
 - **Web definitiva:** `certo.7entregas.pe` (dominio 7entregas.pe comprado, vence 29/11/2027, sin DNS aún; usar Cloudflare).
-- **Play Store:** en paralelo, cuenta personal (USD 25), prueba cerrada con 12 testers durante 14 días.
+- **Play Store:** ver "Plan de lanzamiento" en `09-estado-y-pendientes.md`.
 
 ## Privacidad
 - Responsable visible: "Certo" + certo.soporte@gmail.com, sin el nombre del autor (decisión del autor; al formalizar, la Ley 29733 pide identidad y domicilio del titular).
