@@ -4,6 +4,7 @@
 
 | Fecha | Decisión | Motivo |
 |---|---|---|
+| 15/12/2026 | Textos con la **letra del teléfono** (como WhatsApp) en vez de Geologica; montos, hora y tickets siguen en Sofia Sans Extra Condensed | Se siente conocida y carga más rápido; los números mantienen la cara propia de Certo |
 | 15/12/2026 | Sin código de invitación **no se crea ninguna cuenta**, ni por la API; códigos largos `CERTO-XXXX-XXXX` entregados solo en PDF. Para el piloto se mantiene el código (no registro libre tipo WhatsApp) | Prueba de seguridad: se podía crear cuenta sin código. El código controla quién entra mientras dura el piloto |
 | 15/12/2026 | Términos y privacidad en una página discreta (`/privacidad/`) con casilla "Acepto" al crear la cuenta; el responsable figura **solo con el RUC** y el domicilio fiscal de SUNAT, sin el nombre | Así lo hacen las empresas grandes; el autor no quiere su nombre visible. Riesgo aceptado: la ley pide identidad del responsable (el RUC la permite consultar) |
 | 13/12/2026 | Caja con **estilo propio**: grafito + papel de ticket en vez de azul marino con naranja; el último pago manda sobre la hora; lista de pagos como rollo de ticket; letra Muy grande. El pago sigue llegando en su ticket, **no a pantalla completa** | Comparación con pantallas de cobro conocidas: se veía genérica ("hecha por IA"); el autor prefirió el ticket a la pantalla completa |

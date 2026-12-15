@@ -6,7 +6,7 @@ Prototipo táctil (referencia oficial): https://claude.ai/artifact/UBTJdL5VRkc94
 
 ## Identidad: ticket (aprobada 12/12/2026)
 Se eligió entre tres direcciones (ticket, sello, visor de caja registradora): https://claude.ai/artifact/9VzFrUsebxo2e4AkPNdV4f. Ganó **ticket, sin sello**.
-- **Números** (hora, montos, código) en **Sofia Sans Extra Condensed** 800, como un ticket impreso. Textos siguen en Geologica.
+- **Números** (hora, montos, código) en **Sofia Sans Extra Condensed** 800, como un ticket impreso. Textos con la letra del propio aparato (desde 15/12): Roboto en Android, San Francisco en iPhone, Segoe en Windows.
 - **Cada pago sale como un ticket de papel** (#F1F3EE, borde inferior dentado) desde una ranura arriba; baja en 0,9 s. El fondo **no** cambia de color al pagar.
 - Ticket de Yape: "Yape recibido", hora, monto, nombre, línea punteada, "Código de seguridad" grande. Desde Plin: "Recibido desde Plin", nombre completo, "Sin código, revisa el nombre completo". Prueba: "Prueba, no es un pago real".
 - En reposo, bajo la hora: fecha y el negocio con la marca de Certo (círculo con check), pequeña.
@@ -18,7 +18,7 @@ Se eligió entre tres direcciones (ticket, sello, visor de caja registradora): h
 - Lo único que debe llamar la atención es el **pago**. Nada decorativo compite con él.
 - Pensada para verse **8 horas sin estrés** y gastar poca energía: fondos oscuros con color (no gris, no negro puro), nada se mueve en reposo, sin efectos de vidrio ni animaciones repetidas, sonido suave de dos notas.
 - Verde, ámbar y rojo se reservan **solo** para el estado.
-- Sin "cara de IA": nada de cajitas por todos lados, etiquetas tipo pastilla, separadores "·" ni letra Inter. Letra: **Geologica**.
+- Sin "cara de IA": nada de cajitas por todos lados, etiquetas tipo pastilla, separadores "·" ni letra Inter. Letra de textos: **la del sistema** (como WhatsApp); la propia de Certo solo en números.
 - Movimiento (criterio Emil Kowalski): un solo momento memorable (la entrada del monto), curvas ease-out y de cajón, cerrar capas arrastrando por velocidad, botones que ceden al presionarlos.
 
 ## Acceso

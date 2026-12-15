@@ -7,15 +7,15 @@
 <title>Certo · Caja</title>
 <script>/* anti-marco: la caja no se muestra dentro de otra web */if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location.replace(location.href)}catch(e){}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;700&family=Sofia+Sans+Extra+Condensed:wght@600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: sereno y seguro, como un reloj de mostrador que solo habla cuando entra dinero.
    IDEA: una sola superficie de color que respira: en reposo, la hora; cuando entra un pago, el monto ocupa ese lugar sin tapar la lista.
    PICTURE: la hora o el monto, enormes y sin cajas.
-   COLOUR and TYPE: tres temas a elección del negocio; verde, ámbar y rojo solo para estado. Geologica para textos; números en Sofia Sans Extra Condensed, como un ticket impreso.
+   COLOUR and TYPE: tres temas a elección del negocio; verde, ámbar y rojo solo para estado. Textos con la letra del propio teléfono (como WhatsApp: Roboto en Android, San Francisco en iPhone); números en Sofia Sans Extra Condensed, como un ticket impreso.
    TICKET: cada pago sale como un ticket de papel desde una ranura; el resumen del cierre usa el mismo ticket.
    LAYOUT: estado arriba a la derecha, contenido al centro, pagos de hoy plegables, tab bar Historial · Caja · Cierre, ajustes en el menú lateral. */
-:root{--paper:#F1F3EE;--pink:#1B2125;--pmut:#56625F;--cond:"Sofia Sans Extra Condensed",Geologica,sans-serif;--ease-out:cubic-bezier(.23,1,.32,1);--ease-drawer:cubic-bezier(.32,.72,0,1);--tab:66px}
+:root{--paper:#F1F3EE;--pink:#1B2125;--pmut:#56625F;--sys:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--cond:"Sofia Sans Extra Condensed",var(--sys);--ease-out:cubic-bezier(.23,1,.32,1);--ease-drawer:cubic-bezier(.32,.72,0,1);--tab:66px}
 body[data-tema=azul]{--bg:#1B2125;--bg-pay:#1D3A2D;--bg-red:#4A1620;--ink:#F1F3EE;--soft:#A3AFB5;--line:#2E383E;--ok:#4FD08C;--amb:#F2B33D;--bad:#FF7B7B;--sheet:#232B30;--sheet2:#2B353B;--pay:#8AE6B1;--sheet-pay:#24453A;--bar:#14191C;--mark:#9CC9B5;--bar-off:#B7C1C6;color-scheme:dark}
 body[data-tema=verde]{--bg:#14302A;--bg-pay:#1B4536;--bg-red:#4A1A1C;--ink:#F1F6EF;--soft:#A8CABD;--line:#26493F;--ok:#7EE0A6;--amb:#F2B33D;--bad:#FF8A80;--sheet:#1A3B33;--sheet2:#234B41;--pay:#B5F2CD;--sheet-pay:#245846;--bar:#0C221D;--mark:#9CD4E2;--bar-off:#BCD7CC;color-scheme:dark}
 body[data-tema=fucsia]{--bg:#4A1335;--bg-pay:#5F1A45;--bg-red:#5C1010;--ink:#FCEFF6;--soft:#E2B6CD;--line:#6B2350;--ok:#6EE0A0;--amb:#F7BE4A;--bad:#FF8E8E;--sheet:#5A1A42;--sheet2:#6C224F;--pay:#8EEDB8;--sheet-pay:#702153;--bar:#2E0A20;--mark:#F4AACD;--bar-off:#E8C4D7;color-scheme:dark}
@@ -23,7 +23,7 @@ body[data-tema=claro]{--bg:#E6E9E3;--bg-pay:#D6ECDD;--bg-red:#F8DCDC;--ink:#1B21
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%}
-body{background:var(--bg);color:var(--ink);font:17px/1.45 Geologica,system-ui,sans-serif;overflow:hidden;transition:background-color 700ms ease,color 400ms ease}
+body{background:var(--bg);color:var(--ink);font:17px/1.45 var(--sys);overflow:hidden;transition:background-color 700ms ease,color 400ms ease}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;transition:transform 160ms var(--ease-out)}
 button:active{transform:scale(.97)}
 button:focus-visible{outline:3px solid var(--ok);outline-offset:3px;border-radius:10px}
@@ -172,7 +172,7 @@ body[data-big] .amt{font-size:clamp(100px,30vw,210px)}
 .cod{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:15px;color:var(--pmut)}
 .cod span{white-space:nowrap}
 #pCod{font:800 44px var(--cond);color:var(--pink);letter-spacing:.06em}
-#pCod.nc{font:500 15px Geologica,sans-serif;letter-spacing:0;text-align:right;white-space:normal}
+#pCod.nc{font:500 15px var(--sys);letter-spacing:0;text-align:right;white-space:normal}
 .late{margin-top:10px;color:#8A5A00;font-size:15px;font-weight:500;display:none}
 #pay[data-late] .late{display:block}
 #pay[data-prueba] .th{color:#8A5A00}
@@ -259,7 +259,7 @@ body[data-huge] .hist .rw{font-size:20px}
 .srch{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px}
 .fld{position:relative;display:block}
 .fld span{position:absolute;left:14px;top:8px;font-size:12px;color:var(--soft);pointer-events:none}
-.fld input{width:100%;min-height:58px;border-radius:14px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);font:500 18px Geologica,system-ui,sans-serif;padding:22px 14px 6px;outline:none;transition:border-color 160ms ease}
+.fld input{width:100%;min-height:58px;border-radius:14px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);font:500 18px var(--sys);padding:22px 14px 6px;outline:none;transition:border-color 160ms ease}
 .fld input:focus{border-color:var(--ok)}
 .fld.m input{padding-left:38px}
 .fld.m b{position:absolute;left:14px;top:27px;font-weight:500;color:var(--soft);font-size:16px;pointer-events:none}
@@ -356,15 +356,15 @@ body[data-huge] .hist .rw{font-size:20px}
 .bigf{position:relative;display:block;margin:12px 0}
 .bigf span{position:absolute;left:16px;top:10px;font-size:13px;color:var(--soft)}
 .bigf b{position:absolute;left:16px;top:38px;font-size:22px;font-weight:500;color:var(--soft)}
-.bigf input{width:100%;min-height:82px;border-radius:16px;border:1px solid var(--line);background:var(--sheet2);color:var(--ink);font:700 34px Geologica,system-ui,sans-serif;padding:26px 16px 4px 52px;outline:none}
+.bigf input{width:100%;min-height:82px;border-radius:16px;border:1px solid var(--line);background:var(--sheet2);color:var(--ink);font:700 34px var(--sys);padding:26px 16px 4px 52px;outline:none}
 .bigf input:focus{border-color:var(--ok)}
 .fld2{display:block;margin:10px 0}.fld2 span{display:block;font-size:13px;color:var(--soft);margin:0 0 4px 2px}
-.fld2 input{-webkit-appearance:none;appearance:none;display:block;height:52px;text-align:left;width:100%;min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--sheet2);color:var(--ink);font:500 17px Geologica,system-ui,sans-serif;padding:0 14px;outline:none}
+.fld2 input{-webkit-appearance:none;appearance:none;display:block;height:52px;text-align:left;width:100%;min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--sheet2);color:var(--ink);font:500 17px var(--sys);padding:0 14px;outline:none}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .err2{color:var(--bad);font-size:14px;min-height:1.2em;margin:4px 2px}
 .sal div{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.sal div span:first-child{flex:1}
 .salf{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) auto;gap:8px;margin:8px 0}
-.salf input{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--sheet2);color:var(--ink);font:500 16px Geologica,system-ui,sans-serif;padding:0 12px;outline:none;width:100%}
+.salf input{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--sheet2);color:var(--ink);font:500 16px var(--sys);padding:0 12px;outline:none;width:100%}
 .boleta{background:var(--sheet2);border-radius:18px;padding:18px 18px 14px;margin:6px 0 4px}
 .boleta .bh b{display:block;font-weight:700;font-size:18px}.boleta .bh span{display:block;color:var(--soft);font-size:14px}
 .boleta hr{border:0;border-top:1px dashed color-mix(in srgb,var(--soft) 45%,transparent);margin:12px 0}
