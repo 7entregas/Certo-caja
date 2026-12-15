@@ -17,8 +17,20 @@ Bodega/minimarket, puesto de mercado, restaurante/pollería, chofer de transport
 - El lector tiene que ser **Android** (minSdk 26 = Android 8). Cualquier aparato sirve de pantalla.
 - En resúmenes se dice "Billetera digital"; en el detalle, Yape/Plin.
 
-## Precio (borrador)
-- Básico ≈ S/ 14.90/mes · Negocio ≈ S/ 24.90/mes · anual con 2 meses gratis.
+## Precio
+- **S/ 14.90 al mes, precio final** (decisión del 13/12, ver `10-decisiones.md`). El borrador anterior (Básico/Negocio/anual) quedó descartado.
+
+## Plan gratis (idea acordada el 15/12; construir después del piloto)
+- **Gratis:** la app lee el Yape y lo dice con voz. No usa la pantalla de caja, el cierre ni el historial; la nube solo se usa al registrarse y para una señal pequeña al día (cuántos lo usan).
+- **De pago (S/ 14.90):** pantalla de caja en otros aparatos, cierre, historial de 2 meses y avisos.
+- **Registro abierto** para el plan gratis (sin código de invitación).
+- **Lo de pago no se muestra** en el plan gratis: solo un botón "Pasar al plan de pago".
+- **El candado va en la base** (RLS por plan), no solo en la pantalla.
+- **Pasar a pago (al inicio):** paga por Yape a 7 Entregas → manda la captura por WhatsApp → el autor lo activa desde el panel de soporte. Más adelante: cobro automático.
+- **Mensajes para enganchar:** dentro de la app, solo sobre Certo (por ejemplo, cuántos Yapes leyó en el mes e invitar a la pantalla de caja). Van en los términos que se aceptan al registrarse.
+- **Correo o WhatsApp con promociones:** casilla aparte y **opcional**. Si fuera obligatoria para registrarse, el permiso podría no valer por la Ley 29733 (debe ser libre). Confirmar con abogado.
+- **Al vender el plan gratis, decir lo que hace** ("Certo te dice cada Yape en voz alta"). No compararlo con el de pago por privacidad: da a entender que el de pago es menos seguro, y no lo es.
+- **Prueba de 7 días:** queda para más adelante.
 
 ## Piloto (versión 1)
 - **5 negocios de tipos distintos**, cada uno con su propia cuenta (al menos uno de mostrador y uno de bolsillo).

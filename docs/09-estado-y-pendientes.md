@@ -8,6 +8,7 @@
 3. **Migración 013, cierre de la llave** (agente, solo después del paso 1): la política de `pagos` deja guardar desde la caja solo pagos manuales (`manual = true`) o de prueba (huella `prueba-%`); los reales solo por `lector_pago`. Borrar `latido_lector(jsonb)` (la v7 dejará de dar señal: es la señal para actualizar). Probar con un DO que se deshace solo.
 4. **Interruptores del dueño**, decididos solo desde el celular lector (función con llave): qué ven las demás pantallas (Historial, Caja del día). Proponer con diagrama antes de construir.
 5. Primer piloto: Yape real con la v9.
+6. **Plan gratis** (después del piloto): ver `01-producto.md`, "Plan gratis". Proponer con diagrama antes de construir.
 
 ## Basura por borrar (cuando toque)
 | Qué | Cuándo |
