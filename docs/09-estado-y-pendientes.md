@@ -1,6 +1,23 @@
 # 09 · Estado y pendientes
 
-*Corte: 15/12/2026 (Lima). Siguiente paso: entregar a los pilotos.*
+*Corte: 15/12/2026 (Lima), fin del día. Siguiente paso: **probar la v9 en el Redmi** y luego entregar a los pilotos.*
+
+## Para retomar (en este orden)
+1. **Redmi a la v9** (autor): certo.7entregas.pe/app → Actualizar → ingresar otra vez → "Sí, aquí llegan los Yapes". Revisar en la caja: Menú → Lector de Yape muestra el Redmi y llega el aviso "Se conectó un lector nuevo". Enviar un pago de prueba y ver que llegue.
+2. **Probar "solo pantalla"** en otro celular Android: elegir "No, solo quiero ver la caja"; no debe leer Yapes ni pedir permisos. Probar también que un segundo "Sí" sea rechazado.
+3. **Migración 013, cierre de la llave** (agente, solo después del paso 1): la política de `pagos` deja guardar desde la caja solo pagos manuales (`manual = true`) o de prueba (huella `prueba-%`); los reales solo por `lector_pago`. Borrar `latido_lector(jsonb)` (la v7 dejará de dar señal: es la señal para actualizar). Probar con un DO que se deshace solo.
+4. **Interruptores del dueño**, decididos solo desde el celular lector (función con llave): qué ven las demás pantallas (Historial, Caja del día). Proponer con diagrama antes de construir.
+5. Primer piloto: Yape real con la v9.
+
+## Basura por borrar (cuando toque)
+| Qué | Cuándo |
+|---|---|
+| `latido_lector(jsonb)` y el guardado directo de pagos reales | Migración 013 (paso 3) |
+| `soporte.html` (panel provisional) | Al terminar la Consola Certo |
+| Copias de revisión en claude.ai: "Comparación", "Certo caja, nuevo diseño (revisión)", resumen de privacidad | Cuando el autor ya no las necesite (las borra el agente si se lo pide) |
+| PDF "Guía del piloto" del 9/12 y PDF de códigos sueltos | El autor: ya están en la guía del 15/12 |
+| Fila de decisión del 15/12 "máx. 5 lectores" en `10-decisiones.md` | No se borra: es historial; la reemplaza la fila "Un solo lector por cuenta" |
+
 
 ## Avance
 | Área | Estado |
