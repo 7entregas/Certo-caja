@@ -1,6 +1,6 @@
 # 09 · Estado y pendientes
 
-*Corte: 13/12/2026 (Lima). Siguiente paso: entregar a los pilotos.*
+*Corte: 15/12/2026 (Lima). Siguiente paso: entregar a los pilotos.*
 
 ## Avance
 | Área | Estado |
@@ -19,10 +19,22 @@
 | Tarea | Estado |
 |---|---|
 | Limpiar datos de prueba | ✅ 14/12: borrados pagos (63), eventos (169), cierres (12) y turnos (12) de Tienda de prueba y Bodega de prueba; las cuentas siguen para pruebas |
-| Códigos de invitación para cada piloto (no se suben al repositorio) | ✅ El autor ya tiene 5 sin usar; no vencen |
+| Códigos de invitación para cada piloto (no se suben al repositorio) | ✅ 15/12: 5 códigos nuevos y más largos (`CERTO-XXXX-XXXX`) en PDF del autor; los 5 anteriores sin usar se borraron y ya no sirven |
 | Guía de instalación y permisos | ✅ 14/12 en certo.7entregas.pe/app, sin nombres de marcas. ⏳ La app todavía nombra Samsung y Xiaomi en un aviso de batería: quitarlo en la próxima versión |
 | Ayuda | ✅ 14/12: WhatsApp 980 664 297 (número de Certo) y certo.soporte@gmail.com, en la caja y en /app |
 | Privacidad y términos (Ley 29733 y D.S. 016-2024-JUS) | ✅ 15/12: página https://certo.7entregas.pe/privacidad/ en estilo de documento legal (hoja blanca, cláusulas numeradas), enlazada al pie del ingreso de la caja y de /app (términos + política; responsable: RUC 10742112760 con su domicilio fiscal de SUNAT, sin nombre por decisión del autor). Casilla "Acepto" obligatoria al crear cuenta; se guarda fecha y versión en los metadatos del usuario. Enlace en Menú → Privacidad y términos. ⏳ Opcional: inscribir el banco de datos ante la Autoridad y revisión de un abogado |
+| Prueba de seguridad del ingreso y registro | ✅ 15/12 (ver abajo). ⏳ El autor sube el mínimo de contraseña a 8 (letras y números) en el panel de Supabase |
+
+## Prueba de seguridad (15/12)
+| Hallazgo | Riesgo | Estado |
+|---|---|---|
+| Se podía crear cuenta por la API sin código de invitación | Alto | ✅ Migración 010: sin código no se crea |
+| Funciones internas ejecutables sin sesión | Medio | ✅ Migración 010: permisos quitados |
+| Códigos de invitación cortos | Medio | ✅ Reemplazados por `CERTO-XXXX-XXXX` |
+| La caja podía mostrarse dentro de otra web (engaño de clics) | Bajo | ✅ La caja se niega a mostrarse dentro de otra web |
+| Contraseña mínima de 8 solo se exige en la caja, no en Supabase | Medio | ⏳ Ajuste del panel (autor) |
+| Una pantalla con sesión abierta podría registrar pagos falsos (misma cuenta que el lector) | Medio-alto | ⏳ Próxima versión de la app: credencial propia del lector |
+| Revisado sin problema: nombres escapados (sin XSS), RLS por negocio, cambios limitados a columnas permitidas | — | ✅ |
 
 ## Siguiente construcción
 | Tarea | Notas |

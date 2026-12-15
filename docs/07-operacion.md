@@ -32,10 +32,11 @@ Levanta un servidor local con `caja/index.html`, reemplaza supabase-js por `test
 `bash tests/lector/correr.sh` (necesita Java y `kotlinc` 1.9.24). Compila `Parser.kt` con `tests/lector/PruebaParser.kt` y comprueba montos, nombres, códigos y avisos que no son pagos. En GitHub corre sola (`pruebas-lector.yml`) al cambiar `Parser.kt` o la prueba; **no** publica APK. Si Yape cambia sus textos: agregar el texto nuevo como caso (con nombre inventado) antes de tocar `Parser.kt`.
 
 ## Crear un negocio nuevo (piloto)
-1. Crear código: `insert into public.invitaciones (codigo, nota) values ('CERTO-XXXX','nombre del negocio');`
+1. Crear código: `insert into public.invitaciones (codigo, nota) values ('CERTO-XXXX-XXXX','nombre del negocio');` — 8 letras/números al azar sin 0, O, 1, I ni L. Entregar el código solo en PDF; nunca en el repositorio ni en el chat.
 2. El negocio entra a la caja → "Crear cuenta" → código + correo + contraseña + nombre del negocio. El disparador crea el negocio.
 3. En el Android: instalar el APK, ingresar con el mismo correo, dar permisos (ver `04-app-lector.md`), elegir modo.
 4. Ver códigos usados: `select codigo, nota, usado_en from public.invitaciones;`
+5. Sin código no se puede crear cuenta (migración 010), tampoco con "Add user" del panel de Supabase. Para una cuenta a mano (soporte, pruebas) crearla por SQL con `raw_app_meta_data` = `{"provider":"email","providers":["email"],"creado_a_mano":true}`; esa cuenta no tiene negocio.
 
 ## Panel de soporte
 https://certo.7entregas.pe/soporte.html (no aparece en buscadores). Entra solo una cuenta que esté en la tabla `soporte`; cualquier otra ve "Esta cuenta no tiene acceso". Tiene su propia sesión: abrirlo no cierra la caja del mismo navegador.

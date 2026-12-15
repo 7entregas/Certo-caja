@@ -80,8 +80,10 @@ codigo PK, nota, usado_por → auth.users, usado_en, creado_en. **Sin políticas
 | `latido_lector(info jsonb default null)` | `negocios.lector_visto = now()` del usuario actual y, si trae `info` (≤ 2000 caracteres), guarda la ficha del celular en `lector_info`. Las apps v6 y anteriores la llaman sin datos y solo actualizan la hora. Solo `authenticated` |
 | `es_soporte()` | true si el usuario actual está en la tabla `soporte` |
 | `resumen_soporte()` | Para el Panel de soporte: una fila por negocio con nombre, correo, último ingreso, ficha del lector, pagos de hoy (conteo), último pago, avisos sin revisar, Yapes no leídos en 24 h, último cierre. Si no es soporte: error "Sin acceso". Nunca devuelve nombres de quien paga ni montos |
-| `nuevo_negocio()` | Disparador `al_crear_usuario` en auth.users: valida el código de invitación de los metadatos, lo marca usado y crea el negocio. Sin código → no hace nada (cuentas creadas a mano) |
-| `rls_auto_enable()` | Función de Supabase (no la creamos nosotros) |
+| `nuevo_negocio()` | Disparador `al_crear_usuario` en auth.users: valida el código de invitación de los metadatos, lo marca usado y crea el negocio (nombre ≤ 80 letras). **Sin código → no deja crear la cuenta** (migración 010), salvo cuentas hechas a mano por SQL con `raw_app_meta_data` `{"creado_a_mano":true}`. Nadie de la app puede llamarla directamente |
+| `rls_auto_enable()` | Función de Supabase (no la creamos nosotros). Sin permiso para anon ni authenticated (migración 010) |
+
+Permisos (migración 010, 15/12): `anon` (sin sesión) no puede ejecutar ninguna función. `authenticated` solo puede `mi_negocio`, `latido_lector`, `es_soporte` y `resumen_soporte`.
 
 ## Tiempo real (publicación `supabase_realtime`)
 Tablas: pagos, turnos, cierres, eventos. `negocios` se quitó el 12/12 (migración 006): la señal del lector va por consulta y nadie escuchaba esos mensajes.
@@ -93,8 +95,8 @@ Tablas: pagos, turnos, cierres, eventos. `negocios` se quitó el 12/12 (migraci�
 - Sign up permitido; **"Confirm email" apagado** (piloto; el correo gratuito de Supabase solo llega al equipo). Para vender: SMTP propio.
 - URL Configuration: Site URL y una sola Redirect URL exacta = `https://certo.7entregas.pe/caja/` (cambiadas el 13/12/2026; antes `https://7entregas.github.io/Certo-caja/`).
 
-## Datos actuales (12/12)
-2 negocios de prueba, 45 pagos, 11 turnos, 11 cierres, 165 eventos, 1 de 6 invitaciones usada. **Limpiar antes del piloto.**
+## Datos actuales
+(15/12) 2 negocios de prueba sin pagos (limpiados el 14/12). Invitaciones: 1 usada y 5 nuevas sin usar con formato `CERTO-XXXX-XXXX` (los códigos viven solo en el PDF del autor).
 
 
 Las migraciones 007 y 008 crearon y luego borraron un registro temporal de señales (`latidos_log`) para medir la noche del 12→13/12. Hoy no existe.
