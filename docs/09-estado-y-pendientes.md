@@ -8,7 +8,7 @@
 | Base de datos | ✅ Tablas con RLS, funciones, cuentas con invitación, tiempo real, soporte (migraciones 001–009) |
 | Caja web | ✅ https://certo.7entregas.pe/caja/ — ingreso (con ojo en la contraseña), caja, historial, caja del día (día y turnos), eventos, descarga CSV, reconexión, pruebas marcadas. Pantalla grande (laptop) con menú a la izquierda. La pantalla Caja nunca muestra totales |
 | Diseño propio | ✅ 13/12: colores Certo (grafito) y Papel, último pago en grande, lista en rollo de ticket, letra Normal / Grande / Muy grande. El pago llega en su ticket |
-| App lector | ✅ v8 (1.0.8) publicada el 15/12 (llave propia del lector, "¿Este celular recibe los Yapes?", colores grafito). ⏳ Instalarla en el Redmi 13C (hoy tiene la v7) |
+| App lector | ✅ v9 (1.0.9) publicada el 15/12: llave propia del lector (v8), "¿Este celular recibe los Yapes?", un lector por cuenta, colores grafito. ⏳ Instalarla en el Redmi 13C (hoy tiene la v7) |
 | Descarga de la app | ✅ https://certo.7entregas.pe/app |
 | Dirección propia | ✅ certo.7entregas.pe con HTTPS; Supabase Auth apunta a `/caja/` |
 | Panel de soporte | ✅ Base (migración 009) y cuenta administrador creada (contraseña solo en el PDF del autor). `soporte.html` es el panel provisional; ⏳ la Consola Certo (prototipo aprobado) lo reemplazará. ⏳ Probar el ingreso de la cuenta administrador |
