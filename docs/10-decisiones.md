@@ -4,6 +4,7 @@
 
 | Fecha | Decisión | Motivo |
 |---|---|---|
+| 15/12/2026 | Términos y privacidad en una página discreta (`/privacidad/`) con casilla "Acepto" al crear la cuenta; el responsable figura **solo con el RUC** y el domicilio fiscal de SUNAT, sin el nombre | Así lo hacen las empresas grandes; el autor no quiere su nombre visible. Riesgo aceptado: la ley pide identidad del responsable (el RUC la permite consultar) |
 | 13/12/2026 | Caja con **estilo propio**: grafito + papel de ticket en vez de azul marino con naranja; el último pago manda sobre la hora; lista de pagos como rollo de ticket; letra Muy grande. El pago sigue llegando en su ticket, **no a pantalla completa** | Comparación con pantallas de cobro conocidas: se veía genérica ("hecha por IA"); el autor prefirió el ticket a la pantalla completa |
 | 13/12/2026 | La pantalla **Caja nunca muestra totales** (puede estar de cara al público); los totales solo en Caja del día. En pantalla grande, menú a la izquierda y dos columnas | Privacidad del negocio frente a sus clientes |
 | 13/12/2026 | El dueño decide con un interruptor si las otras pantallas muestran Historial y Caja del día (uno por pantalla, no por aparato) | Más simple que configurar cada aparato |

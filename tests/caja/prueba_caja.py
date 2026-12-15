@@ -34,6 +34,10 @@ with sync_playwright() as p:
     ojo = pg.evaluate("""(()=>{const i=document.getElementById('pass'),b=i.parentNode.querySelector('.ojo');if(!b)return 'sin ojo';const t0=i.type;b.click();const t1=i.type;b.click();return [t0,t1,i.type,document.querySelectorAll('.ojo').length].join(',')})()""")
     check('Login: el ojo muestra y vuelve a ocultar la contraseña (3 campos)', ojo == 'password,text,password,3', ojo)
 
+    # 0b. crear cuenta exige aceptar los términos
+    ac = pg.evaluate("""(()=>{const v=(i,x)=>document.getElementById(i).value=x;v('sCod','CERTO-X');v('sNeg','Bodega');v('sEmail','a@b.pe');v('sPass','12345678');v('sPass2','12345678');document.getElementById('sAcep').checked=false;document.getElementById('fSign').requestSubmit();return document.getElementById('signErr').textContent})()""")
+    check('Crear cuenta: sin marcar "Acepto" no deja continuar', 'aceptas los términos' in ac, ac)
+
     # 0. sin canal en vivo para negocios
     tablas = pg.evaluate("window.__CH.filter(c=>c.state==='joined').flatMap(c=>c.hs.map(h=>h.table))")
     check('El canal en vivo ya no escucha la tabla negocios', 'negocios' not in tablas, tablas)

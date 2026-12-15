@@ -53,6 +53,9 @@ button:focus-visible{outline:3px solid var(--ok);outline-offset:3px;border-radiu
 .chk li{display:flex;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
 .chk li .dot{width:12px;height:12px}
 .tips{padding-left:20px;margin:0 0 6px;line-height:1.6}
+.acep{display:flex;gap:10px;align-items:flex-start;margin:14px 0 4px;font-size:14px;color:var(--soft);cursor:pointer}
+.acep input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--ok)}
+.acep a{color:var(--ink)}
 .box .sk{height:50px;border-radius:12px;background:var(--sheet);margin:10px 0}
 .pw{position:relative;display:block}.pw input{padding-right:54px}
 .ojo{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:46px;height:46px;border:0;background:none;color:var(--soft);display:grid;place-items:center;border-radius:12px;cursor:pointer;padding:0}
@@ -78,6 +81,7 @@ button:focus-visible{outline:3px solid var(--ok);outline-offset:3px;border-radiu
 <label class="fld2"><span>Correo del negocio</span><input id="sEmail" type="email" autocomplete="username" inputmode="email" autocapitalize="none"></label>
 <label class="fld2"><span>Contraseña (mínimo 8 caracteres)</span><input id="sPass" type="password" autocomplete="new-password"></label>
 <label class="fld2"><span>Repite la contraseña</span><input id="sPass2" type="password" autocomplete="new-password"></label>
+<label class="acep"><input id="sAcep" type="checkbox"><span>Acepto los <a href="/privacidad/" target="_blank" rel="noopener">términos y la política de privacidad</a></span></label>
 <button class="cta" type="submit" id="bSign">Crear cuenta</button>
 <div class="err" id="signErr" role="alert"></div>
 <p class="swap">¿Ya tienes cuenta? <button class="link" type="button" id="bToLogin">Ingresar</button></p>
@@ -1002,7 +1006,7 @@ const subs={
  estado:()=>'<h2>Estado de Certo</h2><p class="lead">Así sabes que todo está vivo.</p><div class="kvs"><div><span>Esta pantalla</span><span>'+(conn==='ok'?'En línea':conn==='amb'?'Verificando':'Sin conexión')+'</span></div><div><span>Lector de pagos</span><span>'+(lectorEst==='none'?'Aún no instalado':lectorEst==='ok'?'Activo':'Sin señal')+'</span></div><div><span>Revisión</span><span>cada 5 segundos</span></div></div><p class="note">Verde: todo funciona. Ámbar: se detectó una falla; si sigue 10 segundos pasa a rojo. Rojo: revisa los pagos directamente en Yape.</p><p class="note">'+lectorTxt()+'</p><p class="note">La app del lector se descarga desde github.com/7entregas/Certo-caja/releases y se ingresa con esta misma cuenta.</p>',
  pruebas:()=>'<h2>Pagos de prueba</h2><p class="lead">Guardan un pago real en tu base de datos, como si lo hubiera leído el teléfono lector. Todas las pantallas del negocio lo reciben.</p><button class="pbtn" type="button" data-sim="A">Simular pago por Yape</button><button class="close" type="button" data-sim="B">Simular pago desde Plin</button><p class="lab" style="margin-top:26px">Eventos para el cierre</p><p class="labp">Crean un evento de prueba en la pestaña Cierre.</p><button class="close" type="button" data-simev="lector">Simular lector sin señal</button><button class="close" type="button" data-simev="retraso">Simular pago con retraso</button><button class="close" type="button" data-simev="no_leido">Simular Yape no leído</button>',
  ayuda:()=>'<h2>Ayuda</h2><p class="lead">Escríbenos y te respondemos de lunes a sábado.</p><div class="kvs"><div><span>WhatsApp</span><span>980 664 297</span></div><div><span>Correo</span><span>certo.soporte@gmail.com</span></div><div><span>Horario</span><span>8:00 a 20:00</span></div></div><a class="pbtn" style="display:grid;place-items:center;text-decoration:none" href="https://wa.me/51980664297?text=Hola%2C%20necesito%20ayuda%20con%20Certo" target="_blank" rel="noopener">Escribir por WhatsApp</a><a class="close" style="display:grid;place-items:center;text-decoration:none" href="mailto:certo.soporte@gmail.com?subject=Ayuda%20con%20Certo">Escribir un correo</a><p class="note">Dinos el nombre de tu negocio o el correo con el que ingresas a Certo.</p>',
- legal:()=>'<h2>Privacidad y términos</h2><p class="lead">Certo guarda el monto, el nombre y la hora de cada pago para mostrarlos en tu caja.</p><div class="kvs"><div><span>Datos guardados</span><span>2 meses</span></div><div><span>Quién los ve</span><span>Solo tu negocio</span></div></div><p class="note">Tratamos los datos según la Ley 29733 de protección de datos personales. El texto completo estará aquí antes del lanzamiento.</p>'};
+ legal:()=>'<h2>Privacidad y términos</h2><p class="lead">Certo guarda el monto, el nombre y la hora de cada pago solo para mostrarlos en tu caja.</p><div class="kvs"><div><span>Datos guardados</span><span>2 meses</span></div><div><span>Quién los ve</span><span>Solo tu negocio</span></div></div><a class="pbtn" style="display:grid;place-items:center;text-decoration:none" href="/privacidad/" target="_blank" rel="noopener">Leer los términos y la política</a>'};
 function openMenu(){openLayer('drawer','<div class="dv" id="dMain">'+mainHTML()+'</div><div class="dv" id="dSub"></div>');$('drawer').classList.remove('deep')}
 function goSub(k){$('dSub').innerHTML=backB+subs[k]();$('dSub').scrollTop=0;$('drawer').classList.add('deep')}
 function refreshSub(k){const y=$('dSub').scrollTop;$('dSub').innerHTML=backB+subs[k]();$('dSub').scrollTop=y;$('dMain').innerHTML=mainHTML()}
@@ -1091,7 +1095,7 @@ $('fLogin').addEventListener('submit',async e=>{e.preventDefault();const err=$('
  if(error){err.textContent=/invalid/i.test(error.message)?'Correo o contraseña incorrectos.':'No se pudo ingresar: '+error.message;return}
  $('pass').value='';start()});
 ['email','pass'].forEach(id=>$(id).addEventListener('input',()=>{$('loginErr').textContent=''}));
-['sCod','sNeg','sEmail','sPass','sPass2'].forEach(id=>$(id).addEventListener('input',()=>{$('signErr').textContent=''}));
+['sCod','sNeg','sEmail','sPass','sPass2','sAcep'].forEach(id=>$(id).addEventListener('input',()=>{$('signErr').textContent=''}));
 $('bToSign').onclick=()=>{$('fLogin').hidden=true;$('fSign').hidden=false;$('sCod').focus()};
 $('bToLogin').onclick=()=>{$('fSign').hidden=true;$('fLogin').hidden=false;$('email').focus()};
 $('bOlvide').onclick=()=>{$('loginErr').innerHTML='<span style="color:var(--soft)">Escríbenos por WhatsApp al 980 664 297 o a certo.soporte@gmail.com y te ayudamos a crear una contraseña nueva.</span>'};
@@ -1102,8 +1106,9 @@ $('fSign').addEventListener('submit',async e=>{e.preventDefault();const err=$('s
  if(!/^\S+@\S+\.\S+$/.test(em)){err.textContent='Escribe un correo válido.';return}
  if(pw.length<8){err.textContent='La contraseña debe tener al menos 8 caracteres.';return}
  if(pw!==pw2){err.textContent='Las contraseñas no coinciden.';return}
+ if(!$('sAcep').checked){err.textContent='Para crear la cuenta, marca que aceptas los términos y la política de privacidad.';return}
  $('bSign').disabled=true;$('bSign').textContent='Creando la cuenta…';
- const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:{codigo:cod,negocio:negN}}});
+ const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:{codigo:cod,negocio:negN,acepto_terminos:new Date().toISOString(),terminos_version:'2026-12-15'}}});
  $('bSign').disabled=false;$('bSign').textContent='Crear cuenta';
  if(error){const m=error.message||'';err.textContent=/registered|already/i.test(m)?'Ese correo ya tiene una cuenta. Vuelve e ingresa con él.':/database|c[oó]digo|saving/i.test(m)?'El código de invitación no es válido o ya se usó. Revísalo o pide uno nuevo.':/password/i.test(m)?'La contraseña es muy débil. Usa al menos 8 caracteres, con letras y números.':'No se pudo crear la cuenta: '+m;return}
  if(data&&data.session){$('sPass').value='';$('sPass2').value='';$('fSign').hidden=true;$('fLogin').hidden=false;start();return}
