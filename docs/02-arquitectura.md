@@ -18,7 +18,7 @@ flowchart LR
     L --> Q[(Cola local)]
   end
   Q -->|REST: insert pagos| S[(Supabase\nPostgres + Auth + Realtime)]
-  L -->|REST: latido_lector cada ~30-60 s| S
+  L -->|REST: lector_senal (con llave) cada ~30-60 s| S
   S -->|Realtime: solo pagos| W[Pantalla de caja web\nGitHub Pages]
   W -->|REST cada 5 s: lector_visto| S
 ```
@@ -52,7 +52,7 @@ flowchart TD
   C[Ciclo de 30 s con CPU despierta] --> T
   O[Abrir la app: autorreparación] --> T
   T --> U[Subir cola de pagos]
-  T --> R[RPC latido_lector -> negocios.lector_visto = now]
+  T --> R[RPC lector_senal con llave -> negocios.lector_visto = now]
   R -->|si hubo hueco > 150 s| E[evento 'lector' desde-hasta]
   W[Caja web: consulta cada 5 s] --> V{Antigüedad de lector_visto}
   V -->|< 90 s| G[Verde]

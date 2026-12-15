@@ -9,7 +9,7 @@
 |---|---|---|
 | `Lector.kt` | NotificationListenerService | Recibe notificaciones. Solo Yape oficial (`com.bcp.innovacxion.yapeapp`) y pruebas propias (`certo_prueba`). Parsea, encola, guarda último pago, sube. Con **cualquier** notificación llama `Trabajo.enFondo(forzar=false)`. Ciclo de 30 s. Al conectarse inicia Guardia y Despertador |
 | `Parser.kt` | objeto | Extrae monto, nombre, código, formato A/B. Montos: `1,250.50`, `25,5`, `1.000`, `1.250,50` |
-| `Trabajo.kt` | objeto | `trabajar()`: sube la cola, llama `latido_lector`, crea evento `lector` si hubo hueco > 150 s. Sin `forzar`, máx. 1 vez cada 20 s |
+| `Trabajo.kt` | objeto | `trabajar()`: sube la cola, llama `lector_senal` con la llave, crea evento `lector` si hubo hueco > 150 s. Sin `forzar`, máx. 1 vez cada 20 s |
 | `Supa.kt` | objeto | REST: login, renovación de token (2 min antes de vencer), subir pago (201/409 = ok), latido, evento |
 | `Store.kt` | objeto | SharedPreferences `certo`: sesión, negocio, cola, último pago, modo |
 | `Guardia.kt` | Foreground service (specialUse) | Aviso fijo "Certo está protegiendo tus pagos". START_STICKY |

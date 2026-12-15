@@ -1,11 +1,11 @@
 # 09 · Estado y pendientes
 
-*Corte: 15/12/2026 (Lima), fin del día. Siguiente paso: **probar la v9 en el Redmi** y luego entregar a los pilotos.*
+*Corte: 15/12/2026 (Lima), noche. Redmi en v9 y llave cerrada (migración 013). Siguiente paso: probar "solo pantalla" y entregar a los pilotos.*
 
 ## Para retomar (en este orden)
-1. **Redmi a la v9** (autor): certo.7entregas.pe/app → Actualizar → ingresar otra vez → "Sí, aquí llegan los Yapes". Revisar en la caja: Menú → Lector de Yape muestra el Redmi y llega el aviso "Se conectó un lector nuevo". Enviar un pago de prueba y ver que llegue.
+1. ~~Redmi a la v9~~ ✅ 15/12: registrado como lector de Bodega de prueba (1.0.9); pago de prueba entró con llave y llegó a la caja.
 2. **Probar "solo pantalla"** en otro celular Android: elegir "No, solo quiero ver la caja"; no debe leer Yapes ni pedir permisos. Probar también que un segundo "Sí" sea rechazado.
-3. **Migración 013, cierre de la llave** (agente, solo después del paso 1): la política de `pagos` deja guardar desde la caja solo pagos manuales (`manual = true`) o de prueba (huella `prueba-%`); los reales solo por `lector_pago`. Borrar `latido_lector(jsonb)` (la v7 dejará de dar señal: es la señal para actualizar). Probar con un DO que se deshace solo.
+3. ~~Migración 013, cierre de la llave~~ ✅ 15/12: desde una pantalla solo entran pagos manuales o de prueba; un Yape falso o un `lector_id` inventado se rechazan (probado). `latido_lector` borrado: una app v7 deja de dar señal y debe actualizarse.
 4. **Interruptores del dueño**, decididos solo desde el celular lector (función con llave): qué ven las demás pantallas (Historial, Caja del día). Proponer con diagrama antes de construir.
 5. Primer piloto: Yape real con la v9.
 6. **Plan gratis** (después del piloto): ver `01-producto.md`, "Plan gratis". Proponer con diagrama antes de construir.
@@ -30,7 +30,6 @@
 ## Basura por borrar (cuando toque)
 | Qué | Cuándo |
 |---|---|
-| `latido_lector(jsonb)` y el guardado directo de pagos reales | Migración 013 (paso 3) |
 | `soporte.html` (panel provisional) | Al terminar la Consola Certo |
 | Copias de revisión en claude.ai: "Comparación", "Certo caja, nuevo diseño (revisión)", resumen de privacidad | Cuando el autor ya no las necesite (las borra el agente si se lo pide) |
 | PDF "Guía del piloto" del 9/12 y PDF de códigos sueltos | El autor: ya están en la guía del 15/12 |
@@ -43,7 +42,7 @@
 | Base de datos | ✅ Tablas con RLS, funciones, cuentas con invitación, tiempo real, soporte (migraciones 001–009) |
 | Caja web | ✅ https://certo.7entregas.pe/caja/ — ingreso (con ojo en la contraseña), caja, historial, caja del día (día y turnos), eventos, descarga CSV, reconexión, pruebas marcadas. Pantalla grande (laptop) con menú a la izquierda. La pantalla Caja nunca muestra totales |
 | Diseño propio | ✅ 13/12: colores Certo (grafito) y Papel, último pago en grande, lista en rollo de ticket, letra Normal / Grande / Muy grande. El pago llega en su ticket |
-| App lector | ✅ v9 (1.0.9) publicada el 15/12: llave propia del lector (v8), "¿Este celular recibe los Yapes?", un lector por cuenta, colores grafito. ⏳ Instalarla en el Redmi 13C (hoy tiene la v7) |
+| App lector | ✅ v9 (1.0.9) publicada el 15/12: llave propia del lector (v8), "¿Este celular recibe los Yapes?", un lector por cuenta, colores grafito. ✅ Instalada en el Redmi 13C (15/12) |
 | Descarga de la app | ✅ https://certo.7entregas.pe/app |
 | Dirección propia | ✅ certo.7entregas.pe con HTTPS; Supabase Auth apunta a `/caja/` |
 | Panel de soporte | ✅ Base (migración 009) y cuenta administrador creada (contraseña solo en el PDF del autor). `soporte.html` es el panel provisional; ⏳ la Consola Certo (prototipo aprobado) lo reemplazará. ⏳ Probar el ingreso de la cuenta administrador |
@@ -68,7 +67,7 @@
 | Códigos de invitación cortos | Medio | ✅ Reemplazados por `CERTO-XXXX-XXXX` |
 | La caja podía mostrarse dentro de otra web (engaño de clics) | Bajo | ✅ La caja se niega a mostrarse dentro de otra web |
 | Contraseña mínima de 8 solo se exige en la caja, no en Supabase | Medio | ✅ 15/12: Supabase exige 8 con letras y números; la caja avisa antes |
-| Una pantalla con sesión abierta podría registrar pagos falsos (misma cuenta que el lector) | Medio-alto | 🔶 15/12: llave propia por lector (migración 011, app v8, "Lector de Yape" en la caja, uno por cuenta (012)). ⏳ Falta el cierre (migración 013): quitar el guardado directo de pagos reales y la señal sin llave, **después** de pasar el Redmi a la v8 |
+| Una pantalla con sesión abierta podría registrar pagos falsos (misma cuenta que el lector) | Medio-alto | ✅ 15/12: llave propia por lector (migración 011, app v8, "Lector de Yape" en la caja, uno por cuenta (012)). cierre aplicado (migración 013) |
 | Revisado sin problema: nombres escapados (sin XSS), RLS por negocio, cambios limitados a columnas permitidas | — | ✅ |
 
 ## Siguiente construcción
@@ -113,7 +112,7 @@ Luego: **Yape real con v5** en el primer negocio piloto (el Redmi no tiene Yape)
 | Tema | Riesgo | Propuesta |
 |---|---|---|
 | ~~`negocios` en la publicación de tiempo real~~ | — | ✅ 12/12, migración 006 |
-| Lector y pantallas comparten la misma cuenta | Medio: alguien con la sesión de una pantalla podría insertar un pago por REST | Rol/llave separada para el lector o marcar en el servidor el origen del pago |
+| ~~Lector y pantallas comparten la misma cuenta~~ | — | ✅ 15/12: llave por lector (011–012) y cierre (013) |
 | `caja/index.html` de ~1.080 líneas en un archivo | Mantenimiento | Separar en módulos cuando se rediseñe |
 | ~~Sin pruebas automáticas del lector (Parser)~~ | — | ✅ 12/12: `tests/lector/` (18 casos, formatos A y B reales del 06/12) y `pruebas-lector.yml` en Actions |
 | ~~`lector.yml` publicaba el APK con cualquier push a `lector/**` en cualquier rama~~ | — | ✅ 12/12: solo desde `main`, solo si cambia `lector/**` y solo si pasa la prueba de lectura |
