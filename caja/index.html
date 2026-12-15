@@ -83,7 +83,7 @@ button:focus-visible{outline:3px solid var(--ok);outline-offset:3px;border-radiu
 <label class="fld2"><span>Código de invitación</span><input id="sCod" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Por ejemplo, CERTO-7K2M"></label>
 <label class="fld2"><span>Nombre del negocio</span><input id="sNeg" autocomplete="organization" placeholder="Por ejemplo, Bodega Doña Juana"></label>
 <label class="fld2"><span>Correo del negocio</span><input id="sEmail" type="email" autocomplete="username" inputmode="email" autocapitalize="none"></label>
-<label class="fld2"><span>Contraseña (mínimo 8 caracteres)</span><input id="sPass" type="password" autocomplete="new-password"></label>
+<label class="fld2"><span>Contraseña (mínimo 8, con letras y números)</span><input id="sPass" type="password" autocomplete="new-password"></label>
 <label class="fld2"><span>Repite la contraseña</span><input id="sPass2" type="password" autocomplete="new-password"></label>
 <label class="acep"><input id="sAcep" type="checkbox"><span>Acepto los <a href="/privacidad/" target="_blank" rel="noopener">términos y la política de privacidad</a></span></label>
 <button class="cta" type="submit" id="bSign">Crear cuenta</button>
@@ -1109,6 +1109,7 @@ $('fSign').addEventListener('submit',async e=>{e.preventDefault();const err=$('s
  if(!negN){err.textContent='Escribe el nombre de tu negocio.';return}
  if(!/^\S+@\S+\.\S+$/.test(em)){err.textContent='Escribe un correo válido.';return}
  if(pw.length<8){err.textContent='La contraseña debe tener al menos 8 caracteres.';return}
+ if(!/[A-Za-zÑñ]/.test(pw)||!/[0-9]/.test(pw)){err.textContent='La contraseña debe tener letras y números.';return}
  if(pw!==pw2){err.textContent='Las contraseñas no coinciden.';return}
  if(!$('sAcep').checked){err.textContent='Para crear la cuenta, marca que aceptas los términos y la política de privacidad.';return}
  $('bSign').disabled=true;$('bSign').textContent='Creando la cuenta…';

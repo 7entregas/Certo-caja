@@ -23,7 +23,7 @@
 | Guía de instalación y permisos | ✅ 14/12 en certo.7entregas.pe/app, sin nombres de marcas. ⏳ La app todavía nombra Samsung y Xiaomi en un aviso de batería: quitarlo en la próxima versión |
 | Ayuda | ✅ 14/12: WhatsApp 980 664 297 (número de Certo) y certo.soporte@gmail.com, en la caja y en /app |
 | Privacidad y términos (Ley 29733 y D.S. 016-2024-JUS) | ✅ 15/12: página https://certo.7entregas.pe/privacidad/ en estilo de documento legal (hoja blanca, cláusulas numeradas), enlazada al pie del ingreso de la caja y de /app (términos + política; responsable: RUC 10742112760 con su domicilio fiscal de SUNAT, sin nombre por decisión del autor). Casilla "Acepto" obligatoria al crear cuenta; se guarda fecha y versión en los metadatos del usuario. Enlace en Menú → Privacidad y términos. ⏳ Opcional: inscribir el banco de datos ante la Autoridad y revisión de un abogado |
-| Prueba de seguridad del ingreso y registro | ✅ 15/12 (ver abajo). ⏳ El autor sube el mínimo de contraseña a 8 (letras y números) en el panel de Supabase |
+| Prueba de seguridad del ingreso y registro | ✅ 15/12 (ver abajo) |
 
 ## Prueba de seguridad (15/12)
 | Hallazgo | Riesgo | Estado |
@@ -32,7 +32,7 @@
 | Funciones internas ejecutables sin sesión | Medio | ✅ Migración 010: permisos quitados |
 | Códigos de invitación cortos | Medio | ✅ Reemplazados por `CERTO-XXXX-XXXX` |
 | La caja podía mostrarse dentro de otra web (engaño de clics) | Bajo | ✅ La caja se niega a mostrarse dentro de otra web |
-| Contraseña mínima de 8 solo se exige en la caja, no en Supabase | Medio | ⏳ Ajuste del panel (autor) |
+| Contraseña mínima de 8 solo se exige en la caja, no en Supabase | Medio | ✅ 15/12: Supabase exige 8 con letras y números; la caja avisa antes |
 | Una pantalla con sesión abierta podría registrar pagos falsos (misma cuenta que el lector) | Medio-alto | ⏳ Próxima versión de la app: credencial propia del lector |
 | Revisado sin problema: nombres escapados (sin XSS), RLS por negocio, cambios limitados a columnas permitidas | — | ✅ |
 

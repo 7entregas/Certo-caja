@@ -92,6 +92,7 @@ Tablas: pagos, turnos, cierres, eventos. `negocios` se quitó el 12/12 (migraci�
 `pagos (negocio_id, huella)` único; `pagos_negocio_fecha (negocio_id, recibido_en desc)`; únicos de negocios.usuario_id y PK.
 
 ## Ajustes de Auth (panel, no SQL)
+- Contraseña: mínimo 8, con letras y números ("Letters and digits"), puesto el 15/12/2026; la caja avisa lo mismo antes de enviar.
 - Sign up permitido; **"Confirm email" apagado** (piloto; el correo gratuito de Supabase solo llega al equipo). Para vender: SMTP propio.
 - URL Configuration: Site URL y una sola Redirect URL exacta = `https://certo.7entregas.pe/caja/` (cambiadas el 13/12/2026; antes `https://7entregas.github.io/Certo-caja/`).
 

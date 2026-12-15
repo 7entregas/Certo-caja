@@ -35,8 +35,10 @@ with sync_playwright() as p:
     check('Login: el ojo muestra y vuelve a ocultar la contraseña (3 campos)', ojo == 'password,text,password,3', ojo)
 
     # 0b. crear cuenta exige aceptar los términos
-    ac = pg.evaluate("""(()=>{const v=(i,x)=>document.getElementById(i).value=x;v('sCod','CERTO-X');v('sNeg','Bodega');v('sEmail','a@b.pe');v('sPass','12345678');v('sPass2','12345678');document.getElementById('sAcep').checked=false;document.getElementById('fSign').requestSubmit();return document.getElementById('signErr').textContent})()""")
+    ac = pg.evaluate("""(()=>{const v=(i,x)=>document.getElementById(i).value=x;v('sCod','CERTO-X');v('sNeg','Bodega');v('sEmail','a@b.pe');v('sPass','clave1234');v('sPass2','clave1234');document.getElementById('sAcep').checked=false;document.getElementById('fSign').requestSubmit();return document.getElementById('signErr').textContent})()""")
     check('Crear cuenta: sin marcar "Acepto" no deja continuar', 'aceptas los términos' in ac, ac)
+    ln = pg.evaluate("""(()=>{const v=(i,x)=>document.getElementById(i).value=x;v('sPass','12345678');v('sPass2','12345678');document.getElementById('sAcep').checked=true;document.getElementById('fSign').requestSubmit();const t=document.getElementById('signErr').textContent;document.getElementById('sAcep').checked=false;return t})()""")
+    check('Crear cuenta: la contraseña necesita letras y números', 'letras y números' in ln, ln)
 
     # 0. sin canal en vivo para negocios
     tablas = pg.evaluate("window.__CH.filter(c=>c.state==='joined').flatMap(c=>c.hs.map(h=>h.table))")
