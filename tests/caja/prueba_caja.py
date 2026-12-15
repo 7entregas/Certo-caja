@@ -88,7 +88,7 @@ with sync_playwright() as p:
     txt = pg.inner_text('#pCierre')
     check('Lector nuevo: queda como aviso por revisar', 'Se conectó un lector nuevo' in txt and 'Redmi 13C' in txt, txt[:500])
     pg.evaluate("document.getElementById('bMenu').click()"); pg.wait_for_timeout(600)
-    check('Menú: fila Lectores de Yape con la cantidad', 'Lectores de Yape' in pg.inner_text('#dMain'), pg.inner_text('#dMain')[:300])
+    check('Menú: fila Lector de Yape con el modelo', 'Lector de Yape' in pg.inner_text('#dMain') and 'Redmi 13C' in pg.inner_text('#dMain'), pg.inner_text('#dMain')[:300])
     pg.evaluate("document.querySelector('#dMain [data-go=lectores]').click()"); pg.wait_for_timeout(600)
     sub = pg.inner_text('#dSub')
     check('Lectores: muestra el celular y su estado', 'Redmi 13C' in sub and 'Activo ahora' in sub, sub[:300])

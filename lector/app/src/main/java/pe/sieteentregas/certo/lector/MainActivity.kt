@@ -226,7 +226,7 @@ class MainActivity : Activity() {
         val quitado = Store.lectorQuitado(this)
         root.addView(linea(if (quitado) bad else ok,
             if (quitado) "Este celular ya no lee los Yapes" else "Este celular solo muestra la caja",
-            if (quitado) "Lo quitaron desde la caja (Menú, Lectores de Yape)." else "No lee Yapes. Los pagos los lee el celular donde llegan los Yapes."))
+            if (quitado) "Lo quitaron desde la caja (Menú, Lector de Yape)." else "No lee Yapes. Los pagos los lee el celular donde llegan los Yapes."))
         root.addView(boton(if (quitado) "Volver a activar como lector" else "Usar este celular como lector", false) {
             Guardia.detener(this); Store.logout(this)
             Store.setStr(this, "avisoIngreso", "Ingresa con la contraseña del negocio y elige \"Sí, aquí llegan los Yapes\".")

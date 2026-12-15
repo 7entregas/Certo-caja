@@ -33,7 +33,7 @@
 | Códigos de invitación cortos | Medio | ✅ Reemplazados por `CERTO-XXXX-XXXX` |
 | La caja podía mostrarse dentro de otra web (engaño de clics) | Bajo | ✅ La caja se niega a mostrarse dentro de otra web |
 | Contraseña mínima de 8 solo se exige en la caja, no en Supabase | Medio | ✅ 15/12: Supabase exige 8 con letras y números; la caja avisa antes |
-| Una pantalla con sesión abierta podría registrar pagos falsos (misma cuenta que el lector) | Medio-alto | 🔶 15/12: llave propia por lector (migración 011, app v8, lista "Lectores de Yape" en la caja). ⏳ Falta el cierre (migración 012): quitar el guardado directo de pagos reales y la señal sin llave, **después** de pasar el Redmi a la v8 |
+| Una pantalla con sesión abierta podría registrar pagos falsos (misma cuenta que el lector) | Medio-alto | 🔶 15/12: llave propia por lector (migración 011, app v8, "Lector de Yape" en la caja, uno por cuenta (012)). ⏳ Falta el cierre (migración 013): quitar el guardado directo de pagos reales y la señal sin llave, **después** de pasar el Redmi a la v8 |
 | Revisado sin problema: nombres escapados (sin XSS), RLS por negocio, cambios limitados a columnas permitidas | — | ✅ |
 
 ## Siguiente construcción

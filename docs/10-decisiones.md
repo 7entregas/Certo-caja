@@ -4,6 +4,7 @@
 
 | Fecha | Decisión | Motivo |
 |---|---|---|
+| 15/12/2026 | **Un solo lector por cuenta**: cada celular con Yape es una caja aparte; un negocio con dos Yapes usa dos cuentas. Cambiar de celular = quitar el lector en la caja y activar el nuevo. Los demás celulares solo ven la caja, y más adelante verán solo lo que el lector (el dueño) permita | Cada cierre cuadra con un solo Yape; nadie le quita el lector al dueño por accidente |
 | 15/12/2026 | **Cada lector con su llave**. Al ingresar a la app se pregunta "¿Este celular recibe los Yapes?": Sí = lector con llave; No = solo pantalla. Varios lectores por negocio (máx. 5), aviso de lector nuevo y botón Quitar en la caja | Que una pantalla abierta no pueda meter Yapes falsos, sin que otro celular (familiar, cajero) le quite el lector al dueño. Se descartó validar por número de teléfono (SMS con costo y no prueba que el celular tenga el Yape del negocio) |
 | 15/12/2026 | Textos con la **letra del teléfono** (como WhatsApp) en vez de Geologica; montos, hora y tickets siguen en Sofia Sans Extra Condensed | Se siente conocida y carga más rápido; los números mantienen la cara propia de Certo |
 | 15/12/2026 | Sin código de invitación **no se crea ninguna cuenta**, ni por la API; códigos largos `CERTO-XXXX-XXXX` entregados solo en PDF. Para el piloto se mantiene el código (no registro libre tipo WhatsApp) | Prueba de seguridad: se podía crear cuenta sin código. El código controla quién entra mientras dura el piloto |
