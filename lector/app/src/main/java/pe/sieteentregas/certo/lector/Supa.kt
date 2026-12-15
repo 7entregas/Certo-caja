@@ -52,6 +52,7 @@ object Supa {
         Store.setStr(c, "negId", arr.getJSONObject(0).getString("id"))
         Store.setStr(c, "negNombre", arr.getJSONObject(0).getString("nombre"))
         Store.setStr(c, "email", email)
+        Store.setLong(c, "loginEn", System.currentTimeMillis())
         return null
     }
 
@@ -81,19 +82,55 @@ object Supa {
         return Store.str(c, "access")
     }
 
-    /** Sube un pago. true si quedó guardado (o ya existía). */
-    fun subirPago(c: Context, o: JSONObject): Boolean {
-        val t = token(c) ?: return false
-        val r = http("POST", "/rest/v1/pagos", o.toString(), t, "return=minimal")
-        return r.code == 201 || r.code == 409 || (r.code == 400 && r.body.contains("duplicate"))
+    /**
+     * Registra este celular como lector (v8). La base solo entrega la llave si la contraseña se
+     * escribió hace menos de 10 minutos. Devuelve null si salió bien, o un mensaje de error.
+     */
+    fun registrarLector(c: Context): String? {
+        val t = token(c) ?: return "La sesión venció. Vuelve a ingresar."
+        val modelo = (android.os.Build.MANUFACTURER.replaceFirstChar { it.uppercase() } + " " + android.os.Build.MODEL).trim()
+        val r = try { http("POST", "/rest/v1/rpc/lector_registrar", JSONObject().put("modelo", modelo).toString(), t) }
+                catch (e: Exception) { return "Sin conexión a internet. Intenta otra vez." }
+        if (r.code !in 200..299) return mensaje(r.body) ?: "No se pudo activar el lector (${r.code})."
+        val j = JSONObject(r.body)
+        Store.setStr(c, "llave", j.getString("llave"))
+        Store.setStr(c, "lectorId", j.getString("id"))
+        Store.setStr(c, "rol", "lector")
+        return null
     }
 
-    /** Señal de vida del lector (la hora la pone el servidor). */
+    private fun mensaje(body: String): String? = try { JSONObject(body).optString("message").ifBlank { null } } catch (_: Exception) { null }
+
+    /** La base dijo que la llave ya no vale: el dueño quitó este lector desde la caja. */
+    private fun revisarQuitado(c: Context, r: Resp): Boolean {
+        if (r.code in 400..403 && r.body.contains("no autorizado")) {
+            Store.setStr(c, "llave", null)
+            Store.setStr(c, "aviso", "Este lector fue quitado desde la caja. Ingresa otra vez para volver a activarlo.")
+            Guardia.detener(c)
+            return true
+        }
+        return false
+    }
+
+    /** Sube un pago con la llave del lector. true si quedó guardado (o ya existía). */
+    fun subirPago(c: Context, o: JSONObject): Boolean {
+        val llave = Store.str(c, "llave") ?: return false
+        val t = token(c) ?: return false
+        val r = http("POST", "/rest/v1/rpc/lector_pago", JSONObject().put("llave", llave).put("pago", o).toString(), t)
+        if (revisarQuitado(c, r)) return false
+        return r.code in 200..299
+    }
+
+    /** Señal de vida del lector, con su llave (la hora la pone el servidor). */
     fun latido(c: Context): Boolean {
+        val llave = Store.str(c, "llave") ?: return false
         val t = token(c) ?: return false
         val info = try { Info.paraEnviar(c) } catch (_: Exception) { null }
-        val body = if (info == null) "{}" else JSONObject().put("info", info).toString()
-        val ok = http("POST", "/rest/v1/rpc/latido_lector", body, t).code in 200..299
+        val body = JSONObject().put("llave", llave)
+        if (info != null) body.put("info", info)
+        val r = http("POST", "/rest/v1/rpc/lector_senal", body.toString(), t)
+        if (revisarQuitado(c, r)) return false
+        val ok = r.code in 200..299
         if (ok && info != null) Info.enviada(c, info)
         return ok
     }

@@ -20,7 +20,7 @@
 |---|---|
 | Limpiar datos de prueba | ✅ 14/12: borrados pagos (63), eventos (169), cierres (12) y turnos (12) de Tienda de prueba y Bodega de prueba; las cuentas siguen para pruebas |
 | Códigos de invitación para cada piloto (no se suben al repositorio) | ✅ 15/12: 5 códigos nuevos y más largos (`CERTO-XXXX-XXXX`) en PDF del autor; los 5 anteriores sin usar se borraron y ya no sirven |
-| Guía de instalación y permisos | ✅ 14/12 en certo.7entregas.pe/app, sin nombres de marcas. ⏳ La app todavía nombra Samsung y Xiaomi en un aviso de batería: quitarlo en la próxima versión |
+| Guía de instalación y permisos | ✅ 14/12 en certo.7entregas.pe/app, sin nombres de marcas. ✅ v8 sin nombres de marcas |
 | Ayuda | ✅ 14/12: WhatsApp 980 664 297 (número de Certo) y certo.soporte@gmail.com, en la caja y en /app |
 | Privacidad y términos (Ley 29733 y D.S. 016-2024-JUS) | ✅ 15/12: página https://certo.7entregas.pe/privacidad/ en estilo de documento legal (hoja blanca, cláusulas numeradas), enlazada al pie del ingreso de la caja y de /app (términos + política; responsable: RUC 10742112760 con su domicilio fiscal de SUNAT, sin nombre por decisión del autor). Casilla "Acepto" obligatoria al crear cuenta; se guarda fecha y versión en los metadatos del usuario. Enlace en Menú → Privacidad y términos. ⏳ Opcional: inscribir el banco de datos ante la Autoridad y revisión de un abogado |
 | Prueba de seguridad del ingreso y registro | ✅ 15/12 (ver abajo) |
@@ -33,7 +33,7 @@
 | Códigos de invitación cortos | Medio | ✅ Reemplazados por `CERTO-XXXX-XXXX` |
 | La caja podía mostrarse dentro de otra web (engaño de clics) | Bajo | ✅ La caja se niega a mostrarse dentro de otra web |
 | Contraseña mínima de 8 solo se exige en la caja, no en Supabase | Medio | ✅ 15/12: Supabase exige 8 con letras y números; la caja avisa antes |
-| Una pantalla con sesión abierta podría registrar pagos falsos (misma cuenta que el lector) | Medio-alto | ⏳ Próxima versión de la app: credencial propia del lector |
+| Una pantalla con sesión abierta podría registrar pagos falsos (misma cuenta que el lector) | Medio-alto | 🔶 15/12: llave propia por lector (migración 011, app v8, lista "Lectores de Yape" en la caja). ⏳ Falta el cierre (migración 012): quitar el guardado directo de pagos reales y la señal sin llave, **después** de pasar el Redmi a la v8 |
 | Revisado sin problema: nombres escapados (sin XSS), RLS por negocio, cambios limitados a columnas permitidas | — | ✅ |
 
 ## Siguiente construcción
@@ -43,7 +43,6 @@
 | Boleta de cierre para imprimir (idea F) | Ticket completo, para guardar en PDF o imprimir |
 | Consola Certo real | Conectada a `resumen_soporte`; reemplaza `soporte.html` |
 | Página pública en la raíz | Hoy la raíz solo lleva a la caja |
-| Colores nuevos en las pantallas propias de la app | Con la próxima versión de la app, junto a otros cambios |
 
 ## Pruebas del lector (historial)
 **Prueba de bloqueo con lector-v5 en el Redmi 13** (Bodega de prueba):

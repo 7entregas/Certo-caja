@@ -38,6 +38,7 @@
       return { data: this.one ? rows[0] : rows, error: null };
     }
     let rows = T.filter(r => this.f.every(fn => fn(r)));
+    if (this.op === 'delete') { DB[this.t] = T.filter(r => !rows.includes(r)); return { data: null, error: null }; }
     if (this.op === 'update') { rows.forEach(r => Object.assign(r, this.row)); return { data: rows, error: null }; }
     if (this.ord) { const [k, d] = this.ord; rows = rows.slice().sort((a, b) => (a[k] > b[k] ? 1 : a[k] < b[k] ? -1 : 0) * d); }
     if (this.lim) rows = rows.slice(0, this.lim);
@@ -50,7 +51,7 @@
 
   function insertRow(t, r) {
     DB[t].push(r);
-    for (const ch of channels) if (ch.state === 'joined') for (const h of ch.hs) if (h.table === t && (h.event === 'INSERT' || h.event === '*')) setTimeout(() => h.cb({ new: r }), 5);
+    for (const ch of channels) if (ch.state === 'joined') for (const h of ch.hs) if (h.table === t && (h.event === 'INSERT' || h.event === '*')) setTimeout(() => h.cb({ eventType: 'INSERT', new: r }), 5);
   }
   window.__insertPago = (o) => insertRow('pagos', { id: uid(), negocio_id: NEG, recibido_en: now(), creado_en: now(), formato: 'A', manual: false, ...o });
   window.__insertEvento = (o) => insertRow('eventos', { id: uid(), negocio_id: NEG, revisado: false, creado_en: now(), ...o });

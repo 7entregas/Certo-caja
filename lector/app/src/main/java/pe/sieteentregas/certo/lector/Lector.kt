@@ -51,7 +51,7 @@ class Lector : NotificationListenerService() {
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
-        if (!Store.loggedIn(this)) return
+        if (!Store.esLector(this)) return
         // Cualquier notificación despierta al teléfono: se aprovecha para la señal de vida.
         Trabajo.enFondo(this, forzar = false)
         val pkg = sbn.packageName ?: return

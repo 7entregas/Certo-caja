@@ -25,13 +25,13 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 
-/** Pantalla del lector: ingreso, permisos, estado y prueba. Colores de Certo (azul noche). */
+/** Pantalla del lector: ingreso, "¿este celular recibe los Yapes?", permisos, estado y prueba. Colores de Certo (grafito). */
 class MainActivity : Activity() {
-    private val bg = Color.parseColor("#13233A")
-    private val card = Color.parseColor("#192D49")
-    private val ink = Color.parseColor("#EEF2F8")
-    private val soft = Color.parseColor("#A3B6D2")
-    private val ok = Color.parseColor("#5CCB8A")
+    private val bg = Color.parseColor("#1B2125")
+    private val card = Color.parseColor("#2B353B")
+    private val ink = Color.parseColor("#F1F3EE")
+    private val soft = Color.parseColor("#A3AFB5")
+    private val ok = Color.parseColor("#4FD08C")
     private val amb = Color.parseColor("#F2B33D")
     private val bad = Color.parseColor("#FF7B7B")
     private val ui = Handler(Looper.getMainLooper())
@@ -52,6 +52,12 @@ class MainActivity : Activity() {
         root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(22), dp(36), dp(22), dp(28)) }
         sv.addView(root)
         setContentView(sv)
+        // Celular que venía de la v7 (sin llave): hay que volver a ingresar con la contraseña.
+        if (Store.sesion(this) && Store.str(this, "rol") == null &&
+            System.currentTimeMillis() - Store.long(this, "loginEn") > 8 * 60000) {
+            Guardia.detener(this); Store.logout(this)
+            Store.setStr(this, "avisoIngreso", "Certo se actualizó. Ingresa otra vez para activar este celular.")
+        }
         mostrar()
         if (Store.loggedIn(this) && !intent.getBooleanExtra("ajustes", false)) {
             startActivity(Intent(this, Caja::class.java)); finish()
@@ -61,7 +67,7 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         ui.post(refresco)
-        if (Store.loggedIn(this)) reparar()
+        if (Store.esLector(this)) reparar()
     }
 
     /** Autorreparación: si el lector dejó de dar señal, lo vuelve a conectar y manda una señal ahora mismo. */
@@ -112,10 +118,15 @@ class MainActivity : Activity() {
         estadoBox = null
         root.addView(texto("Certo", 40f, bold = true))
         root.addView(texto("Lector de pagos", 18f, soft))
-        if (!Store.loggedIn(this)) ingreso() else panel()
+        when {
+            !Store.sesion(this) -> ingreso()
+            Store.str(this, "rol") == null -> pregunta()
+            else -> panel()
+        }
     }
 
     private fun ingreso() {
+        Store.str(this, "avisoIngreso")?.let { root.addView(texto(it, 16f, amb, top = 18)); Store.setStr(this, "avisoIngreso", null) }
         root.addView(texto("Ingresa con la misma cuenta del negocio que usas en la pantalla de caja.", 16f, soft, top = 18))
         val email = campo("Correo registrado", false)
         val pass = campo("Contraseña", true)
@@ -133,7 +144,7 @@ class MainActivity : Activity() {
                 if (r == null) Supa.sesionCaja(this, e, p)
                 ui.post {
                     b.isEnabled = true; b.text = "Ingresar"
-                    if (r != null) err.text = r else { reparar(); startActivity(Intent(this, Caja::class.java)); finish() }
+                    if (r != null) err.text = r else mostrar()
                 }
             }.start()
         }
@@ -146,10 +157,41 @@ class MainActivity : Activity() {
         root.addView(texto("Necesitas el código de invitación que te dio Certo.", 13f, soft, top = 6).apply { gravity = Gravity.CENTER })
     }
 
+    /** Una sola vez después de ingresar: ¿este celular lee los Yapes o solo muestra la caja? */
+    private fun pregunta() {
+        root.addView(texto(Store.str(this, "negNombre") ?: "", 18f, soft, top = 4))
+        root.addView(texto("¿Este celular recibe los Yapes del negocio?", 24f, bold = true, top = 26))
+        root.addView(texto("Solo el celular donde llegan los Yapes debe leerlos. Los demás celulares solo muestran la caja.", 15f, soft, top = 8))
+        val err = texto("", 15f, bad, top = 10)
+        val si = boton("Sí, aquí llegan los Yapes", true) {}
+        si.setOnClickListener {
+            si.isEnabled = false; si.text = "Activando…"
+            Thread {
+                val r = Supa.registrarLector(this)
+                ui.post {
+                    si.isEnabled = true; si.text = "Sí, aquí llegan los Yapes"
+                    if (r == null) { reparar(); startActivity(Intent(this, Caja::class.java)); finish() }
+                    else {
+                        err.text = r
+                        if (r.contains("contraseña")) { Store.logout(this); Store.setStr(this, "avisoIngreso", r); mostrar() }
+                    }
+                }
+            }.start()
+        }
+        root.addView(si)
+        root.addView(texto("Este celular lee cada Yape, lo dice con voz y lo manda a las pantallas.", 14f, soft, top = 4))
+        root.addView(boton("No, solo quiero ver la caja", false) {
+            Store.setStr(this, "rol", "pantalla"); startActivity(Intent(this, Caja::class.java)); finish()
+        })
+        root.addView(texto("Para el celular de alguien que te ayuda o de un cajero. No lee Yapes.", 14f, soft, top = 4))
+        root.addView(err)
+    }
+
     private fun panel() {
         root.addView(boton("Volver a la caja", true) { startActivity(Intent(this, Caja::class.java)); finish() })
         root.addView(texto(Store.str(this, "negNombre") ?: "", 22f, bold = true, top = 18))
         root.addView(texto(Store.str(this, "email") ?: "", 14f, soft))
+        if (!Store.esLector(this)) { panelPantalla(); return }
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         estadoBox = box
         root.addView(box)
@@ -173,7 +215,23 @@ class MainActivity : Activity() {
         }
         root.addView(boton("Quitar el ahorro de batería para Certo", false) { quitarAhorro() })
         root.addView(boton("Enviar notificación de prueba", true) { prueba() })
-        root.addView(texto("En Samsung: Ajustes → Batería → Límites de uso en segundo plano → Apps que nunca se suspenden → agrega Certo Lector.\n\nEn Xiaomi o Redmi: Ajustes → Aplicaciones → Autoencendido → activa Certo Lector; y en Certo Lector → Ahorro de batería → Sin restricciones.", 14f, soft, top = 18))
+        root.addView(texto("Si tu celular tiene \"Inicio automático\" o \"Apps que nunca se suspenden\", agrega ahí a Certo Lector. Así Android no lo apaga.", 14f, soft, top = 18))
+        root.addView(boton("Cerrar sesión", false) { Guardia.detener(this); Store.logout(this); android.webkit.WebStorage.getInstance().deleteAllData(); mostrar() })
+        val ver = try { packageManager.getPackageInfo(packageName, 0).versionName } catch (_: Exception) { "" }
+        root.addView(texto("Versión $ver", 12f, soft, top = 18).apply { gravity = Gravity.CENTER })
+    }
+
+    /** Celular que solo muestra la caja, o lector que el dueño quitó desde la caja. */
+    private fun panelPantalla() {
+        val quitado = Store.lectorQuitado(this)
+        root.addView(linea(if (quitado) bad else ok,
+            if (quitado) "Este celular ya no lee los Yapes" else "Este celular solo muestra la caja",
+            if (quitado) "Lo quitaron desde la caja (Menú, Lectores de Yape)." else "No lee Yapes. Los pagos los lee el celular donde llegan los Yapes."))
+        root.addView(boton(if (quitado) "Volver a activar como lector" else "Usar este celular como lector", false) {
+            Guardia.detener(this); Store.logout(this)
+            Store.setStr(this, "avisoIngreso", "Ingresa con la contraseña del negocio y elige \"Sí, aquí llegan los Yapes\".")
+            mostrar()
+        })
         root.addView(boton("Cerrar sesión", false) { Guardia.detener(this); Store.logout(this); android.webkit.WebStorage.getInstance().deleteAllData(); mostrar() })
         val ver = try { packageManager.getPackageInfo(packageName, 0).versionName } catch (_: Exception) { "" }
         root.addView(texto("Versión $ver", 12f, soft, top = 18).apply { gravity = Gravity.CENTER })

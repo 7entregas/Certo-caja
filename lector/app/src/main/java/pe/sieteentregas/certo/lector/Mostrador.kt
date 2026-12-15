@@ -31,13 +31,13 @@ import java.util.Locale
 
 /** Pantalla nativa de pagos (estilo ticket), encima del bloqueo. Se usa cuando la caja no carga por falta de internet: muestra y dice cada Yape igual, y vuelve sola a la caja cuando hay internet. */
 class Mostrador : Activity(), TextToSpeech.OnInitListener {
-    private val bg = Color.parseColor("#13233A")
-    private val ranura = Color.parseColor("#0C1829")
+    private val bg = Color.parseColor("#1B2125")
+    private val ranura = Color.parseColor("#14191C")
     private val papel = Color.parseColor("#F1F3EE")
-    private val tinta = Color.parseColor("#13233A")
-    private val tintaSuave = Color.parseColor("#4A586B")
-    private val ink = Color.parseColor("#EEF2F8")
-    private val soft = Color.parseColor("#A3B6D2")
+    private val tinta = Color.parseColor("#1B2125")
+    private val tintaSuave = Color.parseColor("#56625F")
+    private val ink = Color.parseColor("#F1F3EE")
+    private val soft = Color.parseColor("#A3AFB5")
     private val amb = Color.parseColor("#F2B33D")
     private val ambPapel = Color.parseColor("#8A5A00")
     private val bad = Color.parseColor("#FF7B7B")

@@ -55,7 +55,11 @@ Identificador único por negocio para no duplicar. Las notificaciones de prueba 
 | v4 | 12/12 | Solo Yape oficial; montos con punto de miles |
 | v5 | 12/12 | Guardia, Despertador, señal con cada notificación, autorreparación, Mostrador, modos, "Correo registrado" + "Regístrate" |
 | v6 | 13/12 | Avisos de Yape no leídos → evento `no_leido` |
-| v7 (publicada, en el Redmi) | 13/12 | La caja completa dentro de la app (Historial, Caja, Cierre); Yape al instante a la caja; voz de la app; Mostrador en estilo ticket para cuando no hay internet; ficha del celular para el Panel de soporte |
+| v7 | 13/12 | La caja completa dentro de la app (Historial, Caja, Cierre); Yape al instante a la caja; voz de la app; Mostrador en estilo ticket para cuando no hay internet; ficha del celular para el Panel de soporte |
+| v8 | 15/12 | **Llave propia del lector**: después de ingresar pregunta "¿Este celular recibe los Yapes del negocio?". *Sí* → `lector_registrar` le da una llave (solo si la contraseña se escribió hace < 10 min) y los pagos y la señal van con ella (`lector_pago`, `lector_senal`). *No* → solo pantalla: muestra la caja, no lee Yapes, no da señal. Si el dueño lo quita desde la caja, deja de leer y pide volver a ingresar. Celulares que vienen de la v7 deben volver a ingresar. Colores grafito; aviso de batería sin nombres de marcas |
+
+## Llave del lector (v8)
+`Store`: `rol` = `lector` o `pantalla`; `llave` y `lectorId` solo en lectores. `esLector()` = sesión + rol lector + llave: solo así funcionan `Lector`, `Guardia`, `Despertador` y `Trabajo`. Si la base responde "Lector no autorizado", se borra la llave (`lectorQuitado()`) y el panel ofrece "Volver a activar como lector". La caja web dentro de la app pregunta `CertoApp.rol()` y `CertoApp.lectorId()`.
 
 ## Limitaciones conocidas
 - Avisos de Yape no reconocidos (desde la versión siguiente a la v5): se guardan en una cola (`avisos`) y se suben como evento `no_leido` con el texto; la caja los muestra en "Revisa estos eventos". **Falta el correo automático a soporte** (requiere un servicio de envío).

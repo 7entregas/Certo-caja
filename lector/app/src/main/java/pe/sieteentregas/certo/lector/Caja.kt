@@ -35,7 +35,7 @@ class Caja : Activity(), TextToSpeech.OnInitListener {
         const val CLAVE_SESION = "sb-tufpvltkahelkuqeavor-auth-token"
     }
 
-    private val bg = Color.parseColor("#13233A")
+    private val bg = Color.parseColor("#1B2125")
     private val ui = Handler(Looper.getMainLooper())
     private lateinit var web: WebView
     private var tts: TextToSpeech? = null
@@ -98,12 +98,17 @@ class Caja : Activity(), TextToSpeech.OnInitListener {
             Store.setStr(this, "webSesion", null)
             val js = "try{localStorage.setItem(" + JSONObject.quote(CLAVE_SESION) + "," + JSONObject.quote(ses) + ")}catch(e){}" +
                 "location.replace(" + JSONObject.quote(URL_CAJA) + ")"
-            web.loadDataWithBaseURL(BASE, "<!DOCTYPE html><html><body style=\"background:#13233A\"><script>$js</script></body></html>", "text/html", "utf-8", null)
+            web.loadDataWithBaseURL(BASE, "<!DOCTYPE html><html><body style=\"background:#1B2125\"><script>$js</script></body></html>", "text/html", "utf-8", null)
         } else web.loadUrl(URL_CAJA)
     }
 
     private fun sinInternet() {
         if (fallo) return
+        if (!Store.esLector(this)) {
+            // Solo pantalla: no hay lector aquí; se espera a que vuelva internet y se reintenta.
+            web.loadDataWithBaseURL(BASE, "<!DOCTYPE html><html><body style=\"background:#1B2125;color:#F1F3EE;font:18px sans-serif;display:grid;place-items:center;height:90vh;text-align:center;padding:24px\"><p>Sin internet.<br><span style=\"color:#A3AFB5\">La caja vuelve sola cuando regrese la conexión.</span></p><script>setTimeout(function(){location.replace(" + JSONObject.quote(URL_CAJA) + ")},10000)</script></body></html>", "text/html", "utf-8", null)
+            return
+        }
         fallo = true
         startActivity(Intent(this, Mostrador::class.java).putExtra("sinRed", true))
         finish()
@@ -167,6 +172,8 @@ class Caja : Activity(), TextToSpeech.OnInitListener {
             }
         }
         @JavascriptInterface fun prueba() { ui.post { if (!Prueba.enviar(this@Caja)) startActivity(Intent(this@Caja, MainActivity::class.java).putExtra("ajustes", true)) } }
+        @JavascriptInterface fun rol(): String = if (Store.esLector(this@Caja)) "lector" else "pantalla"
+        @JavascriptInterface fun lectorId(): String = Store.str(this@Caja, "lectorId") ?: ""
         @JavascriptInterface fun lugar(): String = Store.str(this@Caja, "modo") ?: "bolsillo"
         @JavascriptInterface fun version(): String =
             try { packageManager.getPackageInfo(packageName, 0).versionName ?: "" } catch (_: Exception) { "" }

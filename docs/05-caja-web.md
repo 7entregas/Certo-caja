@@ -45,3 +45,7 @@ Solo si la URL trae `?app=lector` **y** existe el puente `window.CertoApp` (la a
 - Estado: "Leyendo Yape" / "Sin leer Yape" en vez de "Lector".
 - Menú: Permisos y Este celular abren el panel de la app; "Enviar un pago de prueba" manda una notificación real de prueba; no hay "Descargar pagos" (se hace desde la caja en otro aparato); "Cerrar sesión" cierra también el lector.
 - Prueba automática: sección 8 de `tests/caja/prueba_caja.py`.
+- v8: si `CertoApp.rol()` es `pantalla`, el menú se ve como en un navegador (sin Permisos ni prueba del lector) y "Este celular" dice "Solo pantalla".
+
+## Lectores de Yape (desde 15/12)
+Menú → Tu negocio → **Lectores de Yape**: lista de la tabla `lectores` (modelo, última señal, fecha) con **Quitar** (borra la fila; ese celular deja de guardar pagos). Cada lector nuevo llega en vivo como aviso "Se conectó un lector nuevo: (modelo)" y queda por revisar en Caja del día (evento `lector_nuevo`, botón "Lo reconozco").

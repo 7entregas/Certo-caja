@@ -17,7 +17,17 @@ object Store {
     fun long(c: Context, k: String): Long = p(c).getLong(k, 0L)
     fun setLong(c: Context, k: String, v: Long) = p(c).edit().putLong(k, v).apply()
 
-    fun loggedIn(c: Context) = str(c, "refresh") != null && str(c, "negId") != null
+    /** Hay sesión del negocio (puede faltar elegir si es lector o solo pantalla). */
+    fun sesion(c: Context) = str(c, "refresh") != null && str(c, "negId") != null
+
+    /** Sesión lista: ya se eligió si este celular es lector o solo pantalla. */
+    fun loggedIn(c: Context) = sesion(c) && str(c, "rol") != null
+
+    /** Este celular lee los Yapes y tiene su llave (desde la v8). */
+    fun esLector(c: Context) = loggedIn(c) && str(c, "rol") == "lector" && str(c, "llave") != null
+
+    /** El dueño quitó este lector desde la caja: deja de leer hasta volver a ingresar. */
+    fun lectorQuitado(c: Context) = loggedIn(c) && str(c, "rol") == "lector" && str(c, "llave") == null
 
     fun logout(c: Context) = p(c).edit().clear().apply()
 

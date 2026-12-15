@@ -12,7 +12,7 @@ import android.os.PowerManager
 class Despertador : BroadcastReceiver() {
     override fun onReceive(c: Context, intent: Intent) {
         val app = c.applicationContext
-        if (!Store.loggedIn(app)) return
+        if (!Store.esLector(app)) return
         val fin = goAsync()
         val wl = (app.getSystemService(Context.POWER_SERVICE) as PowerManager)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "certo:latido")
@@ -46,7 +46,7 @@ class Despertador : BroadcastReceiver() {
         }
 
         fun programar(c: Context) {
-            if (!Store.loggedIn(c)) return
+            if (!Store.esLector(c)) return
             val am = c.getSystemService(Context.ALARM_SERVICE) as AlarmManager
             val cuando = System.currentTimeMillis() + CADA_MS
             try {

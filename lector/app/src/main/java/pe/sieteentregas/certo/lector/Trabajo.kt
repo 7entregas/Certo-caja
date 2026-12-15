@@ -9,7 +9,7 @@ object Trabajo {
     /** Manda la señal de vida y sube los pagos pendientes. Con forzar=false, no repite si se hizo hace menos de 20 s. */
     @Synchronized
     fun trabajar(c: Context, forzar: Boolean = true) {
-        if (!Store.loggedIn(c)) return
+        if (!Store.esLector(c)) return
         val ahora = System.currentTimeMillis()
         if (!forzar && ahora - ultimoIntento < 20000) return
         ultimoIntento = ahora

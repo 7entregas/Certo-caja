@@ -78,6 +78,24 @@ with sync_playwright() as p:
     check('Yape no leído: muestra el texto del aviso', 'texto que Certo no reconoce' in txt, txt[:400])
     check('Yape no leído: ofrece Agregar pago', pg.locator('#pCierre [data-cf=manual]').count() >= 1)
     check('Yape no leído: no cambia el total del cierre', bool(re.search(r'S/\s?25\.00\s*1 pago digital', txt)), txt[:300])
+
+    # 3c. lector nuevo: aviso en la caja y lista con Quitar
+    pg.evaluate("(()=>{__DB.lectores=[{id:'lec-1',negocio_id:'neg-1',modelo:'Redmi 13C',creado_en:new Date().toISOString(),visto_en:new Date().toISOString()}];__insertEvento({tipo:'lector_nuevo',desde:new Date().toISOString(),hasta:new Date().toISOString(),detalle:'Redmi 13C'})})()")
+    pg.wait_for_timeout(1500)
+    toastT = pg.inner_text('#toast')
+    check('Lector nuevo: la caja avisa al instante', 'lector nuevo' in toastT and 'Redmi 13C' in toastT, toastT)
+    pg.evaluate("(()=>{const b=document.querySelector('#pCierre [data-cf=verav]');if(b&&b.getAttribute('aria-expanded')!=='true')b.click()})()"); pg.wait_for_timeout(300)
+    txt = pg.inner_text('#pCierre')
+    check('Lector nuevo: queda como aviso por revisar', 'Se conectó un lector nuevo' in txt and 'Redmi 13C' in txt, txt[:500])
+    pg.evaluate("document.getElementById('bMenu').click()"); pg.wait_for_timeout(600)
+    check('Menú: fila Lectores de Yape con la cantidad', 'Lectores de Yape' in pg.inner_text('#dMain'), pg.inner_text('#dMain')[:300])
+    pg.evaluate("document.querySelector('#dMain [data-go=lectores]').click()"); pg.wait_for_timeout(600)
+    sub = pg.inner_text('#dSub')
+    check('Lectores: muestra el celular y su estado', 'Redmi 13C' in sub and 'Activo ahora' in sub, sub[:300])
+    pg.evaluate("document.querySelector('#dSub [data-quitarl]').click()"); pg.wait_for_timeout(500)
+    pg.evaluate("document.getElementById('mYes').click()"); pg.wait_for_timeout(600)
+    check('Lectores: Quitar lo borra', pg.evaluate("(__DB.lectores||[]).length")==0)
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(400)
     pg.evaluate("document.querySelector('.tabbar [data-tab=caja]').click()")
 
     # 4. el canal se cae y se reconecta solo

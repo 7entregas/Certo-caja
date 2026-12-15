@@ -16,7 +16,7 @@ class Guardia : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (!Store.loggedIn(this)) { stopSelf(); return START_NOT_STICKY }
+        if (!Store.esLector(this)) { stopSelf(); return START_NOT_STICKY }
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(CANAL, "Certo activo", NotificationManager.IMPORTANCE_LOW).apply {
             description = "Aviso fijo mientras Certo lee tus pagos"
@@ -51,7 +51,7 @@ class Guardia : Service() {
         const val ID = 4401
 
         fun iniciar(c: Context) {
-            if (!Store.loggedIn(c)) return
+            if (!Store.esLector(c)) return
             try {
                 val i = Intent(c, Guardia::class.java)
                 if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i) else c.startService(i)
