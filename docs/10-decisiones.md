@@ -4,6 +4,7 @@
 
 | Fecha | Decisión | Motivo |
 |---|---|---|
+| 16/12/2026 | El **mismo celular** recupera su lugar de lector al volver a ingresar, reconocido por un identificador propio de la app (no por el modelo) | Bug del primer piloto: cerrar sesión lo dejaba sin lector. El modelo no sirve: dos celulares iguales se confundirían |
 | 15/12/2026 | **Plan de lanzamiento** en 3 etapas (piloto → Play Store en paralelo → lo necesario para cobrar). Play Store con **cuenta personal**, nombre visible **Certo**, solo Perú; empresa (RUC 20) cuando haya ventas. El plan de pago se vende **en la web**, no dentro de la app | Empezar rápido y barato. El RUC 10 no oculta el nombre del autor; solo una empresa lo hace. Google exige su propio cobro para pagos dentro de la app |
 | 15/12/2026 | La marca es **Certo** en todo (tienda, textos, cobros). "7entregas" solo aparece en el dominio | Decisión del autor |
 | 15/12/2026 | Idea de **plan gratis** (solo voz, registro abierto, lo de pago oculto y con candado en la base), a construir después del piloto. Ver `01-producto.md` | Enganchar negocios sin costo de servidor y venderles el plan de pago |

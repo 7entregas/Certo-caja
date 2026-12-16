@@ -58,7 +58,7 @@ id, negocio_id, turno_id, cajero, desde, hasta, digital, pagos, caja_inicial, ef
 id, negocio_id, tipo (`lector` | `retraso` | `pantalla` | `no_leido`), desde, hasta, pago_id → pagos (cascade), detalle (texto del aviso no leído, ≤ 500), revisado, revisado_por, creado_en. `no_leido`: aviso del Yape oficial con "S/" que el lector no pudo leer (migración 005).
 
 ### lectores (migración 011, 15/12)
-id, negocio_id, llave_hash (sha256 de la llave; la app guarda la llave, la base solo su huella), modelo, creado_en, visto_en. La app la ve con `select` de todo menos `llave_hash`; el dueño puede borrar (Quitar). Solo se crean con `lector_registrar`. `pagos.lector_id` dice qué lector guardó cada pago. Evento nuevo: `lector_nuevo`.
+id, negocio_id, llave_hash (sha256 de la llave; la app guarda la llave, la base solo su huella), modelo, creado_en, visto_en, dispositivo_hash (sha256 del identificador del celular, desde la v10; las pantallas no lo ven). La app la ve con `select` de todo menos `llave_hash`; el dueño puede borrar (Quitar). Solo se crean con `lector_registrar`. `pagos.lector_id` dice qué lector guardó cada pago. Evento nuevo: `lector_nuevo`.
 
 ### soporte
 usuario_id PK → auth.users (cascade), nota, creado_en. Quién puede ver el Panel de soporte. **Sin políticas**: se llena solo desde el SQL Editor (migración 009).
@@ -83,7 +83,7 @@ codigo PK, nota, usado_por → auth.users, usado_en, creado_en. **Sin políticas
 | `es_soporte()` | true si el usuario actual está en la tabla `soporte` |
 | `resumen_soporte()` | Para el Panel de soporte: una fila por negocio con nombre, correo, último ingreso, ficha del lector, pagos de hoy (conteo), último pago, avisos sin revisar, Yapes no leídos en 24 h, último cierre. Si no es soporte: error "Sin acceso". Nunca devuelve nombres de quien paga ni montos |
 | `nuevo_negocio()` | Disparador `al_crear_usuario` en auth.users: valida el código de invitación de los metadatos, lo marca usado y crea el negocio (nombre ≤ 80 letras). **Sin código → no deja crear la cuenta** (migración 010), salvo cuentas hechas a mano por SQL con `raw_app_meta_data` `{"creado_a_mano":true}`. Nadie de la app puede llamarla directamente |
-| `lector_registrar(modelo)` | Crea un lector con llave al azar y la devuelve una sola vez. Solo si la contraseña se escribió hace < 10 min (`amr` del token). **Uno por negocio** (migración 012, índice único): si ya hay uno, responde que lo quiten primero en la caja. Deja evento `lector_nuevo` |
+| `lector_registrar(modelo, dispositivo)` | Crea un lector con llave al azar y la devuelve una sola vez. Solo si la contraseña se escribió hace < 10 min (`amr` del token). **Uno por negocio** (migración 012, índice único): si ya hay uno, responde que lo quiten primero en la caja, **salvo que sea el mismo celular** (mismo `dispositivo`, migración 014): entonces le da una llave nueva y la anterior deja de valer, sin evento. Deja evento `lector_nuevo` solo al crear |
 | `lector_pago(llave, pago jsonb)` | Guarda un pago leído (huella `yape-` o `prueba-`), sin duplicar. Error "Lector no autorizado" si la llave no vale |
 | `lector_senal(llave, info)` | Señal de vida del lector v8 (reemplaza a `latido_lector`) |
 | `rls_auto_enable()` | Función de Supabase (no la creamos nosotros). Sin permiso para anon ni authenticated (migración 010) |

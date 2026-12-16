@@ -31,6 +31,18 @@ object Store {
 
     fun logout(c: Context) = p(c).edit().clear().apply()
 
+    /**
+     * Identificador propio de este celular (desde la v10). Vive en otro archivo para que no se borre
+     * al cerrar sesión: así el mismo celular recupera su lugar de lector al volver a ingresar.
+     */
+    fun dispositivo(c: Context): String {
+        val e = c.getSharedPreferences("certo_equipo", Context.MODE_PRIVATE)
+        e.getString("id", null)?.let { return it }
+        val id = java.util.UUID.randomUUID().toString()
+        e.edit().putString("id", id).apply()
+        return id
+    }
+
     /** Último pago leído, para la pantalla del modo mostrador. */
     fun guardarUltimo(c: Context, huella: String, monto: Double, nombre: String, codigo: String?, en: Long, prueba: Boolean, formato: String = "A") {
         p(c).edit().putString("uFormato", formato)

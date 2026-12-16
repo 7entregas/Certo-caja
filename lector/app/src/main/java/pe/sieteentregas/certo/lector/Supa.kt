@@ -89,7 +89,7 @@ object Supa {
     fun registrarLector(c: Context): String? {
         val t = token(c) ?: return "La sesión venció. Vuelve a ingresar."
         val modelo = (android.os.Build.MANUFACTURER.replaceFirstChar { it.uppercase() } + " " + android.os.Build.MODEL).trim()
-        val r = try { http("POST", "/rest/v1/rpc/lector_registrar", JSONObject().put("modelo", modelo).toString(), t) }
+        val r = try { http("POST", "/rest/v1/rpc/lector_registrar", JSONObject().put("modelo", modelo).put("dispositivo", Store.dispositivo(c)).toString(), t) }
                 catch (e: Exception) { return "Sin conexión a internet. Intenta otra vez." }
         if (r.code !in 200..299) return mensaje(r.body) ?: "No se pudo activar el lector (${r.code})."
         val j = JSONObject(r.body)
