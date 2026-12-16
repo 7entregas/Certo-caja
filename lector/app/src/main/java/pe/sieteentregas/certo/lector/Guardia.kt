@@ -26,7 +26,7 @@ class Guardia : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val negocio = Store.str(this, "negNombre") ?: "tu negocio"
         val n = Notification.Builder(this, CANAL)
-            .setSmallIcon(android.R.drawable.ic_lock_idle_lock)
+            .setSmallIcon(R.drawable.ic_noti)
             .setContentTitle("Certo está protegiendo tus pagos")
             .setContentText("Leyendo los Yapes de $negocio")
             .setOngoing(true)

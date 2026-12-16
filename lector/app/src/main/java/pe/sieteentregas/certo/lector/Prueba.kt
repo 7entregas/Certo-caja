@@ -24,7 +24,7 @@ object Prueba {
         else
             "Yape! ANA ROJAS VARGAS te envió un pago por S/ ${montos.random()}"
         val n = Notification.Builder(c, "prueba")
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setSmallIcon(R.drawable.ic_noti)
             .setContentTitle("Prueba de Certo")
             .setContentText(txt)
             .setStyle(Notification.BigTextStyle().bigText(txt))

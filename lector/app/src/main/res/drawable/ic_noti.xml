@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo de Certo: la C con el check. Trazado en coordenadas de 1932 px y escalado. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <group android:scaleX="0.0165" android:scaleY="0.0165" android:translateX="-3.51" android:translateY="-3.92">
+        <path android:fillColor="#FFFFFF" android:pathData="M1243,565 A505,505 0 1 0 1333,1277 L1248,1212 A357,357 0 1 1 1160,652 Z" />
+        <path android:strokeColor="#FFFFFF" android:strokeWidth="134" android:strokeLineCap="round"
+            android:strokeLineJoin="round" android:pathData="M779,985 L887,1092 L1388,567" />
+    </group>
+</vector>
