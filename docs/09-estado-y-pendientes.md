@@ -7,7 +7,7 @@
 2. **Probar "solo pantalla"** en otro celular Android: elegir "No, solo quiero ver la caja"; no debe leer Yapes ni pedir permisos. Probar también que un segundo "Sí" sea rechazado.
 3. ~~Migración 013, cierre de la llave~~ ✅ 15/12: desde una pantalla solo entran pagos manuales o de prueba; un Yape falso o un `lector_id` inventado se rechazan (probado). `latido_lector` borrado: una app v7 deja de dar señal y debe actualizarse.
 4. **Interruptores del dueño**, decididos solo desde el celular lector (función con llave): qué ven las demás pantallas (Historial, Caja del día). Proponer con diagrama antes de construir.
-5. Primer piloto: Yape real con la v9.
+5. Primer piloto: Yape real con la v9. ✅ 16/12: primer piloto registrado con su propio correo y código (Motorola moto g23, v9). Pidió "Permitir ajustes restringidos" (resuelto con la ayuda de /app) y ya entró su **primer Yape real con llave**. ⏳ Seguir unos días: señal, voz y cierre.
 6. **Plan gratis** (después del piloto): ver `01-producto.md`, "Plan gratis". Proponer con diagrama antes de construir.
 
 ## Plan de lanzamiento (acordado el 15/12)
