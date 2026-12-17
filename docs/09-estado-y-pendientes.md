@@ -9,7 +9,8 @@
 4. **Interruptores del dueño**, decididos solo desde el celular lector (función con llave): qué ven las demás pantallas (Historial, Caja del día). Proponer con diagrama antes de construir.
 5. Primer piloto: Yape real con la v9. ✅ 16/12: primer piloto registrado con su propio correo y código (Motorola moto g23, v9). Pidió "Permitir ajustes restringidos" (resuelto con la ayuda de /app) y ya entró su **primer Yape real con llave**. ⏳ Seguir unos días: señal, voz y cierre.
    - 16/12 **bug encontrado**: su celular quedó sin señal desde las 22:44 del 15/12; al cerrar sesión y volver a ingresar, la base no dejó activar su mismo celular ("ya tiene un lector"). ✅ Arreglado: migración 014 + app v10. Él debe quitar una vez el lector en la caja (Menú, Lector de Yape) o hacerlo el agente, actualizar a la v10 y activar.
-6. **Plan gratis** (después del piloto): ver `01-producto.md`, "Plan gratis". Proponer con diagrama antes de construir.
+6. **Web única** (aprobada el 17/12, ver `10-decisiones.md`), en este orden: página que vende y menú → un solo ingreso que reparte → verificación en dos pasos del administrador → Consola Certo (luego borrar `soporte.html`). Prueba gratis de 15 días: definir con el autor cómo se activa y se corta.
+7. **Plan gratis** (después del piloto): ver `01-producto.md`, "Plan gratis". Proponer con diagrama antes de construir.
 
 ## Plan de lanzamiento (acordado el 15/12)
 **Etapa 1: piloto (ahora, unas 2 semanas).** Redmi a la v9 → migración 013 (cierre de la llave; sin esto no se sale al público) → 5 negocios piloto con Yapes reales.

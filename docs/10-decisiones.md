@@ -4,6 +4,7 @@
 
 | Fecha | Decisión | Motivo |
 |---|---|---|
+| 17/12/2026 | **Web única** en certo.7entregas.pe: página que vende (frase principal "Si no apareció en Certo, no llegó."), menú Cómo funciona · Precios · Descargar app · Ayuda · Ingresar. Un solo ingreso: negocio → Caja, administrador → **Consola Certo** (reemplaza `soporte.html`), con **verificación en dos pasos** (Google Authenticator), cierre a los 30 min y registro de entradas. En Precios: **prueba gratis 15 días**, luego S/ 14.90. "Ayuda" es solo para clientes. /caja/ y /app no cambian | Propuesta aprobada por el autor (https://claude.ai/artifact/GFb3tHLpSJCrP8rBtADyXn). El rol lo decide la base de datos, no la página |
 | 17/12/2026 | **Logo de Certo**: C azul oscuro (#14233B) con check azul (#3468C6) sobre fondo claro (#EEF2F6), del autor. Se usa en la app, la notificación y las páginas web | El robot de Android se veía poco serio |
 | 17/12/2026 | Facturación electrónica (boletas y facturas) es **posible con un proveedor autorizado por SUNAT** (PSE/OSE), como plan más caro y después del lanzamiento, empezando por boletas. Certo no reemplaza el cobro con tarjeta del POS | Consulta del autor; primero el piloto y la Play Store |
 | 16/12/2026 | El **mismo celular** recupera su lugar de lector al volver a ingresar, reconocido por un identificador propio de la app (no por el modelo) | Bug del primer piloto: cerrar sesión lo dejaba sin lector. El modelo no sirve: dos celulares iguales se confundirían |
