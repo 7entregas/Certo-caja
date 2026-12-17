@@ -180,7 +180,8 @@ function pintar(){
     const meta=[i.modelo,i.version&&('v'+i.version.replace(/^1\.0\./,'')),i.modo&&(i.modo==='mostrador'?'Mostrador':'Bolsillo')].filter(Boolean).join(' · ')||'Sin datos del celular todavía';
     const lp=d.probs.filter(p=>!p.senal);const pr=lp.slice(0,2).map(p=>`<li><span class="dot ${p[0]}"></span>${esc(p[1])}</li>`).join('')+(lp.length>2?`<li style="color:var(--soft)">y ${lp.length-2} más</li>`:'');
     return `<button type="button" class="row ${d.nivel}" data-id="${esc(n.negocio_id)}">
-      <div class="r1"><b>${esc(n.nombre)}</b><span class="n num">${n.pagos_hoy}<small>${n.pagos_hoy===1?'pago hoy':'pagos hoy'}</small></span></div>
+      <div class="r1"><b>${esc(n.nombre)}</b><span class="n num">${n.pagos_hoy}<small>${n.pagos_hoy===1?'Yape hoy':'Yapes hoy'}</small></span></div>
+      <div class="meta">${n.yapes_7d??0} en 7 días · ${n.yapes_total??0} desde el inicio</div>
       <div class="st"><span class="dot ${d.nivel}"></span>${esc(d.linea)}</div>
       <div class="meta">${esc(meta)}</div>${pr?`<ul class="probs">${pr}</ul>`:''}</button>`}).join('')
     :`<div class="empty">${datos.length?'Nada en este grupo.':'Aún no hay negocios.'}</div>`;
@@ -198,7 +199,8 @@ function ficha(id,refresco){
   $('fBody').innerHTML=`<h2 id="fNom">${esc(n.nombre)}</h2><div class="sub">${esc(n.correo||'')}</div>
     <div class="st ${d.nivel}" style="font-size:16px"><span class="dot ${d.nivel}"></span>${esc(d.linea)}</div>
     ${d.probs.length?`<div class="sec">Qué hacer</div><ul class="todo">${d.probs.map(p=>`<li><span class="dot ${p[0]}"></span><span><b style="font-weight:500">${esc(p[1])}.</b> ${esc(p[2])}</span></li>`).join('')}</ul>`:`<div class="sec">Qué hacer</div><ul class="todo"><li><span class="dot ok"></span>Nada. Todo funciona.</li></ul>`}
-    <div class="sec">Hoy</div>${kv([['Pagos leídos',n.pagos_hoy],['Último pago',fecha(n.ultimo_pago)],['Avisos sin revisar',n.avisos_pendientes],['Último cierre',fecha(n.ultimo_cierre)]])}
+    <div class="sec">Yapes leídos</div>${kv([['Hoy',n.pagos_hoy],['Últimos 7 días',n.yapes_7d??0],['Desde el inicio',n.yapes_total??0],['Último Yape',fecha(n.ultimo_pago)]])}
+    <div class="sec">Caja</div>${kv([['Avisos sin revisar',n.avisos_pendientes],['Último cierre',fecha(n.ultimo_cierre)]])}
     <div class="sec">Celular</div>${kv([['Modelo',i.modelo||'—'],['Android',i.android||'—'],['Versión de Certo',i.version||'—'],['Lugar',i.modo==='mostrador'?'Mostrador':i.modo?'Bolsillo':'—'],['Batería',i.bateria!=null?i.bateria+'%'+(i.cargando?' (cargando)':''):'—'],['Leer notificaciones',si(i.permiso_lectura)],['Sin ahorro de batería',si(i.sin_ahorro_bateria)],['Alarmas',si(i.alarmas_exactas)],['Yape instalado',si(i.yape_instalado)],['Último Yape leído',fecha(i.ultimo_leido)],['Ficha recibida',fecha(i.recibido)]])}
     <div class="sec">Cuenta</div>${kv([['Cliente desde',fecha(n.creado_en)],['Último ingreso',fecha(n.ultimo_ingreso)],['Cierre',n.modo_cierre||'—'],['Caja configurada',si(n.configurado)]])}
     <div class="btns"><button type="button" class="btn" data-copy="${esc(n.correo||'')}">Copiar correo</button><button type="button" class="btn alt" data-close>Cerrar</button></div>`;

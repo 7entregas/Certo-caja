@@ -4,6 +4,8 @@
 
 | Fecha | Decisión | Motivo |
 |---|---|---|
+| 17/12/2026 | **Logo de Certo**: C azul oscuro (#14233B) con check azul (#3468C6) sobre fondo claro (#EEF2F6), del autor. Se usa en la app, la notificación y las páginas web | El robot de Android se veía poco serio |
+| 17/12/2026 | Facturación electrónica (boletas y facturas) es **posible con un proveedor autorizado por SUNAT** (PSE/OSE), como plan más caro y después del lanzamiento, empezando por boletas. Certo no reemplaza el cobro con tarjeta del POS | Consulta del autor; primero el piloto y la Play Store |
 | 16/12/2026 | El **mismo celular** recupera su lugar de lector al volver a ingresar, reconocido por un identificador propio de la app (no por el modelo) | Bug del primer piloto: cerrar sesión lo dejaba sin lector. El modelo no sirve: dos celulares iguales se confundirían |
 | 15/12/2026 | **Plan de lanzamiento** en 3 etapas (piloto → Play Store en paralelo → lo necesario para cobrar). Play Store con **cuenta personal**, nombre visible **Certo**, solo Perú; empresa (RUC 20) cuando haya ventas. El plan de pago se vende **en la web**, no dentro de la app | Empezar rápido y barato. El RUC 10 no oculta el nombre del autor; solo una empresa lo hace. Google exige su propio cobro para pagos dentro de la app |
 | 15/12/2026 | La marca es **Certo** en todo (tienda, textos, cobros). "7entregas" solo aparece en el dominio | Decisión del autor |
