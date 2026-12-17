@@ -11,6 +11,7 @@
    - 17/12 **bug: no sonaba la voz** con la pantalla apagada (la voz dependía de la caja abierta). ✅ v12: el lector habla solo. Debe actualizar a la v12.
    - 16/12 **bug encontrado**: su celular quedó sin señal desde las 22:44 del 15/12; al cerrar sesión y volver a ingresar, la base no dejó activar su mismo celular ("ya tiene un lector"). ✅ Arreglado: migración 014 + app v10. Él debe quitar una vez el lector en la caja (Menú, Lector de Yape) o hacerlo el agente, actualizar a la v10 y activar.
 6. **Web única** (aprobada el 17/12, ver `10-decisiones.md`), en este orden: página que vende y menú → un solo ingreso que reparte → verificación en dos pasos del administrador → Consola Certo (luego borrar `soporte.html`). Prueba gratis de 15 días: definir con el autor cómo se activa y se corta.
+   - 17/12: competencia revisada (VerifiPago: S/ 30 al mes, S/ 90 por 6 meses, S/ 150 al año, avisa por WhatsApp. Yapay: Estándar S/ 55 y Premium S/ 65 por 3 meses, voz y Google Sheets, prueba 7 días). ⏳ Evaluar planes de 3, 6 y 12 meses con precio diferenciado. Antes, la página que vende debe verse mejor que las de ellas en celular y en PC.
 7. **Plan gratis** (después del piloto): ver `01-producto.md`, "Plan gratis". Proponer con diagrama antes de construir.
 
 ## Plan de lanzamiento (acordado el 15/12)
