@@ -158,6 +158,8 @@ class Caja : Activity(), TextToSpeech.OnInitListener {
     }
 
     private fun decir(x: String) {
+        // El lector ya dijo este pago (Voz): la caja no lo repite.
+        if (Store.esLector(this) && Voz.reciente()) return
         if (ttsOk) tts?.speak(x, TextToSpeech.QUEUE_FLUSH, null, "certo")
     }
 

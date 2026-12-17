@@ -95,6 +95,8 @@ class Lector : NotificationListenerService() {
         Store.enqueue(this, o)
         Store.setStr(this, "ultimoPago", (if (prueba) "Prueba: " else "") + "S/ " + String.format("%.2f", pago.monto) + " de " + pago.nombre + ", " + Store.hora(sbn.postTime))
         Store.guardarUltimo(this, huella, pago.monto, pago.nombre, pago.codigo, sbn.postTime, prueba, pago.formato)
+        // La voz sale del propio lector, con la pantalla apagada o la app cerrada (v12).
+        Voz.decir(this, Voz.frase(pago.monto, pago.nombre, prueba))
         val app = applicationContext
         Thread { try { Trabajo.subirCola(app) } catch (_: Exception) {} }.start()
     }

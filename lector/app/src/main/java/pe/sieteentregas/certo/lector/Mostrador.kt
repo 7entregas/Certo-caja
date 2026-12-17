@@ -232,14 +232,8 @@ class Mostrador : Activity(), TextToSpeech.OnInitListener {
     private fun volverACaja() { startActivity(Intent(this, Caja::class.java)); finish() }
 
     private fun anunciar() {
-        if (!ttsOk) return
-        val prueba = Store.bool(this, "uPrueba")
-        val m = Store.float(this, "uMonto").toDouble()
-        val soles = m.toLong()
-        val cent = Math.round((m - soles) * 100)
-        val dicho = "$soles " + (if (soles == 1L) "sol" else "soles") + if (cent > 0) " con $cent" else ""
-        val frase = if (prueba) "Esto es una prueba. No es un pago real."
-                    else "Recibiste $dicho de " + (Store.str(this, "uNombre") ?: "").replace("*", "")
+        if (!ttsOk || Voz.reciente()) return
+        val frase = Voz.frase(Store.float(this, "uMonto").toDouble(), Store.str(this, "uNombre") ?: "", Store.bool(this, "uPrueba"))
         tts?.speak(frase, TextToSpeech.QUEUE_FLUSH, null, "pago")
     }
 
