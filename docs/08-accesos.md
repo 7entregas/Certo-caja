@@ -11,6 +11,7 @@
 | Dominio 7entregas.pe | Panel de la RCP (punto.pe): DNS de la RCP, registro `certo` CNAME → `7entregas.github.io` (13/12/2026). Vence el 29/11/2027 | Autor | Autor |
 | Supabase | Organización "7 entregas" (gratis), proyecto "Certo", ref `tufpvltkahelkuqeavor`, São Paulo | Autor (inicio de sesión de Supabase) | Autor; el agente vía conector Supabase de Claude |
 | Correo de Certo | certo.soporte@gmail.com | Autor | Autor |
+| Cuenta administrador (Consola Certo) | Usuario de Supabase con el correo certo.soporte@gmail.com, en la tabla `soporte`, sin negocio. Se entra por https://certo.7entregas.pe → Ingresar (o /caja/) y pasa sola a https://certo.7entregas.pe/consola/ | Contraseña solo en el PDF del autor (nunca en el chat ni en el repo). Si se pierde: restablecerla desde Supabase → Authentication → Users | Autor |
 | Correo base | sieteentregas@gmail.com (alias `+prueba`, `+prueba2`, `+prod1..5`) | Autor | Autor |
 | Dominio | 7entregas.pe (vence 29/11/2027, sin DNS) | Autor (registrador) | Autor |
 | Claude | Proyecto "Automatiza ventas con Certo" | Autor | Autor |
