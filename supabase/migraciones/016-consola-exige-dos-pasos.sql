@@ -1,4 +1,4 @@
--- 016 · La Consola Certo solo entrega datos si el administrador pasó los dos pasos (18/12/2026)
+-- 016 · La Consola Certo solo entrega datos si el administrador pasó los dos pasos (aplicado el 18/12/2026)
 -- Contraseña + código de Google Authenticator: la sesión debe tener nivel aal2.
 -- es_soporte() no cambia (solo dice sí/no para repartir el ingreso; no entrega datos).
 -- Riesgo: si el administrador pierde el celular con Google Authenticator, no ve la Consola
