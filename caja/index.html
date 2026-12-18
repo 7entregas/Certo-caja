@@ -864,7 +864,7 @@ async function cfAct(k,el){
  if(k==='revisado'){const id=el.dataset.ev;el.disabled=true;const {error}=await sb.from('eventos').update({revisado:true,revisado_por:quien()}).eq('id',id);if(error){el.disabled=false;toast('No se pudo guardar. Intenta otra vez');return}
   const ev=eventos.find(x=>x.id===id);if(ev)ev.revisado=true;if(cf)cf.revisados=(cf.revisados||0)+1;toast('Evento marcado como revisado');renderCierre();if(cf&&layer==='sheet'&&cf.step==='avisos')cfRender();return}
  if(k==='manual')return manualForm(el.dataset.ev);
- if(k==='savemanual'){const m=num($('mA').value),n=$('mN').value.trim(),hv=$('mH').value;if(!m||m<=0){$('mErr').textContent='Escribe el monto del pago.';return}if(!n){$('mErr').textContent='Escribe el nombre como aparece en Yape.';return}
+ if(k==='savemanual'){const m=num($('mA').value),n=$('mN').value.trim(),hv=$('mH').value;if(!m||m<=0){$('mErr').textContent='Escribe el monto del pago.';return}if(m<0.1||m>50000){$('mErr').textContent='El monto debe estar entre S/ 0.10 y S/ 50 000.';return}if(!n){$('mErr').textContent='Escribe el nombre como aparece en Yape.';return}
   const[H,M]=(hv||'00:00').split(':').map(Number);const t=new Date();t.setHours(H,M,0,0);const cod=$('mC').value.trim(),ok3=/^\d{3}$/.test(cod);el.disabled=true;
   const {error}=await sb.from('pagos').insert({negocio_id:neg.id,monto:m,nombre:n,codigo:ok3?cod:null,formato:ok3?'A':'B',recibido_en:iso(t),huella:'manual-'+(crypto.randomUUID?crypto.randomUUID():Date.now()),texto_original:null,manual:true,turno_id:turno?turno.id:null});
   el.disabled=false;if(error){$('mErr').textContent='No se pudo guardar. Revisa la conexión e intenta otra vez.';return}closeLayer();toast('Pago agregado: S/ '+money(m));return}
