@@ -46,6 +46,12 @@ https://certo.7entregas.pe/consola/ (no aparece en buscadores; la dirección ant
 - Quitar acceso: `delete from public.soporte where usuario_id = (select id from auth.users where email = '...');`
 - Se actualiza solo cada minuto. La ficha del celular llega desde la app v7; con v6 o menos solo se ve la señal.
 
+### Verificación en dos pasos (desde el 18/12)
+- La primera vez, la Consola muestra cómo agregar Certo a Google Authenticator (botón directo, clave para pegar o QR). Después solo pide el código de 6 números.
+- La base de datos no entrega datos a la Consola sin el código (migración 016). `es_soporte()` sigue sin pedirlo: solo sirve para repartir el ingreso.
+- 30 minutos sin tocar la Consola: se cierra la sesión. Al volver se entra otra vez con contraseña y código.
+- **Si se pierde el celular con Google Authenticator:** Supabase → Authentication → Users → certo.soporte@gmail.com → borrar el factor MFA. La próxima vez la Consola pedirá activarlo de nuevo.
+
 ## Diagnóstico rápido
 Ver `supabase/consultas-utiles.sql`: última señal de cada lector, pagos de hoy, retrasos, eventos.
 

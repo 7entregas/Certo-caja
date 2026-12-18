@@ -29,6 +29,12 @@
 ## Pagos de prueba
 Huella `prueba-`: aviso ámbar "Prueba a las HH:MM. No es un pago real", voz "Esto es una prueba", etiqueta en listas, **fuera** de totales, cierres, cierre automático y retrasos.
 
+## Protección (desde el 18/12)
+- La librería de Supabase y la de Excel se sirven desde `/lib/` (copia propia de npm, versiones fijas). Ya no se descargan de jsdelivr.
+- Regla CSP en la cabecera: la caja solo puede conectarse con el proyecto de Supabase, y solo carga código propio y las fuentes de Google. Si se agrega otro servicio externo, hay que sumarlo a esa regla.
+- Si alguien mete la caja dentro de otra página, la caja se oculta y se abre sola.
+- `noindex`: no sale en Google.
+
 ## Pruebas
 `tests/caja/` — Playwright con un Supabase simulado. Ver `07-operacion.md`.
 

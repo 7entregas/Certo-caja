@@ -4,6 +4,8 @@
 
 | Fecha | Decisión | Motivo |
 |---|---|---|
+| 18/12/2026 | **Seguridad antes del lanzamiento:** la Consola exige verificación en dos pasos (Google Authenticator) y la base de datos lo comprueba; cierre a los 30 min sin uso; librerías propias en `/lib/` en vez de CDN; regla CSP en caja y Consola | El correo del administrador es público; un CDN ajeno podría cambiar el código y robar sesiones |
+| 18/12/2026 | **Google:** mapa del sitio, ficha de datos (sin calificaciones inventadas), imagen para compartir; caja y Consola fuera de Google | Lanzamiento oficial el 06/01/2027; Google tarda de días a semanas en mostrar una página nueva |
 | 18/12/2026 | **Un solo ingreso** en /caja/: si la cuenta no tiene negocio, se pregunta a la base de datos (`es_soporte`) y el administrador pasa a /consola/. La Consola usa la misma sesión que la caja. En la app, el administrador no entra | Los negocios no hacen ninguna consulta extra; la seguridad sigue en `resumen_soporte`, que rechaza a quien no es administrador |
 | 18/12/2026 | **Planes:** mensual S/ 14.90, 3 meses S/ 34.90, 6 meses S/ 64.90, 1 año S/ 119.90 (≈ S/ 9.99 al mes). Todos con lo mismo y 15 días gratis | Ser más baratos que Yapay y VerifiPago en cada plazo; el anual adelanta ingresos y fideliza |
 | 18/12/2026 | **Hasta 5 pantallas por cuenta**; el celular lector **no cuenta**. Al abrir una sexta, se muestra la lista de las 5 y el dueño elige cuál cerrar (no se saca sola a la más antigua) | Decisión del autor; sacar sola una pantalla podría apagar la del cajero en hora punta |

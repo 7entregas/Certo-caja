@@ -2,6 +2,9 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://tufpvltkahelkuqeavor.supabase.co wss://tufpvltkahelkuqeavor.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'">
+<script>/* Nadie puede meter esta página dentro de otra para engañar al usuario. */if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location.replace(window.self.location.href)}catch(e){}}</script>
 <meta name="theme-color" content="#1B2125">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="/icono.svg" type="image/svg+xml">
@@ -569,7 +572,7 @@ body[data-newpay] .tabbar button[data-tab=caja]::after{transform:none;opacity:1}
 <div class="modal" id="modal" role="alertdialog" aria-modal="true" aria-labelledby="mT"><div class="card"><h2 id="mT"></h2><p id="mD"></p><div class="acts"><button type="button" id="mNo">Cancelar</button><button type="button" class="yes" id="mYes"></button></div></div></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/lib/supabase-js-2.45.4.js"></script>
 <script>
 {
 const SUPABASE_URL='https://tufpvltkahelkuqeavor.supabase.co';
@@ -910,7 +913,7 @@ async function datosDescarga(r){const[a,b]=r.map(iso);
 function bajar(blob,name){const f=new File([blob],name,{type:blob.type});
  if(navigator.canShare&&/iPhone|iPad/i.test(navigator.userAgent)&&navigator.canShare({files:[f]})){return navigator.share({files:[f],title:name}).catch(()=>{})}
  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
-let xlsxP=null;const cargarXLSX=()=>xlsxP||(xlsxP=new Promise((ok,ko)=>{if(window.XLSX)return ok();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';s.onload=ok;s.onerror=()=>{xlsxP=null;ko(new Error('xlsx'))};document.head.appendChild(s)}));
+let xlsxP=null;const cargarXLSX=()=>xlsxP||(xlsxP=new Promise((ok,ko)=>{if(window.XLSX)return ok();const s=document.createElement('script');s.src='/lib/xlsx-0.18.5.full.min.js';s.onload=ok;s.onerror=()=>{xlsxP=null;ko(new Error('xlsx'))};document.head.appendChild(s)}));
 async function descargar(fmt,btn){const r=dlRange();if(!r){$('dlErr').textContent='Elige un rango de fechas válido.';return}$('dlErr').textContent='';const txt=btn.textContent;btn.disabled=true;btn.textContent='Preparando el archivo…';
  try{const {pagosR,cierresR}=await datosDescarga(r);if(!pagosR.length&&!cierresR.length){$('dlErr').textContent='No hay pagos ni cierres en ese rango.';return}
   const base='Certo-'+slug(neg.nombre)+'-'+fISO(new Date(r[0]))+'-al-'+fISO(new Date(r[1]));

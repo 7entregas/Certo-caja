@@ -18,6 +18,8 @@ Eres el **arquitecto y desarrollador principal** de Certo. El autor (dueño del 
 | `index.html` | Raíz de https://certo.7entregas.pe (subdominio de 7entregas.pe, DNS en la RCP, archivo `CNAME`). Página que vende (pública): simulación del pago en 3 aparatos, un día con Certo, pasos, precios y preguntas. Enlaces antiguos con `?app=` o tokens de Supabase se desvían a la caja |
 | `app/index.html` | https://certo.7entregas.pe/app: página para descargar Certo Lector (botón al último APK publicado y pasos de instalación) |
 | `consola/index.html` | https://certo.7entregas.pe/consola/: Consola Certo (soporte, solo administrador). Se entra por el ingreso de la caja, que reparte según la base de datos. `soporte.html` solo redirige aquí |
+| `lib/` | Copias propias de librerías (supabase-js 2.45.4 y xlsx 0.18.5, bajadas de npm). La caja y la Consola las usan; no se usan CDN externos |
+| `robots.txt`, `sitemap.xml`, `compartir.jpg` | Para Google y para la vista previa al compartir el enlace (WhatsApp, Facebook) |
 | `privacidad/index.html` | https://certo.7entregas.pe/privacidad/: términos del servicio y política de privacidad (se aceptan al crear la cuenta) |
 | `lector/` | App Android Certo Lector (Kotlin, sin librerías externas, Supabase por REST) |
 | `.github/workflows/lector.yml` | Compila y firma el APK en cada push a `lector/**` y lo publica como release `lector-v<n>` |

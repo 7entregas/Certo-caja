@@ -71,7 +71,14 @@
         removeChannel: ch => { LOG.removed++; ch.state = 'removed'; ch.cb && ch.cb('CLOSED'); },
         auth: {
           getSession: async () => ({ data: { session: { user: { id: 'u1' } } } }),
-          signOut: async () => ({}), signInWithPassword: async () => ({}), signUp: async () => ({})
+          signOut: async () => ({}), signInWithPassword: async () => ({}), signUp: async () => ({}),
+          mfa: {
+            getAuthenticatorAssuranceLevel: async () => ({ data: { currentLevel: window.__AAL || 'aal1' }, error: null }),
+            listFactors: async () => ({ data: { all: window.__FACTORES || [] }, error: null }),
+            unenroll: async () => ({ data: {}, error: null }),
+            enroll: async () => ({ data: { id: 'f1', totp: { uri: 'otpauth://totp/Certo:prueba?secret=ABCDEFGHIJKLMNOP&issuer=Certo', secret: 'ABCDEFGHIJKLMNOP', qr_code: 'data:image/svg+xml;utf-8,<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"></svg>' } }, error: null }),
+            challengeAndVerify: async ({ code }) => { if (code === '123456') { window.__AAL = 'aal2'; return { data: {}, error: null }; } return { data: null, error: { message: 'Invalid TOTP code entered' } }; }
+          }
         }
       };
     }

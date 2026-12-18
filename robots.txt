@@ -1,0 +1,5 @@
+# Certo: los buscadores pueden leer todo. La caja y la Consola llevan "noindex" para no salir en Google.
+User-agent: *
+Allow: /
+
+Sitemap: https://certo.7entregas.pe/sitemap.xml
