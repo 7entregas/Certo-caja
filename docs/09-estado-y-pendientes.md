@@ -36,6 +36,7 @@ Se siguen pensando con el autor después de la fase de pruebas. No construir sin
   - Por comprobar con Yapes reales de S/ 1: nombre completo o recortado en la notificación; si el código que ve quien paga es el mismo que llega; cómo llega un pago de Plin al número de Yape.
   - Otras billeteras: Plin al número de Yape entra como Yape (probar formato). Plin o bancos en su propia app: hoy Certo no los lee (solo confía en la app oficial de Yape); se agregaría banco por banco según lo que usen los pilotos. Efectivo y tarjeta: pago manual de la caja.
   - Validar con la piloto: ¿sus clientes pedirían por enlace o seguirían por chat? ¿cuánto pagaría por no revisar capturas?
+  - Propuesta del autor (18/12): **captura obligatoria** subida a Certo; Certo lee banco, monto, nombre y código y la compara con los Yapes reales (al instante y con botón "Validar ahora"). Capturas de otros bancos: "Revisar a mano" hasta que Certo lea esa app. Aprender poco a poco el formato de cada banco (cambian con el tiempo): guardar solo las capturas que Certo no pudo leer, con permiso en los términos, borrando nombres y números, por tiempo corto; las demás se borran al validar. A futuro: Certo como experto en capturas falsas (guía, prensa).
 
 ## Plan de lanzamiento (acordado el 15/12)
 **Etapa 1: piloto (ahora, unas 2 semanas).** Redmi a la v9 → migración 013 (cierre de la llave; sin esto no se sale al público) → 5 negocios piloto con Yapes reales.
