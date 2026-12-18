@@ -29,6 +29,13 @@ Se siguen pensando con el autor después de la fase de pruebas. No construir sin
 - **Cartel para el mostrador** con QR ("Aquí verificamos cada Yape. Las capturas no valen."; Certo pequeño abajo). Razones para que el dueño lo pegue: lo protege de estafadores, su QR trae su código (cada negocio que se registra por su cartel le da un mes del plan de pago) y foto del cartel pegado = un mes sin anuncios. Con los pilotos, el autor lo lleva impreso en vinilo.
 - Otras: número público de negocios en la página principal, datos sin nombres para la guía de Yapes falsos y para prensa.
 - El autor quiere pensar más en grande: el objetivo, aunque no paguen, es que Certo sea conocido.
+- **Restaurantes y delivery** (caso de una piloto invitada, menú del día por WhatsApp): toma pedidos en un celular y recibe Yapes en otro; valida a mano cada captura que le mandan por chat y le toma mucho tiempo; ya le llegaron capturas falsas. Su único "CRM" es WhatsApp (lo normal en negocios chicos). Ideas por niveles:
+  1. Hoy: Certo Lector en el celular de Yape y la caja en el de pedidos ("el motorizado sale solo cuando el Yape aparece en Certo").
+  2. Validar capturas en segundos: buscar el monto en la caja ("✓ Llegó" / "✗ No llegó") y marcar el Yape como **usado** (avisa si mandan la misma captura dos veces). Más adelante: compartir la captura a Certo y que la lea (nombre, monto y código de 3 números).
+  3. **Certo Pedidos** (plan de pago más caro, producto estándar que cada negocio configura; no un CRM a medida por negocio): enlace con el menú del día, el cliente elige y paga, Certo une el Yape real con el pedido y lo marca Pagado sin capturas. Para unir pedido y pago, cuatro filtros: nombre + monto, código de 3 números que escribe el cliente, monto único si hay dos iguales esperando (S/ 24.10) y, si aún hay duda, preguntar al negocio con un toque. Regla: si no está seguro, pregunta; nunca adivina.
+  - Por comprobar con Yapes reales de S/ 1: nombre completo o recortado en la notificación; si el código que ve quien paga es el mismo que llega; cómo llega un pago de Plin al número de Yape.
+  - Otras billeteras: Plin al número de Yape entra como Yape (probar formato). Plin o bancos en su propia app: hoy Certo no los lee (solo confía en la app oficial de Yape); se agregaría banco por banco según lo que usen los pilotos. Efectivo y tarjeta: pago manual de la caja.
+  - Validar con la piloto: ¿sus clientes pedirían por enlace o seguirían por chat? ¿cuánto pagaría por no revisar capturas?
 
 ## Plan de lanzamiento (acordado el 15/12)
 **Etapa 1: piloto (ahora, unas 2 semanas).** Redmi a la v9 → migración 013 (cierre de la llave; sin esto no se sale al público) → 5 negocios piloto con Yapes reales.
