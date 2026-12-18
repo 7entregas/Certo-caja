@@ -4,6 +4,10 @@
 
 | Fecha | Decisión | Motivo |
 |---|---|---|
+| 18/12/2026 | **Planes:** mensual S/ 14.90, 3 meses S/ 34.90, 6 meses S/ 64.90, 1 año S/ 119.90 (≈ S/ 9.99 al mes). Todos con lo mismo y 15 días gratis | Ser más baratos que Yapay y VerifiPago en cada plazo; el anual adelanta ingresos y fideliza |
+| 18/12/2026 | **Hasta 5 pantallas por cuenta**, además del celular lector (falta decidir qué pasa con la sexta) | Decisión del autor |
+| 18/12/2026 | La página que vende será la **página principal**; "Ingresar" arriba a la derecha (también en celular, junto al menú) y al final. La tele es **opcional**: Certo funciona solo con el celular del negocio | Pedido del autor; la página daba a entender que hacía falta una tele |
+| 18/12/2026 | Spline (3D) **no** se usa en la página por ahora | Plan gratis con 20 acciones al día, posible marca de agua, página más pesada con datos móviles y pantallas fijas en vez de la caja real |
 | 17/12/2026 | **Web única** en certo.7entregas.pe: página que vende (frase principal "Si no apareció en Certo, no llegó."), menú Cómo funciona · Precios · Descargar app · Ayuda · Ingresar. Un solo ingreso: negocio → Caja, administrador → **Consola Certo** (reemplaza `soporte.html`), con **verificación en dos pasos** (Google Authenticator), cierre a los 30 min y registro de entradas. En Precios: **prueba gratis 15 días**, luego S/ 14.90. "Ayuda" es solo para clientes. /caja/ y /app no cambian | Propuesta aprobada por el autor (https://claude.ai/artifact/GFb3tHLpSJCrP8rBtADyXn). El rol lo decide la base de datos, no la página |
 | 17/12/2026 | **Logo de Certo**: C azul oscuro (#14233B) con check azul (#3468C6) sobre fondo claro (#EEF2F6), del autor. Se usa en la app, la notificación y las páginas web | El robot de Android se veía poco serio |
 | 17/12/2026 | Facturación electrónica (boletas y facturas) es **posible con un proveedor autorizado por SUNAT** (PSE/OSE), como plan más caro y después del lanzamiento, empezando por boletas. Certo no reemplaza el cobro con tarjeta del POS | Consulta del autor; primero el piloto y la Play Store |
