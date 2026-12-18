@@ -2,16 +2,614 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Certo: caja segura para tus pagos con Yape</title>
+<meta name="description" content="Certo lee los Yapes que llegan al celular de tu negocio, te los dice en voz alta Solo necesitas ese celular; si quieres, también los ves en la pantalla de tu caja y en tu propio celular. Prueba gratis 15 días.">
+<script>
+// Enlaces antiguos de la app o de correos de Supabase que llegan a la raíz: se van a la caja con todo lo que traen.
+if(/[?&]app=|access_token|type=recovery|error_description/.test(location.search+location.hash))location.replace('caja/'+location.search+location.hash);
+</script>
 <link rel="icon" href="/icono.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icono-180.png">
-<title>Certo</title>
-<meta name="robots" content="noindex">
-<style>html,body{margin:0;height:100%;background:#13233A}</style>
-<script>
-// Temporal, hasta que esté la página pública: lleva a la caja con lo que traiga la dirección (?app=lector, #...).
-location.replace('caja/'+location.search+location.hash);
-</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@700;800;900&family=Sofia+Sans+Extra+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+ --navy:#0F1B2E;--navy2:#14233B;--blue:#3468C6;--blue2:#5B8BE0;--ice:#EEF2F6;--white:#fff;
+ --ink:#14233B;--soft:#566579;--line:#DCE3EC;
+ --graf:#1B2125;--graf2:#232B30;--paper:#F1F3EE;--pmut:#56625F;--ok:#4FD08C;--okd:#1F8A4C;--amb:#F2B33D;--red:#C8332B;
+ --sys:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+ --disp:"Sofia Sans",var(--sys);--cond:"Sofia Sans Extra Condensed","Arial Narrow",sans-serif;
+ --ease:cubic-bezier(.23,1,.32,1);--wrap:1180px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px;-webkit-text-size-adjust:100%}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;font:17px/1.6 var(--sys);color:var(--ink);background:var(--white);overflow-x:clip}
+a{color:inherit}
+img,svg{display:block;max-width:100%}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 max(20px,4vw)}
+h1,h2,h3{font-family:var(--disp);font-weight:800;line-height:1.02;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(42px,6.4vw,80px)}
+h2{font-size:clamp(32px,4.6vw,54px)}
+h3{font-size:21px;letter-spacing:-.01em;line-height:1.2}
+p{margin:0}
+.num{font-family:var(--cond);font-weight:800;letter-spacing:.01em}
+.dark{background:var(--navy);color:#fff}
+.lede{font-size:clamp(18px,1.6vw,21px);color:var(--soft);max-width:40ch;margin-top:20px}
+.dark .lede{color:#AFC0D6}
+section{padding:clamp(72px,10vw,128px) 0}
+/* botones */
+.btn{display:inline-flex;align-items:center;gap:10px;height:56px;padding:0 24px;border-radius:16px;font-weight:700;font-size:17px;text-decoration:none;border:0;cursor:pointer;font-family:inherit;transition:transform .16s var(--ease),background .2s,box-shadow .2s}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible,.nav a:focus-visible,summary:focus-visible,.menu a:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--blue2);outline-offset:3px}
+.b1{background:#fff;color:var(--navy)}
+.b2{background:var(--blue);color:#fff}
+.b3{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.28)}
+@media(hover:hover){.b1:hover{background:var(--ice)}.b2:hover{background:#2C5BB0}.b3:hover{box-shadow:inset 0 0 0 2px rgba(255,255,255,.6)}}
+.btn small{display:block;font-size:12px;font-weight:500;opacity:.7;line-height:1}
+.btn .two{display:flex;flex-direction:column;align-items:flex-start;gap:3px;line-height:1.05}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+/* barra superior */
+header{position:sticky;top:0;z-index:40;background:rgba(15,27,46,.86);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);color:#fff;border-bottom:1px solid rgba(255,255,255,.06)}
+.hb{display:flex;align-items:center;justify-content:space-between;height:68px;gap:20px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--disp);font-weight:800;font-size:23px;letter-spacing:-.01em}
+.logo i{width:34px;height:34px;border-radius:10px;background:var(--ice);display:grid;place-items:center}
+.nav{display:flex;align-items:center;gap:30px;font-size:15.5px}
+.nav a{text-decoration:none;color:#C9D5E4}
+.nav a:hover{color:#fff}
+.nav .in{color:var(--navy);background:#fff;padding:10px 18px;border-radius:12px;font-weight:700}
+.hamb{display:none;width:44px;height:44px;border:0;background:transparent;color:#fff;cursor:pointer;border-radius:10px}
+.hr{display:flex;align-items:center;gap:6px}
+.min{display:none;color:var(--navy);background:#fff;padding:9px 16px;border-radius:12px;font-weight:700;font-size:15px;text-decoration:none}
+@media(max-width:900px){.nav{display:none}.hamb{display:grid;place-items:center}.min{display:inline-block}}
+.menu{position:fixed;inset:0;z-index:60;background:var(--navy);color:#fff;padding:0 max(20px,4vw);display:flex;flex-direction:column;opacity:0;pointer-events:none;transform:translateY(-8px);transition:opacity .22s var(--ease),transform .28s var(--ease)}
+.menu.on{opacity:1;pointer-events:auto;transform:none}
+.menu ul{list-style:none;padding:0;margin:24px 0 0}
+.menu li a{display:block;font-family:var(--disp);font-weight:800;font-size:34px;padding:12px 0;text-decoration:none;letter-spacing:-.01em}
+.menu .btn{margin-top:28px;width:100%;justify-content:center}
+.menu .mw{margin-top:auto;padding:24px 0 max(24px,env(safe-area-inset-bottom));color:#AFC0D6;font-size:15px}
+
+/* ===== portada ===== */
+.hero{padding:clamp(44px,6vw,84px) 0 clamp(48px,6vw,80px);overflow:hidden;position:relative;
+ background:radial-gradient(60% 50% at 50% 78%,rgba(52,104,198,.28),transparent 70%),var(--navy)}
+.ht{text-align:center;display:flex;flex-direction:column;align-items:center}
+.ht h1{max-width:13ch}
+.ht .lede{margin-left:auto;margin-right:auto;max-width:44ch}
+.ht .ctas{justify-content:center}
+/* escenario: se diseña a 1040 px y se escala */
+.stage{position:relative;margin:clamp(40px,6vw,72px) auto 0;max-width:1040px}
+.st-box{position:relative;width:100%}
+.st-in{position:absolute;left:0;top:0;width:1040px;height:560px;transform-origin:0 0;perspective:1800px}
+.rig{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+/* mostrador */
+.counter{position:absolute;left:-70px;right:-70px;top:466px;height:94px}
+.ctop{height:58px;clip-path:polygon(5% 0,95% 0,100% 100%,0 100%);
+ background:repeating-linear-gradient(0deg,rgba(0,0,0,0) 0 7px,rgba(40,22,8,.08) 7px 8px,rgba(0,0,0,0) 8px 17px,rgba(255,230,200,.05) 17px 18px),linear-gradient(#7E5D40,#93704F 70%,#A07B58)}
+.cfront{height:36px;background:linear-gradient(#5C4130,#3E2B1F);box-shadow:inset 0 2px 0 rgba(255,220,180,.22)}
+.counter:after{content:"";position:absolute;left:0;right:0;top:94px;height:40px;background:linear-gradient(rgba(0,0,0,.35),transparent)}
+.wire{position:absolute;left:100px;right:100px;top:262px;height:2px;background:linear-gradient(90deg,rgba(91,139,224,0),rgba(91,139,224,.45) 12%,rgba(91,139,224,.45) 88%,rgba(91,139,224,0))}
+.spark{position:absolute;top:253px;left:0;width:20px;height:20px;border-radius:50%;background:#CFE0FF;box-shadow:0 0 12px 4px rgba(91,139,224,.9),0 0 40px 12px rgba(52,104,198,.6);opacity:0}
+.dev{position:absolute;transition:box-shadow .5s var(--ease)}
+.floor{position:absolute;bottom:-14px;left:4%;right:4%;height:22px;border-radius:50%;background:radial-gradient(closest-side,rgba(30,15,5,.6),transparent);z-index:-1}
+/* Android del negocio */
+.and{left:0;top:14px;width:206px;height:456px;background:linear-gradient(135deg,#7A8494,#2A313C 28%,#5A6472 52%,#20262F 78%,#4B5563);border-radius:30px;padding:3px;transform:rotateY(20deg);transform-origin:100% 50%;
+ box-shadow:-7px 0 0 #222C3A,-7px 0 1px 1px #0A0E14,0 18px 24px -18px rgba(0,0,0,.7)}
+.ips{right:0;top:14px;width:206px;height:456px;background:linear-gradient(135deg,#8A8F98,#3A3F47 28%,#6C727C 52%,#2C3138 78%,#5D636C);border-radius:40px;padding:3px;transform:rotateY(-20deg);transform-origin:0 50%;
+ box-shadow:7px 0 0 #2A3240,7px 0 1px 1px #0A0E14,0 18px 24px -18px rgba(0,0,0,.7)}
+.scr{width:100%;height:100%;overflow:hidden;background:var(--graf);color:#F1F3EE;position:relative;display:flex;flex-direction:column;font-size:11px}
+.and .scr{border-radius:27px;border:7px solid #05070A}
+.and:after{content:"";position:absolute;right:-3px;top:118px;width:3px;height:44px;border-radius:0 2px 2px 0;background:#4B5563;box-shadow:0 64px 0 #4B5563}
+.ips:after{content:"";position:absolute;left:-3px;top:96px;width:3px;height:22px;border-radius:2px 0 0 2px;background:#5D636C;box-shadow:0 40px 0 0 #5D636C,0 80px 0 0 #5D636C}
+.scr:after,.tvs:after{content:"";position:absolute;inset:0;background:linear-gradient(118deg,rgba(255,255,255,.06),rgba(255,255,255,.02) 32%,rgba(255,255,255,0) 34%);pointer-events:none;z-index:8}
+.tvs{position:relative}
+.ips .scr{border-radius:37px;border:7px solid #05070A}
+.rx .scr{box-shadow:inset 0 0 0 0 rgba(91,139,224,0);transition:box-shadow .6s var(--ease)}
+.dev.got .scr,.tv.got .tvs{box-shadow:inset 0 0 0 3px rgba(91,139,224,.9)}
+.sbar{display:flex;justify-content:space-between;align-items:center;padding:10px 16px 0;font-size:10px;color:#C9D1D6;height:30px;font-weight:600}
+.hole{position:absolute;top:9px;left:50%;width:10px;height:10px;border-radius:50%;background:#000;transform:translateX(-50%);z-index:5}
+.isl{position:absolute;top:8px;left:50%;width:70px;height:20px;border-radius:12px;background:#000;transform:translateX(-50%);z-index:5}
+.ico{display:flex;gap:4px;align-items:center}
+.ico i{display:block;width:12px;height:7px;border:1.4px solid #C9D1D6;border-radius:2px}
+.apph{display:flex;justify-content:space-between;align-items:center;padding:10px 14px 6px;font-size:10.5px;color:#A3AFB5}
+.apph b{color:#F1F3EE;font-size:12px;display:flex;gap:5px;align-items:center}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ok);margin-right:4px;vertical-align:1px}
+/* notificación de Yape (Android) */
+.noti{position:absolute;left:8px;right:8px;top:34px;z-index:6;background:#F4F5F7;color:#1B2125;border-radius:14px;padding:9px 10px;display:flex;gap:8px;font-size:9.5px;line-height:1.3;transform:translateY(-130%);opacity:0;transition:transform .45s var(--ease),opacity .3s;box-shadow:0 10px 20px -8px rgba(0,0,0,.6)}
+.noti.on{transform:none;opacity:1}
+.noti .yi{width:22px;height:22px;border-radius:6px;background:#6F2C91;flex:none}
+.noti b{display:block;font-size:10px}
+/* ticket de papel */
+.tk{margin:6px 12px 0;background:var(--paper);color:#14191C;padding:12px 13px 18px;position:relative;
+ -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 7px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 90deg,#0000 91deg) bottom/11px 7px repeat-x;
+ mask:linear-gradient(#000 0 0) top/100% calc(100% - 7px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 90deg,#0000 91deg) bottom/11px 7px repeat-x}
+.tk .h{display:flex;justify-content:space-between;color:var(--pmut);font-size:9.5px}
+.tk .amt{font-size:46px;line-height:1;display:block;margin:5px 0 1px}
+.tk .amt small{font-size:22px;margin-right:3px}
+.tk .who{font-size:12.5px;font-weight:600}
+.tk hr{border:0;border-top:1.5px dashed #C4CBC4;margin:8px 0 6px}
+.tk .code{display:flex;justify-content:space-between;align-items:center;font-size:9.5px;color:var(--pmut)}
+.tk .code .num{font-size:22px;color:#14191C}
+.tk.in{animation:print .8s var(--ease)}
+@keyframes print{from{clip-path:inset(0 0 100% 0);transform:translateY(-14px)}to{clip-path:inset(0 0 0 0);transform:none}}
+.list{margin-top:auto;background:var(--graf2);border-radius:16px 16px 0 0;padding:10px 12px 14px}
+.list h4{margin:0 0 3px;font-size:9.5px;font-weight:600;color:#A3AFB5;display:flex;justify-content:space-between}
+.li{display:flex;justify-content:space-between;align-items:baseline;padding:6px 0;border-top:1px solid #2E383E;font-size:10.5px}
+.li:first-child{border:0}
+.li .num{font-size:16px}
+.li small{color:#A3AFB5;font-size:9px;display:block}
+.li.new{animation:inx .6s var(--ease)}
+@keyframes inx{from{opacity:0;transform:translateY(-6px)}}
+.url{margin:0 12px 10px;background:#2E383E;border-radius:10px;text-align:center;color:#C9D1D6;font-size:9.5px;padding:6px}
+/* tele */
+.tv{position:absolute;left:246px;top:98px;width:548px}
+.tvb{background:#07090D;border-radius:10px;padding:9px;box-shadow:0 0 0 1.5px #2B3546,0 18px 24px -16px rgba(0,0,0,.7)}
+.tvs{aspect-ratio:16/9;background:var(--graf);border-radius:3px;overflow:hidden;color:#F1F3EE;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:10px 14px;font-size:11px;transition:box-shadow .6s var(--ease)}
+.tvh{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;color:#A3AFB5;font-size:10.5px}
+.tvh b{color:#F1F3EE;font-size:12.5px;display:flex;gap:6px;align-items:center}
+.tvs .tk{margin:0;align-self:start}
+.tvs .tk .amt{font-size:58px}
+.tvr .tot{border:1px solid #2E383E;border-radius:8px;padding:8px 10px;margin-bottom:6px}
+.tvr .tot small{color:#A3AFB5;font-size:9.5px;display:block}
+.tvr .tot .num{font-size:28px;line-height:1.05;display:block}
+.tvr .li{padding:5px 0}
+.tvr .li .num{font-size:15px}
+.stand{width:120px;height:46px;margin:0 auto;background:linear-gradient(#2B3546,#161D28);clip-path:polygon(40% 0,60% 0,64% 78%,100% 82%,100% 100%,0 100%,0 82%,36% 78%)}
+/* textos bajo los aparatos */
+.labs{display:grid;grid-template-columns:20fr 4fr 52fr 4fr 20fr;margin-top:16px;text-align:center;font-size:14px}
+.labs>div{grid-column:span 1}
+.labs .l2{grid-column:3}.labs .l3{grid-column:5}
+.labs b{display:block;color:#fff;font-weight:600;font-size:clamp(12px,1.5vw,15px);line-height:1.25}
+.labs span{display:inline-flex;align-items:center;gap:5px;color:#8597AE;font-size:clamp(11px,1.3vw,13px);margin-top:4px;transition:color .3s}
+.labs span:before{content:"";width:7px;height:7px;border-radius:50%;background:#43546B;transition:background .3s}
+.labs .ok span{color:var(--ok)}
+.labs .ok span:before{background:var(--ok)}
+.voz{display:flex;justify-content:center;align-items:center;gap:10px;min-height:30px;margin-top:22px;color:#fff;font-size:clamp(15px,1.6vw,18px);opacity:0;transform:translateY(6px);transition:opacity .3s,transform .4s var(--ease)}
+.voz.on{opacity:1;transform:none}
+.simw{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:18px}
+@media(max-width:560px){.stage{margin-left:-14px;margin-right:-14px}.ht .ctas{width:100%;flex-direction:column}.ht .ctas .btn{justify-content:center}}
+.note{font-size:13px;color:#8597AE;text-align:center}
+
+/* ===== el problema ===== */
+.pg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(36px,6vw,96px);align-items:center}
+@media(max-width:860px){.pg{grid-template-columns:minmax(0,1fr)}}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(14px,2.4vw,28px);align-items:start}
+figure{margin:0}
+figcaption{margin-top:14px;font-size:15px;color:var(--soft);line-height:1.4}
+figcaption b{display:block;color:var(--ink)}
+.fake{background:#fff;border-radius:22px;padding:18px 16px 22px;box-shadow:0 0 0 1px var(--line),0 24px 40px -24px rgba(20,35,59,.35);position:relative;transform:rotate(-2deg);text-align:center}
+.fake .chk{width:42px;height:42px;border-radius:50%;background:#6F2C91;margin:6px auto 10px;display:grid;place-items:center}
+.fake small{display:block;color:var(--soft);font-size:12.5px}
+.fake .num{font-size:clamp(38px,4.4vw,50px);line-height:1;display:block;margin:6px 0}
+.stamp{position:absolute;right:-10px;top:14px;transform:rotate(12deg);border:3px solid var(--red);color:var(--red);font-family:var(--disp);font-weight:900;font-size:clamp(18px,2vw,22px);padding:4px 12px;border-radius:8px;background:rgba(255,255,255,.82);white-space:nowrap}
+.cl{background:var(--graf);color:#F1F3EE;border-radius:22px;padding:16px 16px 10px;box-shadow:0 24px 40px -20px rgba(20,35,59,.5)}
+.cl h4{margin:0 0 4px;font-size:12.5px;font-weight:600;color:#A3AFB5;display:flex;justify-content:space-between}
+.cl .li{font-size:13px;padding:9px 0}
+.cl .li .num{font-size:20px}
+.cl .li small{font-size:11px}
+.cl .none{margin-top:8px;border-top:1px dashed #3A464D;padding:10px 0 4px;color:#F2A49E;font-size:13px;font-weight:600}
+
+.voice{background:var(--blue);color:#fff;overflow:hidden}
+.voice .big{font-family:var(--cond);font-weight:800;font-size:clamp(60px,11vw,164px);line-height:.9;letter-spacing:-.005em;max-width:11ch;margin:0}
+.voice .vrow{display:flex;flex-wrap:wrap;gap:24px 48px;align-items:center;margin-top:36px}
+.voice .lede{color:#E2EAF9;margin:0;max-width:44ch}
+.voice .b1{color:var(--blue)}
+.vg{height:56px;display:flex;align-items:center;gap:12px;margin:4px 0 18px;font-size:15px;max-width:300px}
+.vg .ic{width:40px;height:40px;border-radius:11px;background:var(--ice);display:grid;place-items:center;flex:none}
+.vg b{display:block;font-size:15px;line-height:1.2}
+.vg small{color:var(--soft);font-size:13px}
+.vg .sw{margin-left:auto;width:44px;height:26px;border-radius:13px;background:var(--blue);position:relative;flex:none}
+.vg .sw:after{content:"";position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff}
+.vg .url{margin:0;flex:1;background:var(--ice);border-radius:10px;padding:9px 12px;display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14.5px}
+/* ===== cabecera de sección (igual en todas) ===== */
+.sh h2{max-width:20ch}
+.sh .lede{max-width:46ch}
+/* ===== un día ===== */
+.day{list-style:none;padding:0;margin:56px 0 0}
+.day li{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(0,360px);gap:16px clamp(24px,4vw,56px);padding:36px 0;border-top:1px solid rgba(255,255,255,.12);align-items:start}
+.day li:last-child{border-bottom:1px solid rgba(255,255,255,.12)}
+.day .hr2{font-size:30px;color:var(--blue2);line-height:1.1}
+.day h3{font-size:24px}
+.day p{color:#AFC0D6;margin-top:8px;max-width:46ch}
+.dv{display:flex;flex-direction:column;align-items:flex-start;gap:16px}
+.st2{display:flex;gap:22px;color:#E6ECF4!important;margin:0!important;font-size:15px}
+.q{font-size:clamp(30px,3vw,40px);line-height:1;color:#fff!important;margin:0!important}
+.al2{display:flex;gap:12px;align-items:center;background:var(--graf);border-radius:12px;padding:14px 16px;font-size:14px;color:#A3AFB5;box-shadow:inset 0 0 0 1px #2E383E}
+.al2 i{width:10px;height:10px;border-radius:50%;background:var(--amb);flex:none;box-shadow:0 0 0 5px rgba(242,179,61,.18)}
+.al2 b{display:block;color:#F1F3EE}
+.day .bol p{margin:0;max-width:none}.day .bol .bt{color:var(--ink)}.day .bol .bs{color:var(--soft);margin-bottom:12px}
+.dv .bol{transform:rotate(1.2deg);max-width:340px;width:100%}
+@media(max-width:860px){.day li{grid-template-columns:minmax(0,1fr)}.day .hr2{font-size:26px}}
+.cmp1{margin-top:28px;color:#C9D5E4;max-width:34ch;font-size:18px;border-left:3px solid var(--blue2);padding-left:16px}
+.cmp1 b{color:#fff}
+.b4{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+@media(hover:hover){.b4:hover{box-shadow:inset 0 0 0 2px var(--soft)}}
+.fin{margin-top:clamp(72px,9vw,112px);padding-top:clamp(48px,6vw,72px);border-top:1px solid var(--line);text-align:center}
+.fin h2{max-width:18ch;margin:0 auto}
+.fin .ctas{justify-content:center}
+/* ===== cómo empezar ===== */
+.steps{list-style:none;padding:0;margin:56px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,56px)}
+@media(max-width:860px){.steps{grid-template-columns:minmax(0,1fr)}}
+.steps li{border-top:2px solid var(--ink);padding-top:18px}
+.steps .n{font-family:var(--cond);font-weight:800;font-size:64px;line-height:.9;color:var(--blue);display:block;margin-bottom:14px}
+.steps p{color:var(--soft);margin-top:8px}
+
+/* ===== cierre y funciones ===== */
+.ice{background:var(--ice)}
+.fg2{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(36px,6vw,96px);align-items:start;margin-top:56px}
+@media(max-width:860px){.fg2{grid-template-columns:minmax(0,1fr)}}
+.bol{color:var(--ink);background:#fff;padding:22px 22px 34px;max-width:380px;transform:rotate(1.5deg);box-shadow:0 30px 50px -30px rgba(20,35,59,.45);
+ -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 12px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 90deg,#0000 91deg) bottom/18px 12px repeat-x;
+ mask:linear-gradient(#000 0 0) top/100% calc(100% - 12px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 90deg,#0000 91deg) bottom/18px 12px repeat-x}
+.bol .bt{text-align:center;font-weight:700;font-size:15px}
+.bol .bs{text-align:center;color:var(--soft);font-size:13px;margin-bottom:12px}
+.bol .r{display:flex;justify-content:space-between;align-items:baseline;padding:8px 0;border-top:1.5px dashed var(--line);font-size:15px}
+.bol .r .num{font-size:26px}
+.bol .t{font-weight:700}
+.bol .t .num{font-size:34px}
+.fl2{display:grid;gap:34px}
+.fl2 p{color:var(--soft);margin-top:6px;max-width:44ch}
+
+/* ===== precio ===== */
+.price{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:start}
+@media(max-width:900px){.price{grid-template-columns:minmax(0,1fr)}}
+.pc{background:#fff;color:var(--ink);border-radius:28px;padding:clamp(28px,3.4vw,44px);box-shadow:0 40px 80px -30px rgba(0,0,0,.55)}
+.pc .big{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:4px 0 4px}
+.pc .big .num{font-size:clamp(64px,7.4vw,100px);line-height:.85;color:var(--navy2);white-space:nowrap}
+@media(max-width:420px){.seg button{font-size:13px;padding:10px 2px}}
+.pc .big small{font-size:18px;color:var(--soft)}
+.pc .free{color:var(--okd);font-weight:700}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--ice);border-radius:14px;padding:4px;margin:16px 0 22px}
+.seg button{border:0;background:transparent;font:600 14.5px/1.1 var(--sys);color:var(--soft);padding:11px 4px;border-radius:10px;cursor:pointer;transition:background .2s,color .2s,box-shadow .2s}
+.seg button[aria-checked="true"]{background:#fff;color:var(--ink);box-shadow:0 2px 8px -2px rgba(20,35,59,.25)}
+.pc .eq{color:var(--soft);margin-top:10px;min-height:1.6em}
+.pc .eq b{color:var(--okd)}
+.pc ul{list-style:none;padding:0;margin:22px 0 28px;display:grid;gap:12px}
+.pc li{display:flex;gap:12px;align-items:flex-start}
+.pc li svg{flex:none;margin-top:3px}
+.pc .btn{width:100%;justify-content:center}
+.tarifa .tt{color:#AFC0D6;margin-bottom:10px}
+.tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:20px 0;border-top:1px solid rgba(255,255,255,.14)}
+.tr:last-of-type{border-bottom:1px solid rgba(255,255,255,.14)}
+.tr b{display:block;font-family:var(--disp);font-weight:800;font-size:22px;letter-spacing:-.01em}
+.tr small{display:block;color:#AFC0D6;font-size:15px}
+.tr em{display:block;font-style:normal;color:var(--ok);font-size:15px;font-weight:600}
+.tr .num{font-size:clamp(40px,4.4vw,56px);line-height:1;white-space:nowrap}
+.tr.best .num{color:#9DBBF0}
+.tarifa .inc{color:#AFC0D6;margin:22px 0 26px;max-width:52ch;font-size:15.5px}
+.cmp{display:grid;gap:14px;margin-top:30px;max-width:460px}
+.cmp div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:baseline;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,.12);color:#C9D5E4}
+.cmp .num{font-size:28px;color:#fff}
+
+/* ===== ayuda ===== */
+.help{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,5vw,72px)}
+@media(max-width:900px){.help{grid-template-columns:minmax(0,1fr)}}
+details{border-bottom:1px solid var(--line)}
+details:first-child{border-top:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;padding:22px 0;font-weight:700;font-size:18px;display:flex;justify-content:space-between;gap:16px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"";width:12px;height:12px;border-right:2.5px solid var(--blue);border-bottom:2.5px solid var(--blue);transform:rotate(45deg) translate(-3px,-3px);transition:transform .25s var(--ease);flex:none}
+details[open] summary:after{transform:rotate(-135deg) translate(-2px,-2px)}
+details p{padding:0 0 22px;color:var(--soft);max-width:60ch}
+.hl{margin-top:22px;color:var(--soft)}
+.hl a{color:var(--blue);font-weight:600}
+.wa{margin-top:28px}
+/* cierre */
+.end{text-align:center}
+.end h2{max-width:18ch;margin:0 auto}
+.end .ctas{justify-content:center}
+footer{background:#0A1322;color:#8597AE;font-size:14px;padding:48px 0 calc(40px + env(safe-area-inset-bottom))}
+.fg{display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px}
+footer a{color:#C9D5E4;text-decoration:none}
+footer a:hover{color:#fff}
+.fl{display:flex;flex-wrap:wrap;gap:10px 24px}
+.legal{margin-top:28px;max-width:80ch}
+</style>
 </head>
-<body><noscript><a href="caja/" style="color:#EEF2F8;font:18px sans-serif">Entrar a la caja</a></noscript></body>
+<body>
+
+<header>
+ <div class="wrap hb">
+  <a class="logo" href="#inicio" aria-label="Certo, inicio"><i><svg width="26" height="26" viewBox="400 420 1100 1100" aria-hidden="true"><path fill="#14233B" d="M1243,565 A505,505 0 1 0 1333,1277 L1248,1212 A357,357 0 1 1 1160,652 Z"/><path fill="none" stroke="#3468C6" stroke-width="134" stroke-linecap="round" stroke-linejoin="round" d="M779,985 L887,1092 L1388,567"/></svg></i>Certo</a>
+  <nav class="nav" aria-label="Principal">
+   <a href="#como">Cómo empezar</a><a href="#precios">Precios</a><a href="/app">Descargar app</a><a href="#ayuda">Ayuda</a><a class="in" href="/caja/">Ingresar</a>
+  </nav>
+  <div class="hr"><a class="min" href="/caja/">Ingresar</a><button class="hamb" id="abrir" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+ </div>
+</header>
+
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menú">
+ <div class="hb"><span class="logo">Certo</span><div class="hr"><a class="min" href="/caja/" style="display:inline-block">Ingresar</a><button class="hamb" id="cerrar" type="button" aria-label="Cerrar menú" style="display:grid"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
+ <ul>
+  <li><a href="#como">Cómo empezar</a></li><li><a href="#precios">Precios</a></li><li><a href="/app">Descargar app</a></li><li><a href="#ayuda">Ayuda</a></li>
+ </ul>
+ <p class="mw">¿Dudas? WhatsApp 980 664 297</p>
+</div>
+
+<main>
+<section class="dark hero" id="inicio">
+ <div class="wrap">
+  <div class="ht">
+   <h1>Si no apareció en Certo, no llegó.</h1>
+   <p class="lede">Certo lee los Yapes que llegan al celular de tu negocio y te los dice en voz alta. Solo necesitas ese celular. Si quieres, también los ves en la pantalla de tu caja y en tu propio celular, estés donde estés.</p>
+   <div class="ctas">
+    <a class="btn b1" href="/app"><svg width="22" height="22" viewBox="0 0 24 24" fill="#3468C6" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18a.38.38 0 0 0-.66-.38l-1.87 3.23A11.4 11.4 0 0 0 12 8.12c-1.79 0-3.47.38-4.91 1.03L5.22 5.92a.38.38 0 0 0-.66.38L6.4 9.48A10.9 10.9 0 0 0 1 18h22a10.9 10.9 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg><span class="two"><small>Gratis 15 días</small>Descargar para Android</span></a>
+    <a class="btn b3" href="#problema">Por qué Certo</a>
+   </div>
+  </div>
+
+  <div class="stage" aria-label="Simulación: un Yape llega al celular del negocio, luego a la pantalla de la caja y luego al iPhone del dueño">
+   <div class="st-box" id="stbox">
+    <div class="st-in" id="stin"><div class="rig" id="rig">
+     <div class="counter" aria-hidden="true"><div class="ctop"></div><div class="cfront"></div></div>
+     <div class="wire"></div>
+     <div class="spark" id="spark"></div>
+
+     <!-- Android del negocio -->
+     <div class="dev and rx" id="dA">
+      <div class="scr">
+       <span class="hole"></span>
+       <div class="sbar"><span class="hm">12:41</span><span class="ico"><i></i></span></div>
+       <div class="noti" id="noti"><span class="yi"></span><div><b>Yape</b><span id="notit">Valeria J. te envió un pago por S/ 20. El cód. de seguridad es: 482</span></div></div>
+       <div class="apph"><b>Certo</b><span><span class="dot"></span>Leyendo Yape</span></div>
+       <div class="tk" data-tk><div class="h"><span>Yape recibido</span><span class="num t-h" style="font-size:13px">12:16</span></div><span class="amt num"><small>S/</small><span class="t-m">25.00</span></span><div class="who t-n">Miguel S.</div><hr><div class="code"><span>Código de seguridad</span><span class="num t-c">731</span></div></div>
+       <div class="list"><h4><span>Pagos de hoy</span><span class="t-cnt">22 pagos</span></h4><div class="rows">
+        <div class="li"><div><span>Miguel S.</span><small>12:16</small></div><span class="num">S/ 25.00</span></div>
+        <div class="li"><div><span>Ana T.</span><small>11:47</small></div><span class="num">S/ 8.50</span></div>
+        <div class="li"><div><span>Rosa Q.</span><small>11:02</small></div><span class="num">S/ 12.00</span></div>
+       </div></div>
+      </div>
+      <div class="floor"></div>
+     </div>
+
+     <!-- Tele de la caja -->
+     <div class="dev tv" id="dT">
+      <div class="tvb"><div class="tvs">
+       <div class="tvh"><b><svg width="15" height="15" viewBox="400 420 1100 1100" aria-hidden="true"><path fill="#F1F3EE" d="M1243,565 A505,505 0 1 0 1333,1277 L1248,1212 A357,357 0 1 1 1160,652 Z"/><path fill="none" stroke="#5B8BE0" stroke-width="134" stroke-linecap="round" stroke-linejoin="round" d="M779,985 L887,1092 L1388,567"/></svg>Bodega San Martín</b><span><span class="dot"></span>Lector en línea</span></div>
+       <div class="tk" data-tk><div class="h"><span>Último Yape</span><span class="num t-h" style="font-size:13px">12:16</span></div><span class="amt num"><small>S/</small><span class="t-m">25.00</span></span><div class="who t-n">Miguel S.</div><hr><div class="code"><span>Código de seguridad</span><span class="num t-c">731</span></div></div>
+       <div class="tvr">
+        <div class="tot"><small>Hoy</small><span class="num t-tot">S/ 345.50</span><small class="t-cnt">22 pagos</small></div>
+        <div class="rows">
+         <div class="li"><div><span>Miguel S.</span><small>12:16</small></div><span class="num">S/ 25.00</span></div>
+         <div class="li"><div><span>Ana T.</span><small>11:47</small></div><span class="num">S/ 8.50</span></div>
+         <div class="li"><div><span>Rosa Q.</span><small>11:02</small></div><span class="num">S/ 12.00</span></div>
+        </div>
+       </div>
+      </div></div>
+      <div class="stand"></div>
+     </div>
+
+     <!-- iPhone del dueño -->
+     <div class="dev ips rx" id="dI">
+      <div class="scr">
+       <span class="isl"></span>
+       <div class="sbar"><span class="hm">12:41</span><span class="ico"><i></i></span></div>
+       <div class="apph"><b>Hoy <span class="num t-tot" style="font-size:16px">S/ 345.50</span></b><span><span class="dot"></span>En vivo</span></div>
+       <div class="tk" data-tk><div class="h"><span>Último Yape</span><span class="num t-h" style="font-size:13px">12:16</span></div><span class="amt num"><small>S/</small><span class="t-m">25.00</span></span><div class="who t-n">Miguel S.</div><hr><div class="code"><span>Código de seguridad</span><span class="num t-c">731</span></div></div>
+       <div class="list"><h4><span>Pagos de hoy</span><span class="t-cnt">22 pagos</span></h4><div class="rows">
+        <div class="li"><div><span>Miguel S.</span><small>12:16</small></div><span class="num">S/ 25.00</span></div>
+        <div class="li"><div><span>Ana T.</span><small>11:47</small></div><span class="num">S/ 8.50</span></div>
+       </div></div>
+       <div class="url">certo.7entregas.pe</div>
+      </div>
+      <div class="floor"></div>
+     </div>
+    </div></div>
+   </div>
+
+   <div class="labs" aria-live="polite">
+    <div class="l1" id="lA"><b>Celular del negocio</b><span>Lee el Yape</span></div>
+    <div class="l2" id="lT"><b>Pantalla de la caja</b><span>Lo ve el cajero</span></div>
+    <div class="l3" id="lI"><b>iPhone del dueño</b><span>Lo ves tú</span></div>
+   </div>
+   <p class="voz" id="voz"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5B8BE0" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg><span id="vozt">"Recibiste 20 soles de Valeria"</span></p>
+   <div class="simw">
+    <button class="btn b2" id="sim" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>Simular un Yape</button>
+    <p class="note">La pantalla de la caja y el celular del dueño son opcionales: Certo funciona solo con el celular del negocio.<br>Sube el volumen para oír la voz. Nombres y montos de ejemplo.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="problema">
+ <div class="wrap pg">
+  <div class="sh">
+   <h2>Una captura se puede editar. Lo que llega a tu celular, no.</h2>
+   <p class="lede">En hora punta nadie tiene tiempo de revisar el celular del negocio. Con Certo basta escuchar la voz o mirar la pantalla de la caja: si el pago no aparece, no llegó.</p>
+  </div>
+  <div class="pair">
+   <figure>
+    <div class="fake" aria-hidden="true">
+     <div class="chk"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div>
+     <small>¡Yapeaste!</small><span class="num">S/ 150</span><small>Hoy 7:12 p. m.</small>
+     <span class="stamp">Editada</span>
+    </div>
+    <figcaption><b>Lo que te enseña el cliente</b>Una captura de S/ 150.</figcaption>
+   </figure>
+   <figure>
+    <div class="cl" aria-hidden="true">
+     <h4><span>Certo, 7:12 p. m.</span><span>Últimos Yapes</span></h4>
+     <div class="li"><div><span>Luis P.</span><small>7:09 p. m.</small></div><span class="num">S/ 18.00</span></div>
+     <div class="li"><div><span>Carmen V.</span><small>7:03 p. m.</small></div><span class="num">S/ 42.50</span></div>
+     <div class="li"><div><span>Jorge R.</span><small>6:58 p. m.</small></div><span class="num">S/ 9.00</span></div>
+     <p class="none">No hay ningún Yape de S/ 150</p>
+    </div>
+    <figcaption><b>Lo que ve tu cajero en Certo</b>Ese pago nunca llegó.</figcaption>
+   </figure>
+  </div>
+ </div>
+</section>
+
+<section class="dark" id="dia">
+ <div class="wrap">
+  <div class="sh"><h2>Un día en tu negocio con Certo</h2><p class="lede">Lo que cambia desde que abres hasta que cierras la caja.</p></div>
+  <ol class="day">
+   <li><span class="hr2 num">7:00 a. m.</span><div><h3>Abres el negocio</h3><p>Prendes el celular donde te llegan los Yapes y Certo ya está leyendo. Si quieres, abres la caja también en la tele o en la laptop.</p></div>
+    <div class="dv"><p class="st2"><span><span class="dot"></span>Leyendo Yape</span><span><span class="dot"></span>En línea</span></p></div></li>
+   <li><span class="hr2 num">10:24 a. m.</span><div><h3>Llega un Yape y lo escuchas</h3><p>Certo lo dice en voz alta, aunque el celular esté bloqueado o en tu bolsillo. Nadie tiene que revisar nada.</p></div>
+    <div class="dv"><p class="q num">"Recibiste 20 soles de Valeria."</p><button class="btn b1" id="oir" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>Escuchar cómo suena</button></div></li>
+   <li><span class="hr2 num">3:40 p. m.</span><div><h3>Se va la señal o la batería</h3><p>Sin internet, el celular sigue leyendo y diciendo cada Yape, y todo se guarda cuando vuelve la señal. Si el celular se apaga, la caja te avisa al momento.</p></div>
+    <div class="dv"><div class="al2"><i></i><span><b>El lector no responde</b>Revisa el celular del Yape</span></div></div></li>
+   <li><span class="hr2 num">9:00 p. m.</span><div><h3>Cierras y la caja cuadra</h3><p>Certo suma los Yapes del día o del turno. Tú anotas el efectivo y listo, sin cuaderno. Los pagos quedan 2 meses y los bajas en Excel.</p></div>
+    <div class="dv"><div class="bol" aria-label="Ejemplo de cierre de caja">
+    <p class="bt">Cierre de caja</p>
+    <p class="bs">Bodega San Martín, turno mañana</p>
+    <div class="r"><span>Yapes (23)</span><span class="num">S/ 365.50</span></div>
+    <div class="r"><span>Efectivo contado</span><span class="num">S/ 210.00</span></div>
+    <div class="r t"><span>Total del turno</span><span class="num">S/ 575.50</span></div>
+   </div>
+   </div></li>
+  </ol>
+ </div>
+</section>
+
+<section id="como">
+ <div class="wrap">
+  <div class="sh"><h2>Empiezas en 5 minutos</h2><p class="lede">Solo necesitas el celular Android donde te llegan los Yapes (Android 8 o más nuevo). Nada más.</p></div>
+  <ol class="steps">
+   <li><span class="n">1</span><div class="vg" aria-hidden="true"><span class="ic"><svg width="24" height="24" viewBox="400 420 1100 1100" aria-hidden="true"><path fill="#14233B" d="M1243,565 A505,505 0 1 0 1333,1277 L1248,1212 A357,357 0 1 1 1160,652 Z"/><path fill="none" stroke="#3468C6" stroke-width="134" stroke-linecap="round" stroke-linejoin="round" d="M779,985 L887,1092 L1388,567"/></svg></span><span><b>Certo Lector</b><small>Para Android</small></span></div><h3>Descarga Certo en el celular del Yape</h3><p>El Android donde te llegan los Yapes del negocio. Te registras con tu correo.</p></li>
+   <li><span class="n">2</span><div class="vg" aria-hidden="true"><span><b>Acceso a notificaciones</b><small>Certo Lector</small></span><span class="sw"></span></div><h3>Dale permiso para leer las notificaciones</h3><p>Así Certo ve el aviso oficial de Yape apenas llega, aunque el celular esté bloqueado.</p></li>
+   <li><span class="n">3</span><div class="vg" aria-hidden="true"><span class="url"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#566579" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>certo.7entregas.pe/caja</span></div><h3>Si quieres, mira la caja en otra pantalla</h3><p>En una tele, una laptop, una tablet o tu iPhone: entras a certo.7entregas.pe con tu correo. Hasta 5 pantallas por cuenta, sin instalar nada.</p></li>
+  </ol>
+ </div>
+</section>
+
+<section class="dark" id="precios">
+ <div class="wrap price">
+  <div class="sh">
+   <h2>Pruébalo 15 días gratis</h2>
+   <p class="lede">Sin tarjeta. Si no te convence, no pagas nada.</p>
+   <p class="cmp1">Un solo Yape falso de <b>S/ 50</b> te cuesta más que <b>3 meses de Certo</b>.</p>
+  </div>
+  <div class="tarifa">
+   <p class="tt">Después de la prueba eliges por cuánto tiempo pagar. Todos los planes incluyen lo mismo.</p>
+   <div class="tr"><div><b>Mensual</b><small>Sin plazo fijo</small></div><span class="num">S/ 14.90</span></div>
+   <div class="tr"><div><b>3 meses</b><small>S/ 11.63 al mes</small><em>Ahorras S/ 9.80</em></div><span class="num">S/ 34.90</span></div>
+   <div class="tr"><div><b>6 meses</b><small>S/ 10.82 al mes</small><em>Ahorras S/ 24.50</em></div><span class="num">S/ 64.90</span></div>
+   <div class="tr best"><div><b>1 año</b><small>S/ 9.99 al mes, el que más conviene</small><em>Ahorras S/ 58.90</em></div><span class="num">S/ 119.90</span></div>
+   <p class="inc">Incluye voz con cada Yape, hasta 5 pantallas (tele, laptop, tablet o celular), cierre de caja por día o por turnos, historial de 2 meses con Excel y ayuda por WhatsApp desde Perú.</p>
+   <a class="btn b1" href="/app">Empezar los 15 días gratis</a>
+  </div>
+ </div>
+</section>
+
+<section id="ayuda">
+ <div class="wrap help">
+  <div class="sh">
+   <h2>Preguntas frecuentes</h2>
+   <p class="lede">¿Tienes otra duda? Te respondemos por WhatsApp, desde Perú.</p>
+   <a class="btn b2 wa" href="https://wa.me/51980664297"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.8-.1 1.4z"/></svg>Escríbenos por WhatsApp</a>
+  </div>
+  <div>
+   <details><summary>¿Cómo me protege de las capturas falsas?</summary><p>Certo no mira capturas: lee el aviso oficial de Yape en el celular del negocio. Si el cliente te enseña un pago que no aparece en Certo, ese pago no llegó.</p></details>
+   <details><summary>¿Necesito una tele o una computadora?</summary><p>No. Certo funciona solo con el celular donde te llegan los Yapes: los lee y te los dice en voz alta. Si quieres, puedes ver la caja en hasta 5 pantallas: tele, laptop, tablet o celular.</p></details>
+   <details><summary>¿Funciona en iPhone?</summary><p>La app que lee los Yapes es para Android, porque el iPhone no deja leer avisos de otras apps. La caja sí abre en iPhone, en cualquier navegador.</p></details>
+   <details><summary>¿Qué pasa si se va el internet?</summary><p>El celular del Yape sigue leyendo y diciendo cada pago. Cuando vuelve la señal, los pagos se guardan solos y la caja se pone al día.</p></details>
+   <details><summary>¿Quién puede ver mis pagos?</summary><p>Solo tu negocio. Ni el equipo de soporte de Certo ve montos ni nombres de quien te paga. Lo explicamos en la política de privacidad.</p></details>
+   <details><summary>Me sale "Ajustes restringidos"</summary><p>Pasa porque la app no viene de la tienda. Ve a Ajustes, Aplicaciones, Certo Lector, toca los tres puntos de arriba y elige "Permitir ajustes restringidos".</p></details>
+   <details><summary>¿Cómo pago cuando terminen los 15 días?</summary><p>Te escribimos antes de que termine la prueba. Eliges tu plan: mensual S/ 14.90, 3 meses S/ 34.90, 6 meses S/ 64.90 o un año S/ 119.90. Todos incluyen lo mismo.</p></details>
+  </div>
+ </div>
+ <div class="wrap fin">
+  <h2>Instálalo hoy. Los primeros 15 días no pagas nada.</h2>
+  <div class="ctas"><a class="btn b2" href="/app">Descargar para Android</a><a class="btn b4" href="/caja/">Ingresar</a></div>
+ </div>
+</section>
+</main>
+
+<footer>
+ <div class="wrap">
+  <div class="fg">
+   <a class="logo" href="#inicio" style="color:#fff">Certo</a>
+   <div class="fl"><a href="/caja/">Ingresar</a><a href="/privacidad/">Privacidad y términos</a><a href="https://wa.me/51980664297">WhatsApp 980 664 297</a><a href="mailto:certo.soporte@gmail.com">certo.soporte@gmail.com</a></div>
+  </div>
+  <p class="legal">Certo es un servicio independiente. Yape y las demás marcas mencionadas pertenecen a sus respectivos dueños. Hecho en Perú.</p>
+ </div>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const menu=$('menu'),ab=$('abrir');
+const abrir=on=>{menu.classList.toggle('on',on);ab.setAttribute('aria-expanded',on);document.body.style.overflow=on?'hidden':''};
+ab.onclick=()=>abrir(true);$('cerrar').onclick=()=>abrir(false);
+menu.querySelectorAll('a').forEach(a=>a.onclick=()=>abrir(false));
+addEventListener('keydown',e=>{if(e.key==='Escape')abrir(false)});
+
+/* escala del escenario */
+const box=$('stbox'),stin=$('stin');
+const ajustar=()=>{const k=box.clientWidth/1040;stin.style.transform='scale('+k+')';box.style.height=(560*k)+'px'};
+new ResizeObserver(ajustar).observe(box);ajustar();
+const rig=$('rig'),hero=$('inicio');
+let tx=0,ty=0,cx=0,cy=0,anim=0;
+const mover=()=>{cx+=(tx-cx)*.08;cy+=(ty-cy)*.08;rig.style.setProperty('--rx',cx.toFixed(2)+'deg');rig.style.setProperty('--ry',cy.toFixed(2)+'deg');anim=(Math.abs(tx-cx)+Math.abs(ty-cy)>.01)?requestAnimationFrame(mover):0};
+const pedir=()=>{if(!anim)anim=requestAnimationFrame(mover)};
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ if(matchMedia('(hover: hover) and (pointer: fine)').matches){
+  hero.addEventListener('pointermove',e=>{const b=box.getBoundingClientRect();ty=((e.clientX-b.left)/b.width-.5)*12;tx=-((e.clientY-b.top)/b.height-.5)*7;pedir()});
+  hero.addEventListener('pointerleave',()=>{tx=0;ty=0;pedir()});
+ }else{
+  const sc=()=>{const b=box.getBoundingClientRect(),c=(b.top+b.height/2)/innerHeight-.5;tx=Math.max(-8,Math.min(8,c*14));ty=Math.max(-6,Math.min(6,-c*8));pedir()};
+  addEventListener('scroll',sc,{passive:true});sc();
+ }
+}
+
+const hm=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const reloj=()=>document.querySelectorAll('.hm').forEach(e=>e.textContent=hm());
+reloj();setInterval(reloj,20000);
+
+const pagos=[['Valeria J.','Valeria',20,'482'],['Jorge R.','Jorge',35.5,'917'],['Lucía M.','Lucía',12,'305'],['Carlos D.','Carlos',8.5,'664'],['Rosa Q.','Rosa',45,'228']];
+let i=0,cnt=22,tot=345.5,timers=[];
+let ac;
+const chime=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const now=ac.currentTime;[[880,0],[1318.5,.14]].forEach(([f,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,now+d);g.gain.linearRampToValueAtTime(.18,now+d+.02);g.gain.exponentialRampToValueAtTime(.001,now+d+.6);o.connect(g).connect(ac.destination);o.start(now+d);o.stop(now+d+.65)})}catch(e){}};
+const decir=t=>{try{if(!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-PE';const v=speechSynthesis.getVoices().find(v=>/^es/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}};
+const soles=m=>{const s=Math.floor(m),c=Math.round((m-s)*100);return s+(s===1?' sol':' soles')+(c?' con '+c:'')};
+const plata=m=>'S/ '+m.toFixed(2);
+const fila=(nom,h,m)=>{const r=document.createElement('div');r.className='li new';r.innerHTML='<div><span></span><small></small></div><span class="num"></span>';r.querySelector('span').textContent=nom;r.querySelector('small').textContent=h;r.querySelector('.num').textContent=plata(m);return r};
+const reducido=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* pone el pago en un aparato */
+const llega=(dev,lab,p)=>{
+ const [nom,,m,cod,h]=p;
+ dev.querySelectorAll('[data-tk]').forEach(tk=>{
+  tk.querySelector('.t-m').textContent=m.toFixed(2);tk.querySelector('.t-n').textContent=nom;tk.querySelector('.t-c').textContent=cod;tk.querySelector('.t-h').textContent=h;
+  tk.classList.remove('in');void tk.offsetWidth;tk.classList.add('in')});
+ dev.querySelectorAll('.t-cnt').forEach(e=>e.textContent=cnt+' pagos');
+ dev.querySelectorAll('.t-tot').forEach(e=>e.textContent=plata(tot));
+ dev.querySelectorAll('.rows').forEach(rows=>{const n=rows.children.length;rows.prepend(fila(nom,h,m));while(rows.children.length>n)rows.lastElementChild.remove()});
+ dev.classList.add('got');lab.classList.add('ok');
+ timers.push(setTimeout(()=>dev.classList.remove('got'),1400));
+};
+
+const dA=$('dA'),dT=$('dT'),dI=$('dI'),lA=$('lA'),lT=$('lT'),lI=$('lI');
+const T=(ms,f)=>timers.push(setTimeout(f,ms));
+const simular=(conSonido)=>{
+ timers.forEach(clearTimeout);timers=[];
+ const [nom,pila,m,cod]=pagos[i++%pagos.length],h=hm(),p=[nom,pila,m,cod,h];
+ cnt++;tot+=m;
+ [lA,lT,lI].forEach(l=>l.classList.remove('ok'));
+ $('voz').classList.remove('on');
+ const noti=$('noti');
+ $('notit').textContent=nom+' te envió un pago por S/ '+(m%1?m.toFixed(2):m)+'. El cód. de seguridad es: '+cod;
+ noti.classList.add('on');
+ T(350,()=>{llega(dA,lA,p);if(conSonido)chime()});
+ const frase='Recibiste '+soles(m)+' de '+pila;
+ T(650,()=>{$('vozt').textContent='"'+frase+'"';$('voz').classList.add('on');if(conSonido)decir(frase)});
+ /* chispa de izquierda a derecha */
+ if(!reducido)T(380,()=>$('spark').animate([
+   {left:'100px',opacity:0},{left:'140px',opacity:1,offset:.08},{left:'510px',opacity:1,offset:.6},{left:'930px',opacity:1,offset:.94},{left:'950px',opacity:0}
+  ],{duration:820,easing:'cubic-bezier(.45,0,.55,1)'}));
+ T(850,()=>llega(dT,lT,p));
+ T(1150,()=>llega(dI,lI,p));
+ T(2600,()=>noti.classList.remove('on'));
+ T(5200,()=>$('voz').classList.remove('on'));
+};
+$('sim').onclick=()=>simular(true);
+$('oir').onclick=()=>decir('Recibiste 20 soles de Valeria');
+/* una sola vez, sin sonido, cuando se ve el escenario */
+const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){io.disconnect();setTimeout(()=>simular(false),700)}},{threshold:.5});
+io.observe(box);
+}
+</script>
+</body>
 </html>
