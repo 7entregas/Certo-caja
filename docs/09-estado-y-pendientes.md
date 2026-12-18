@@ -16,7 +16,7 @@
    - 18/12: **revisión de seguridad** antes del lanzamiento oficial (06/01/2027). Detalle en el PDF privado del autor (no va al repo hasta corregir). Hecho el 18/12: verificación en dos pasos de la Consola (Google Authenticator, la base de datos exige `aal2`, migración 016, aplicada y probada el 18/12: sin código rechaza, con código responde, otra cuenta no entra), cierre automático a los 30 min sin uso, librerías propias en `/lib/` (ya no se descargan de jsdelivr) y reglas de protección (CSP y no dejar meter la página en otra) en caja y Consola. ⏳ Autor: verificación en dos pasos en Gmail de Certo, Supabase y cuenta del dominio. ⏳ Hasta el 31/12: migración de permisos sobrantes y rango de montos del lector. ⏳ Hasta el 06/01: registro abierto con correo confirmado, anti-robots (Cloudflare Turnstile) y contraseña mínima en el servidor; próxima app solo confía en certo.7entregas.pe.
    - 18/12: **Google**: mapa del sitio (`sitemap.xml`), `robots.txt`, ficha de datos (Organization, WebSite, SoftwareApplication con los 4 planes, FAQPage), dirección canónica, descripción corregida e imagen para compartir (`compartir.jpg`, 1200×630). La caja y la Consola llevan `noindex`. ⏳ Autor: registrar en Google Search Console (etiqueta de verificación) y mandar el mapa del sitio. ⏳ Guía "Cómo saber si un Yape es falso" (hasta el 31/12). ⏳ Perfil de empresa en Google, Bing y redes.
    - 18/12: **pilotos**: faltan 4 cuentas por activar. Mensajes de invitación listos como respuestas rápidas de WhatsApp Business (ver `07-operacion.md`, "Invitar pilotos por WhatsApp"). ⏳ Decidir si hay premio para los pilotos (por ejemplo, el primer mes gratis).
-   - ⏳ **Contraseña del administrador**: el autor no la encuentra (solo estaba en su PDF del 13/12; Supabase guarda solo la versión cifrada). Propuesta pendiente de aprobar: pantalla "Crea tu contraseña nueva" en la caja (enlace al correo), útil también para los clientes. Hasta entonces no se puede activar Google Authenticator en la Consola.
+   - ✅ 18/12: el autor entró a la Consola con la cuenta administrador y activó Google Authenticator (factor verificado). ⏳ Pantalla "Crea tu contraseña nueva" para clientes (propuesta, sin aprobar).
    - ⏳ **Límite de 5 pantallas por cuenta**: construir. Acordado 18/12: el celular lector no cuenta; en la sexta, mostrar la lista para que el dueño cierre una. Construir después de publicar la página (requiere migración nueva).
 7. **Plan gratis** (después del piloto): ver `01-producto.md`, "Plan gratis". Proponer con diagrama antes de construir.
 
@@ -55,7 +55,7 @@
 | App lector | ✅ v11 (17/12): logo de Certo en el ícono y la notificación. v10 (16/12): el mismo celular recupera su lugar de lector. v9 (1.0.9) publicada el 15/12: llave propia del lector (v8), "¿Este celular recibe los Yapes?", un lector por cuenta, colores grafito. ✅ Instalada en el Redmi 13C (15/12) |
 | Descarga de la app | ✅ https://certo.7entregas.pe/app |
 | Dirección propia | ✅ certo.7entregas.pe con HTTPS; Supabase Auth apunta a `/caja/` |
-| Panel de soporte | ✅ Base (migración 009) y cuenta administrador creada (contraseña solo en el PDF del autor). Desde el 18/12 vive en /consola/ (Consola Certo, se entra por el ingreso único; `soporte.html` lleva ahí); desde el 17/12 muestra Yapes de hoy, 7 días y desde el inicio (migración 015); ⏳ el rediseño de la Consola (prototipo aprobado) falta. ⏳ Probar el ingreso de la cuenta administrador |
+| Panel de soporte | ✅ Base (migración 009) y cuenta administrador creada (contraseña solo en el PDF del autor). Desde el 18/12 vive en /consola/ (Consola Certo, se entra por el ingreso único; `soporte.html` lleva ahí); desde el 17/12 muestra Yapes de hoy, 7 días y desde el inicio (migración 015); ✅ 18/12: rediseño aprobado y publicado (frase del día arriba, "Atiende primero" con qué hacer, "Funcionando" en una línea por negocio, ficha al lado en computadora). ✅ Ingreso de la cuenta administrador probado por el autor |
 | Pruebas reales | ✅ Yape real en Galaxy A51 (8–9/12, versiones anteriores). ✅ Bolsillo toda la noche en el Redmi (abajo). ⏳ Yape real con la v7: el Redmi no tiene Yape, se probará con el primer piloto |
 | Firma fija | ✅ Desde v3 |
 
@@ -85,7 +85,6 @@
 |---|---|
 | Interruptores del dueño | "Mostrar Historial / Caja del día en otras pantallas" (Sí/No) desde su celular; si dice No, ninguna otra pantalla lo ve. Solo caja web + base de datos, sin otra versión de la app |
 | Boleta de cierre para imprimir (idea F) | Ticket completo, para guardar en PDF o imprimir |
-| Consola Certo real | Rediseño de /consola/ con el prototipo aprobado, conectado a `resumen_soporte` |
 | Página pública en la raíz | Hoy la raíz solo lleva a la caja |
 
 ## Pruebas del lector (historial)

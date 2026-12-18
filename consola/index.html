@@ -6,14 +6,14 @@
 <script>/* Nadie puede meter esta página dentro de otra para engañar al usuario. */if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location.replace(window.self.location.href)}catch(e){}}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#EDF1F5">
+<meta name="theme-color" content="#0F1B2E">
 <link rel="icon" href="/icono.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icono-180.png">
 <title>Consola Certo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@600;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#EDF1F5;--ink:#13233A;--soft:#53637A;--line:#CBD4DF;--card:#FFFFFF;--paper:#F1F3EE;--ok:#1E8A4C;--amb:#A86A00;--bad:#BF2530;--mark:#2F5FB3;--sys:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--cond:"Sofia Sans Extra Condensed",var(--sys);--ease-out:cubic-bezier(.23,1,.32,1);--ease-drawer:cubic-bezier(.32,.72,0,1);color-scheme:light}
+:root{--bg:#EDF1F5;--ink:#13233A;--soft:#53637A;--line:#CBD4DF;--card:#FFFFFF;--paper:#F1F3EE;--ok:#1E8A4C;--amb:#A86A00;--bad:#BF2530;--mark:#2F5FB3;--navy:#0F1B2E;--sys:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--cond:"Sofia Sans Extra Condensed",var(--sys);--ease-out:cubic-bezier(.23,1,.32,1);--ease-drawer:cubic-bezier(.32,.72,0,1);color-scheme:light}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{margin:0}
@@ -48,35 +48,52 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--mark);outline-o
 .cta[disabled]{opacity:.6}
 .err{color:var(--bad);font-size:15px;margin-top:12px;min-height:1.4em}
 .salir2{display:block;margin:14px auto 0;color:var(--soft);font-size:15px;padding:8px}
-/* Encabezado */
+/* Panel: franja azul con el parte del día */
+.band{background:var(--navy);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 0 26px}
+.band .in{max-width:1180px;margin:0 auto;padding:0 18px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.top .act{display:flex;gap:6px}
-.lnk{font-size:14px;color:var(--soft);padding:8px 10px;border-radius:10px}
-.lnk:active{background:#fff}
-.sum{margin:22px 0 6px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
-.sum .big{font-family:var(--cond);font-weight:800;font-size:64px;line-height:.9;letter-spacing:-.01em}
-.sum .lbl{color:var(--soft)}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 18px}
-.chip{display:inline-flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px}
-.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.top .mark{color:#fff}.top .mark svg{color:#7FA6EA}
+.top .act{display:flex;gap:4px}
+.lnk{font-size:14px;color:#AFC0D6;padding:8px 10px;border-radius:10px}
+.lnk:active{background:rgba(255,255,255,.08)}
+.titular{font-family:var(--cond);font-weight:800;font-size:44px;line-height:.98;letter-spacing:-.005em;margin:26px 0 10px;max-width:16ch;text-wrap:balance}
+.titular.bad{color:#FF8A80}.titular.amb{color:#F6C35B}.titular.ok{color:#6FDDA0}
+.resumen{color:#C9D5E4;margin:0;font-size:16px}
+.resumen b{color:#fff;font-weight:600}
+.upd{font-size:13px;color:#8EA1BA;margin-top:4px}
+/* Cuerpo */
+.cuerpo{max-width:1180px;margin:0 auto;padding:6px 18px calc(env(safe-area-inset-bottom) + 40px)}
+.grupo h2{font-size:15px;font-weight:600;color:var(--soft);margin:24px 0 10px;display:flex;align-items:baseline;gap:8px}
+.grupo h2 .num{font-weight:400}
 .dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--soft)}
 .dot.ok{background:var(--ok)}.dot.amb{background:var(--amb)}.dot.bad{background:var(--bad)}
-.upd{font-size:13px;color:var(--soft);margin-bottom:10px}
-/* Lista */
-.list{display:grid;gap:10px}
-.row{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;position:relative}
-.row.bad{border-left:4px solid var(--bad)}.row.amb{border-left:4px solid var(--amb)}.row.ok{border-left:4px solid var(--ok)}
-.r1{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
-.r1 b{font-weight:500;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.r1 .n{font-family:var(--cond);font-weight:800;font-size:28px;line-height:1;white-space:nowrap}
-.r1 .n small{font-family:var(--sys);font-weight:400;font-size:13px;color:var(--soft);margin-left:4px}
-.st{display:flex;align-items:center;gap:7px;font-size:15px;margin-top:4px}
-.ok .st{color:var(--ok)}.amb .st{color:var(--amb)}.bad .st{color:var(--bad)}
-.meta{color:var(--soft);font-size:14px;margin-top:4px}
-.probs{margin:8px 0 0;padding:0;list-style:none;font-size:14px}
-.probs li{display:flex;gap:7px;align-items:baseline;margin-top:3px}
-.probs li .dot{transform:translateY(-1px)}
-.empty{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:22px;color:var(--soft);text-align:center}
+/* Atiende primero: lo que hay que hacer va primero */
+.aten{display:grid;gap:10px}
+.caso{display:block;width:100%;text-align:left;background:var(--card);border-radius:16px;padding:16px 16px 14px;box-shadow:0 1px 0 var(--line)}
+.caso .r1{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.caso b{font-weight:600;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sello{font-size:13px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.sello.bad{background:#FBE3E4;color:var(--bad)}.sello.amb{background:#FBEFD6;color:#8A5600}
+.caso .st{font-size:15px;margin-top:3px;color:var(--soft)}
+.hacer{margin-top:12px;padding:11px 13px;border-radius:12px;background:var(--bg);font-size:15px;line-height:1.4}
+.hacer strong{display:block;font-weight:600;margin-bottom:2px}
+.mas{font-size:14px;color:var(--mark);margin-top:9px}
+/* Funcionando: libro de caja, una línea por negocio */
+.libro{background:var(--card);border-radius:16px;padding:0 16px;box-shadow:0 1px 0 var(--line)}
+.fila{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;text-align:left;padding:13px 0;border-bottom:1px solid #E4E9EF;align-items:center}
+.fila:last-child{border:0}
+.fila b{font-weight:500;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fila .meta{grid-column:1;font-size:14px;color:var(--soft);display:flex;align-items:center;gap:7px}
+.fila .n{grid-row:1/span 2;grid-column:2;text-align:right;font-family:var(--cond);font-weight:800;font-size:30px;line-height:1}
+.fila .n small{display:block;font-family:var(--sys);font-weight:400;font-size:12px;color:var(--soft);margin-top:3px}
+.caso.sel,.fila.sel{outline:2px solid var(--mark);outline-offset:2px}
+.fila.sel{outline-offset:-2px;border-radius:10px}
+.vacio{background:var(--card);border-radius:16px;padding:20px;color:var(--soft)}
+@media (min-width:1000px){
+  .titular{font-size:60px;max-width:22ch}
+  .cuerpo{display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:28px;align-items:start}
+  .detalle-hueco{position:sticky;top:20px;margin-top:24px}
+}
 /* Ficha */
 .veil{position:fixed;inset:0;background:rgba(19,35,58,.38);opacity:0;pointer-events:none;transition:opacity 260ms ease;z-index:10}
 .veil.on{opacity:1;pointer-events:auto}
@@ -98,6 +115,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--mark);outline-o
 .btn.alt{background:#fff;color:var(--ink);border:1px solid var(--line)}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translate(-50%,20px);opacity:0;background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;transition:opacity 200ms ease,transform 200ms var(--ease-out);z-index:20;pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+@media (min-width:1000px){
+  .veil{display:none}
+  .sheet{position:static;transform:none;max-width:none;max-height:none;margin:0;border-radius:18px;padding:22px 22px 20px;transition:none;background:var(--card)}
+  .sheet .grab,.sheet [data-close]{display:none}
+  .sheet .kv,.sheet .todo{background:var(--bg)}
+  .sheet .kv div{border-color:#DCE3EC}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 </style>
 </head>
@@ -133,15 +157,23 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--mark);outline-o
   </form>
 </section>
 
-<main class="wrap" id="vPanel" hidden>
-  <div class="top">
-    <div class="mark"><svg><use href="#certo"/></svg>Consola Certo</div>
-    <div class="act"><button class="lnk" id="bRef" type="button">Actualizar</button><button class="lnk" id="bOut" type="button">Salir</button></div>
+<main id="vPanel" hidden>
+  <header class="band"><div class="in">
+    <div class="top">
+      <div class="mark"><svg><use href="#certo"/></svg>Consola Certo</div>
+      <div class="act"><button class="lnk" id="bRef" type="button">Actualizar</button><button class="lnk" id="bOut" type="button">Salir</button></div>
+    </div>
+    <h1 class="titular" id="titular"></h1>
+    <p class="resumen" id="resumen"></p>
+    <div class="upd" id="upd"></div>
+  </div></header>
+  <div class="cuerpo">
+    <div>
+      <section class="grupo" id="gAten"><h2>Atiende primero <span class="num" id="nAten"></span></h2><div class="aten" id="aten"></div></section>
+      <section class="grupo" id="gBien"><h2>Funcionando <span class="num" id="nBien"></span></h2><div class="libro" id="libro"></div></section>
+    </div>
+    <div class="detalle-hueco" id="hueco"></div>
   </div>
-  <div class="sum"><span class="big num" id="sTot">0</span><span class="lbl" id="sLbl">negocios</span></div>
-  <div class="chips" id="chips" role="group" aria-label="Filtrar"></div>
-  <div class="upd" id="upd"></div>
-  <div class="list" id="list"></div>
 </main>
 
 <div class="veil" id="veil"></div>
@@ -156,7 +188,7 @@ const SUPABASE_KEY='sb_publishable_y9kmFjVGa6UG6anVB0RaIA_UHjAxtHp';
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let datos=[],filtro='todos',abierto=null,timer=null;
+let datos=[],abierto=null,timer=null;
 
 /* ---------- Tiempo ---------- */
 const MIN=60e3,HORA=3600e3,DIA=86400e3;
@@ -194,30 +226,45 @@ function diagnostico(n,ultima){
 }
 
 /* ---------- Pintar ---------- */
+const ancho=matchMedia('(min-width:1000px)');
 function pintar(){
   const ultima=Math.max(0,...datos.map(n=>build((n.lector_info||{}).version)));
   const filas=datos.map(n=>({n,d:diagnostico(n,ultima)}));
   const peso={bad:0,amb:1,ok:2};
   filas.sort((a,b)=>peso[a.d.nivel]-peso[b.d.nivel]||String(a.n.nombre).localeCompare(b.n.nombre));
   const c={ok:0,amb:0,bad:0};filas.forEach(f=>c[f.d.nivel]++);
-  $('sTot').textContent=datos.length;
-  $('sLbl').textContent=datos.length===1?'negocio':'negocios';
-  const ch=[['todos','Todos',datos.length,''],['bad','Urgente',c.bad,'bad'],['amb','Revisar',c.amb,'amb'],['ok','Bien',c.ok,'ok']];
-  $('chips').innerHTML=ch.map(([k,t,v,cl])=>`<button type="button" class="chip ${cl}" data-f="${k}" aria-pressed="${filtro===k}">${cl?`<span class="dot ${cl}"></span>`:''}${t} <span class="num">${v}</span></button>`).join('');
-  const vis=filas.filter(f=>filtro==='todos'||f.d.nivel===filtro);
-  $('list').innerHTML=vis.length?vis.map(({n,d})=>{
-    const i=n.lector_info||{};
-    const meta=[i.modelo,i.version&&('v'+i.version.replace(/^1\.0\./,'')),i.modo&&(i.modo==='mostrador'?'Mostrador':'Bolsillo')].filter(Boolean).join(' · ')||'Sin datos del celular todavía';
-    const lp=d.probs.filter(p=>!p.senal);const pr=lp.slice(0,2).map(p=>`<li><span class="dot ${p[0]}"></span>${esc(p[1])}</li>`).join('')+(lp.length>2?`<li style="color:var(--soft)">y ${lp.length-2} más</li>`:'');
-    return `<button type="button" class="row ${d.nivel}" data-id="${esc(n.negocio_id)}">
-      <div class="r1"><b>${esc(n.nombre)}</b><span class="n num">${n.pagos_hoy}<small>${n.pagos_hoy===1?'Yape hoy':'Yapes hoy'}</small></span></div>
-      <div class="meta">${n.yapes_7d??0} en 7 días · ${n.yapes_total??0} desde el inicio</div>
-      <div class="st"><span class="dot ${d.nivel}"></span>${esc(d.linea)}</div>
-      <div class="meta">${esc(meta)}</div>${pr?`<ul class="probs">${pr}</ul>`:''}</button>`}).join('')
-    :`<div class="empty">${datos.length?'Nada en este grupo.':'Aún no hay negocios.'}</div>`;
-  $('upd').textContent='Actualizado a las '+hora(new Date())+'. Se actualiza solo cada minuto';
+  const hoy=datos.reduce((s,n)=>s+(+n.pagos_hoy||0),0);
+  const pl=(v,u,p)=>v+' '+(v===1?u:p);
+  // El parte del día: una frase que dice si hay que hacer algo
+  const t=$('titular');
+  if(!datos.length){t.className='titular';t.textContent='Aún no hay negocios.'}
+  else if(c.bad){t.className='titular bad';t.textContent=c.bad===1?'1 negocio te necesita ahora.':c.bad+' negocios te necesitan ahora.'}
+  else if(c.amb){t.className='titular amb';t.textContent=c.amb===1?'1 negocio para revisar hoy.':c.amb+' negocios para revisar hoy.'}
+  else{t.className='titular ok';t.textContent=datos.length===1?'El negocio está leyendo Yape.':'Los '+datos.length+' negocios están leyendo Yape.'}
+  $('resumen').innerHTML=datos.length?`<b class="num">${pl(datos.length,'negocio','negocios')}</b> y <b class="num">${pl(hoy,'Yape leído','Yapes leídos')}</b> hoy.`:'';
+  $('upd').textContent='Actualizado a las '+hora(new Date())+'. Se actualiza solo cada minuto.';
+  const aten=filas.filter(f=>f.d.nivel!=='ok'),bien=filas.filter(f=>f.d.nivel==='ok');
+  $('gAten').hidden=!aten.length;$('nAten').textContent=aten.length;
+  $('aten').innerHTML=aten.map(({n,d})=>{
+    const p=d.probs[0]||['amb','Revisar',''],mas=d.probs.length-1;
+    return `<button type="button" class="caso${ancho.matches&&abierto===n.negocio_id?' sel':''}" data-id="${esc(n.negocio_id)}">
+      <div class="r1"><b>${esc(n.nombre)}</b><span class="sello ${d.nivel}">${d.nivel==='bad'?'Urgente':'Revisar'}</span></div>
+      <div class="st">${esc(d.linea)}</div>
+      <div class="hacer"><strong>${esc(p[1])}</strong>${esc(p[2])}</div>
+      <div class="mas">${mas>0?'Ver '+pl(mas,'cosa más','cosas más'):'Ver ficha'}</div></button>`}).join('');
+  $('gBien').hidden=!bien.length&&!!aten.length;$('nBien').textContent=bien.length;
+  $('libro').innerHTML=bien.length?bien.map(({n,d})=>{const i=n.lector_info||{};
+    const meta=[d.linea.replace('Leyendo Yape · señal ','Señal '),i.modelo].filter(Boolean).join(', ');
+    return `<button type="button" class="fila${ancho.matches&&abierto===n.negocio_id?' sel':''}" data-id="${esc(n.negocio_id)}"><b>${esc(n.nombre)}</b>
+      <span class="n num">${n.pagos_hoy}<small>${n.pagos_hoy===1?'Yape hoy':'Yapes hoy'}</small></span>
+      <span class="meta"><span class="dot ok"></span>${esc(meta)}</span></button>`}).join('')
+    :`<div class="vacio">${datos.length?'Ningún negocio está funcionando bien ahora mismo.':'Cuando crees la primera cuenta, aparecerá aquí.'}</div>`;
+  // En computadora la ficha se ve al lado, siempre abierta
+  if(ancho.matches&&!abierto&&filas.length)abierto=filas[0].n.negocio_id;
   if(abierto)ficha(abierto,true);
 }
+function colocar(){const s=$('sheet');if(ancho.matches){$('hueco').appendChild(s);s.classList.add('on')}else{document.body.appendChild(s);if(!abierto)s.classList.remove('on')}}
+ancho.addEventListener('change',()=>{colocar();pintar()});
 
 function ficha(id,refresco){
   const n=datos.find(x=>x.negocio_id===id);if(!n)return cerrar();
@@ -234,9 +281,9 @@ function ficha(id,refresco){
     <div class="sec">Celular</div>${kv([['Modelo',i.modelo||'—'],['Android',i.android||'—'],['Versión de Certo',i.version||'—'],['Lugar',i.modo==='mostrador'?'Mostrador':i.modo?'Bolsillo':'—'],['Batería',i.bateria!=null?i.bateria+'%'+(i.cargando?' (cargando)':''):'—'],['Leer notificaciones',si(i.permiso_lectura)],['Sin ahorro de batería',si(i.sin_ahorro_bateria)],['Alarmas',si(i.alarmas_exactas)],['Yape instalado',si(i.yape_instalado)],['Último Yape leído',fecha(i.ultimo_leido)],['Ficha recibida',fecha(i.recibido)]])}
     <div class="sec">Cuenta</div>${kv([['Cliente desde',fecha(n.creado_en)],['Último ingreso',fecha(n.ultimo_ingreso)],['Cierre',n.modo_cierre||'—'],['Caja configurada',si(n.configurado)]])}
     <div class="btns"><button type="button" class="btn" data-copy="${esc(n.correo||'')}">Copiar correo</button><button type="button" class="btn alt" data-close>Cerrar</button></div>`;
-  if(!refresco){$('veil').classList.add('on');$('sheet').classList.add('on');$('sheet').scrollTop=0}
+  if(!refresco&&!ancho.matches){$('veil').classList.add('on');$('sheet').classList.add('on');$('sheet').scrollTop=0}
 }
-function cerrar(){abierto=null;$('veil').classList.remove('on');$('sheet').classList.remove('on')}
+function cerrar(){if(ancho.matches)return;abierto=null;$('veil').classList.remove('on');$('sheet').classList.remove('on')}
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800)}
 
 /* ---------- Datos ---------- */
@@ -253,8 +300,8 @@ function ver(v){$('vPanel').hidden=v!=='panel';$('vDos').hidden=v!=='dos';if(v==
 
 $('bOut').onclick=salir;
 $('bRef').onclick=()=>{cargar();toast('Actualizado')};
-$('chips').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;filtro=b.dataset.f;pintar()});
-$('list').addEventListener('click',e=>{const r=e.target.closest('[data-id]');if(r)ficha(r.dataset.id)});
+$('vPanel').addEventListener('click',e=>{const r=e.target.closest('[data-id]');if(r){ficha(r.dataset.id);if(ancho.matches)pintar()}});
+colocar();
 $('veil').onclick=cerrar;
 $('fBody').addEventListener('click',async e=>{
   if(e.target.closest('[data-close]'))return cerrar();
