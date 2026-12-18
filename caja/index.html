@@ -1098,6 +1098,9 @@ async function start(){const {data:{session}}=await sb.auth.getSession();if(!ses
  let {data,error}=await sb.from('negocios').select('id,nombre,tema,modo_cierre,cajeros,configurado,modo_hoy,modo_hoy_fecha,lector_visto').limit(1).maybeSingle();
  if(error){({data,error}=await sb.from('negocios').select('id,nombre,tema,modo_cierre,cajeros,configurado,modo_hoy,modo_hoy_fecha').limit(1).maybeSingle())}
  if(error){({data,error}=await sb.from('negocios').select('id,nombre,tema,modo_cierre,cajeros').limit(1).maybeSingle());if(data)data.configurado=true}
+ if(!error&&!data){const adm=await sb.rpc('es_soporte');if(adm.data===true){ // cuenta de administrador: va a la Consola Certo (el rol lo decide la base de datos)
+   if(APP){await sb.auth.signOut();$('vLogin').hidden=false;$('loginErr').textContent='Esta es una cuenta de administrador. Para leer Yapes, ingresa con la cuenta del negocio.';return}
+   location.replace('/consola/');return}}
  if(error||!data){$('vLogin').hidden=false;$('loginErr').textContent=error?'No se pudo leer el negocio: '+error.message:'Esta cuenta no tiene un negocio asignado.';return}
  neg=data;applyNeg(data);$('bizName').textContent=neg.nombre;$('vLogin').hidden=true;
  loadToday().then(loadCierre).then(()=>registrarCaida()).catch(()=>C.fail('ping'));subscribe();openGate()}

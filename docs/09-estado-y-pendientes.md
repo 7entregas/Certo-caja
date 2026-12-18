@@ -12,7 +12,7 @@
    - 16/12 **bug encontrado**: su celular quedó sin señal desde las 22:44 del 15/12; al cerrar sesión y volver a ingresar, la base no dejó activar su mismo celular ("ya tiene un lector"). ✅ Arreglado: migración 014 + app v10. Él debe quitar una vez el lector en la caja (Menú, Lector de Yape) o hacerlo el agente, actualizar a la v10 y activar.
 6. **Web única** (aprobada el 17/12, ver `10-decisiones.md`), en este orden: página que vende y menú → un solo ingreso que reparte → verificación en dos pasos del administrador → Consola Certo (luego borrar `soporte.html`). Prueba gratis de 15 días: definir con el autor cómo se activa y se corta.
    - 17/12: competencia revisada (VerifiPago: S/ 30 al mes, S/ 90 por 6 meses, S/ 150 al año, avisa por WhatsApp. Yapay: Estándar S/ 55 y Premium S/ 65 por 3 meses, voz y Google Sheets, prueba 7 días). ✅ 18/12: planes definidos (mensual S/ 14.90, 3 meses S/ 34.90, 6 meses S/ 64.90, 1 año S/ 119.90; ver `01-producto.md`).
-   - 18/12: página que vende en borrador (celular del negocio, pantalla de la caja e iPhone del dueño sobre un mostrador; simulación de pago con voz; selector de planes). ✅ 18/12: aprobada por el autor (8.5/10) y publicada en la raíz (`index.html`). Siguiente: un solo ingreso que reparte (negocio → Caja, administrador → Consola).
+   - 18/12: página que vende en borrador (celular del negocio, pantalla de la caja e iPhone del dueño sobre un mostrador; simulación de pago con voz; selector de planes). ✅ 18/12: aprobada por el autor (8.5/10) y publicada en la raíz (`index.html`). ✅ 18/12: **un solo ingreso que reparte**: todos entran por /caja/; si la cuenta no tiene negocio y la base de datos dice que es administrador (`es_soporte`), pasa a /consola/. En la app, el administrador ve un aviso y no entra. Un negocio que abre /consola/ vuelve a su caja. `soporte.html` ahora solo lleva a /consola/. Siguiente: verificación en dos pasos del administrador.
    - ⏳ **Límite de 5 pantallas por cuenta**: construir. Acordado 18/12: el celular lector no cuenta; en la sexta, mostrar la lista para que el dueño cierre una. Construir después de publicar la página (requiere migración nueva).
 7. **Plan gratis** (después del piloto): ver `01-producto.md`, "Plan gratis". Proponer con diagrama antes de construir.
 
@@ -36,7 +36,7 @@
 ## Basura por borrar (cuando toque)
 | Qué | Cuándo |
 |---|---|
-| `soporte.html` (panel provisional) | Al terminar la Consola Certo |
+| `soporte.html` (solo lleva a /consola/ desde el 18/12) | Cuando nadie use la dirección antigua |
 | Copias de revisión en claude.ai: "Comparación", "Certo caja, nuevo diseño (revisión)", resumen de privacidad | Cuando el autor ya no las necesite (las borra el agente si se lo pide) |
 | PDF "Guía del piloto" del 9/12 y PDF de códigos sueltos | El autor: ya están en la guía del 15/12 |
 | Fila de decisión del 15/12 "máx. 5 lectores" en `10-decisiones.md` | No se borra: es historial; la reemplaza la fila "Un solo lector por cuenta" |
@@ -51,7 +51,7 @@
 | App lector | ✅ v11 (17/12): logo de Certo en el ícono y la notificación. v10 (16/12): el mismo celular recupera su lugar de lector. v9 (1.0.9) publicada el 15/12: llave propia del lector (v8), "¿Este celular recibe los Yapes?", un lector por cuenta, colores grafito. ✅ Instalada en el Redmi 13C (15/12) |
 | Descarga de la app | ✅ https://certo.7entregas.pe/app |
 | Dirección propia | ✅ certo.7entregas.pe con HTTPS; Supabase Auth apunta a `/caja/` |
-| Panel de soporte | ✅ Base (migración 009) y cuenta administrador creada (contraseña solo en el PDF del autor). `soporte.html` es el panel provisional; desde el 17/12 muestra Yapes de hoy, 7 días y desde el inicio (migración 015); ⏳ la Consola Certo (prototipo aprobado) lo reemplazará. ⏳ Probar el ingreso de la cuenta administrador |
+| Panel de soporte | ✅ Base (migración 009) y cuenta administrador creada (contraseña solo en el PDF del autor). Desde el 18/12 vive en /consola/ (Consola Certo, se entra por el ingreso único; `soporte.html` lleva ahí); desde el 17/12 muestra Yapes de hoy, 7 días y desde el inicio (migración 015); ⏳ el rediseño de la Consola (prototipo aprobado) falta. ⏳ Probar el ingreso de la cuenta administrador |
 | Pruebas reales | ✅ Yape real en Galaxy A51 (8–9/12, versiones anteriores). ✅ Bolsillo toda la noche en el Redmi (abajo). ⏳ Yape real con la v7: el Redmi no tiene Yape, se probará con el primer piloto |
 | Firma fija | ✅ Desde v3 |
 
@@ -81,7 +81,7 @@
 |---|---|
 | Interruptores del dueño | "Mostrar Historial / Caja del día en otras pantallas" (Sí/No) desde su celular; si dice No, ninguna otra pantalla lo ve. Solo caja web + base de datos, sin otra versión de la app |
 | Boleta de cierre para imprimir (idea F) | Ticket completo, para guardar en PDF o imprimir |
-| Consola Certo real | Conectada a `resumen_soporte`; reemplaza `soporte.html` |
+| Consola Certo real | Rediseño de /consola/ con el prototipo aprobado, conectado a `resumen_soporte` |
 | Página pública en la raíz | Hoy la raíz solo lleva a la caja |
 
 ## Pruebas del lector (historial)

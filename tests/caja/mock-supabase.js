@@ -6,6 +6,7 @@
     negocios: [{ id: NEG, nombre: 'Bodega de prueba', tema: 'azul', modo_cierre: 'dia', cajeros: [], configurado: true, modo_hoy: null, modo_hoy_fecha: null, lector_visto: now() }],
     pagos: [], turnos: [], cierres: [], eventos: []
   };
+  if (window.__ADMIN) DB.negocios = []; // cuenta de administrador: no tiene negocio
   const LOG = window.__LOG = { queries: [], channels: 0, removed: 0 };
   const channels = window.__CH = [];
   window.__OFFLINE = false;
@@ -66,6 +67,7 @@
       return {
         from: t => new Q(t),
         channel: n => new Ch(n),
+        rpc: async f => { LOG.queries.push('rpc:' + f); if (f === 'es_soporte') return { data: !!window.__ADMIN, error: null }; if (f === 'resumen_soporte' && window.__ADMIN) return { data: [], error: null }; return { data: null, error: { message: 'Sin acceso' } }; },
         removeChannel: ch => { LOG.removed++; ch.state = 'removed'; ch.cb && ch.cb('CLOSED'); },
         auth: {
           getSession: async () => ({ data: { session: { user: { id: 'u1' } } } }),

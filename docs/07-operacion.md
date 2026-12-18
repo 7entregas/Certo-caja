@@ -38,8 +38,8 @@ Levanta un servidor local con `caja/index.html`, reemplaza supabase-js por `test
 4. Ver códigos usados: `select codigo, nota, usado_en from public.invitaciones;`
 5. Sin código no se puede crear cuenta (migración 010), tampoco con "Add user" del panel de Supabase. Para una cuenta a mano (soporte, pruebas) crearla por SQL con `raw_app_meta_data` = `{"provider":"email","providers":["email"],"creado_a_mano":true}`; esa cuenta no tiene negocio.
 
-## Panel de soporte
-https://certo.7entregas.pe/soporte.html (no aparece en buscadores). Entra solo una cuenta que esté en la tabla `soporte`; cualquier otra ve "Esta cuenta no tiene acceso". Tiene su propia sesión: abrirlo no cierra la caja del mismo navegador.
+## Consola Certo (panel de soporte)
+https://certo.7entregas.pe/consola/ (no aparece en buscadores; la dirección antigua `soporte.html` lleva ahí). **Un solo ingreso**: se entra por "Ingresar" (/caja/) con la cuenta administrador; si la cuenta no tiene negocio y está en la tabla `soporte`, la caja la pasa a /consola/. Sin sesión, /consola/ manda a /caja/; un negocio que la abre vuelve a su caja. Comparte la sesión con la caja: "Salir" cierra las dos en ese navegador.
 - Muestra cada negocio ordenado por urgencia (rojo: sin señal > 2 h, nunca conectado, sin permiso de lectura o sin Yape; ámbar: sin señal 3 min–2 h, ahorro de batería, app desactualizada, Yapes no leídos, pagos en cola, caja sin configurar) y al tocarlo, **qué hacer** en palabras simples.
 - Solo conteos y fechas: nunca nombres de quien paga ni montos (Ley 29733).
 - Dar acceso a una cuenta (SQL Editor): `insert into public.soporte (usuario_id, nota) select id, 'Certo soporte' from auth.users where email = '...';`

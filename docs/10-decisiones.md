@@ -4,6 +4,7 @@
 
 | Fecha | Decisión | Motivo |
 |---|---|---|
+| 18/12/2026 | **Un solo ingreso** en /caja/: si la cuenta no tiene negocio, se pregunta a la base de datos (`es_soporte`) y el administrador pasa a /consola/. La Consola usa la misma sesión que la caja. En la app, el administrador no entra | Los negocios no hacen ninguna consulta extra; la seguridad sigue en `resumen_soporte`, que rechaza a quien no es administrador |
 | 18/12/2026 | **Planes:** mensual S/ 14.90, 3 meses S/ 34.90, 6 meses S/ 64.90, 1 año S/ 119.90 (≈ S/ 9.99 al mes). Todos con lo mismo y 15 días gratis | Ser más baratos que Yapay y VerifiPago en cada plazo; el anual adelanta ingresos y fideliza |
 | 18/12/2026 | **Hasta 5 pantallas por cuenta**; el celular lector **no cuenta**. Al abrir una sexta, se muestra la lista de las 5 y el dueño elige cuál cerrar (no se saca sola a la más antigua) | Decisión del autor; sacar sola una pantalla podría apagar la del cajero en hora punta |
 | 18/12/2026 | La página que vende será la **página principal**; "Ingresar" arriba a la derecha (también en celular, junto al menú) y al final. La tele es **opcional**: Certo funciona solo con el celular del negocio | Pedido del autor; la página daba a entender que hacía falta una tele |
