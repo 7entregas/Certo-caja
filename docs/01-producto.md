@@ -28,7 +28,7 @@ Bodega/minimarket, puesto de mercado, restaurante/pollería, chofer de transport
 | 1 año | S/ 119.90 | S/ 9.99 | S/ 58.90 | VerifiPago S/ 150 |
 
 - Más barato que la competencia en cada plazo. Peor caso (todos anuales): Supabase Pro (≈ S/ 94 al mes) se cubre con 10 clientes. Falta ver con un contador si el precio incluye impuestos.
-- **Hasta 5 pantallas por cuenta** (tele, laptop, tablet o celular), además del celular lector. ⏳ Aún no se controla en el sistema.
+- **Hasta 5 pantallas por cuenta** (tele, laptop, tablet o celular), además del celular lector. En la sexta, el dueño elige cuál cerrar. ⏳ Aún no se controla en el sistema.
 
 ## Plan gratis (idea acordada el 15/12; construir después del piloto)
 - **Gratis:** la app lee el Yape y lo dice con voz. No usa la pantalla de caja, el cierre ni el historial; la nube solo se usa al registrarse y para una señal pequeña al día (cuántos lo usan).
