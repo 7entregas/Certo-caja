@@ -20,6 +20,16 @@
    - ⏳ **Límite de 5 pantallas por cuenta**: construir. Acordado 18/12: el celular lector no cuenta; en la sexta, mostrar la lista para que el dueño cierre una. Construir después de publicar la página (requiere migración nueva).
 7. **Plan gratis** (después del piloto): ver `01-producto.md`, "Plan gratis". Proponer con diagrama antes de construir.
 
+## Ideas en conversación (18/12, nada decidido ni construido)
+Se siguen pensando con el autor después de la fase de pruebas. No construir sin acordar.
+- **Plan gratis**: solo la app en el celular con **modo mostrador** (monto y nombre en grande para mostrar al cliente). Yape ya dice los pagos en voz alta, así que la voz sola no basta. Sin historial ni nube: solo crear la cuenta toca Supabase.
+- Cuenta del plan gratis con **celular y correo** (celular para escribir por WhatsApp; verificar por SMS cuesta, al inicio sin verificar) y casilla de permiso para escribirles (Ley 29733).
+- **Anuncios solo después de los 15 días** de prueba, pequeños abajo, nunca encima de un pago. Pide estar en Play Store.
+- Al terminar los 15 días, el cliente pasa al plan gratis en vez de perderlo todo.
+- **Cartel para el mostrador** con QR ("Aquí verificamos cada Yape. Las capturas no valen."; Certo pequeño abajo). Razones para que el dueño lo pegue: lo protege de estafadores, su QR trae su código (cada negocio que se registra por su cartel le da un mes del plan de pago) y foto del cartel pegado = un mes sin anuncios. Con los pilotos, el autor lo lleva impreso en vinilo.
+- Otras: número público de negocios en la página principal, datos sin nombres para la guía de Yapes falsos y para prensa.
+- El autor quiere pensar más en grande: el objetivo, aunque no paguen, es que Certo sea conocido.
+
 ## Plan de lanzamiento (acordado el 15/12)
 **Etapa 1: piloto (ahora, unas 2 semanas).** Redmi a la v9 → migración 013 (cierre de la llave; sin esto no se sale al público) → 5 negocios piloto con Yapes reales.
 
